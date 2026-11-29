@@ -1,3 +1,4 @@
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -9,7 +10,9 @@ import {
 
 import "./index.css";
 
+// ====================================
 // SALHA'S EXISTING PROJECT PAGES
+// ====================================
 
 import { Home } from "./App.jsx";
 import Login from "./Login.jsx";
@@ -23,25 +26,20 @@ import AdminDashboard from "./AdminDashboard.jsx";
 import RequireRole from "./RequireRole.jsx";
 import CreateListing from "./CreateListing.jsx";
 
-// STUDENT FILTERS
+// ====================================
+// FIRST PHASE MODULES
+// ====================================
 
 import StudentFilters from "./StudentFilters.jsx";
-
-// STUDENT AND OWNER PROFILE
-
 import UserProfile from "./UserProfile.jsx";
-
-// ADMIN LISTING APPROVALS
-
 import ListingApprovals from "./ListingApprovals.jsx";
 
-// STUDENT FAVOURITES AND BOARDING DETAILS
+// ====================================
+// SECOND PHASE MODULES
+// ====================================
 
 import StudentFavourites from "./StudentFavourites.jsx";
 import BoardingDetails from "./BoardingDetails.jsx";
-
-// NEW ADMIN OWNER VERIFICATION MODULE
-
 import OwnerVerification from "./OwnerVerification.jsx";
 
 // ====================================
@@ -50,22 +48,14 @@ import OwnerVerification from "./OwnerVerification.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-
     <BrowserRouter>
-
       <Routes>
 
         {/* PUBLIC PAGES */}
 
-        <Route
-          path="/"
-          element={<Home />}
-        />
+        <Route path="/" element={<Home />} />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Route path="/login" element={<Login />} />
 
         <Route
           path="/reset-password"
@@ -88,21 +78,15 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
-        <Route
-          path="/test-student"
-          element={<StudentHome />}
-        />
-
         {/* STUDENT FILTERS */}
 
         <Route
           path="/student-filters"
-          element={<StudentFilters />}
-        />
-
-        <Route
-          path="/test-student-filters"
-          element={<StudentFilters />}
+          element={
+            <RequireRole role="student">
+              <StudentFilters />
+            </RequireRole>
+          }
         />
 
         {/* STUDENT PROFILE */}
@@ -117,33 +101,11 @@ createRoot(document.getElementById("root")).render(
         />
 
         <Route
-          path="/test-student-profile"
-          element={
-            <UserProfile role="student" />
-          }
-        />
-
-        {/* EDIT STUDENT PROFILE */}
-
-        <Route
           path="/student-profile/edit"
           element={
             <RequireRole role="student">
-              <UserProfile
-                role="student"
-                editMode
-              />
+              <UserProfile role="student" editMode />
             </RequireRole>
-          }
-        />
-
-        <Route
-          path="/test-student-profile/edit"
-          element={
-            <UserProfile
-              role="student"
-              editMode
-            />
           }
         />
 
@@ -158,11 +120,6 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
-        <Route
-          path="/test-favourites"
-          element={<StudentFavourites />}
-        />
-
         {/* BOARDING DETAILS */}
 
         <Route
@@ -174,11 +131,6 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
-        <Route
-          path="/test-boarding-details/:id"
-          element={<BoardingDetails />}
-        />
-
         {/* OWNER HOME */}
 
         <Route
@@ -188,11 +140,6 @@ createRoot(document.getElementById("root")).render(
               <OwnerHome />
             </RequireRole>
           }
-        />
-
-        <Route
-          path="/test-owner"
-          element={<OwnerHome />}
         />
 
         {/* OWNER PROFILE */}
@@ -207,33 +154,11 @@ createRoot(document.getElementById("root")).render(
         />
 
         <Route
-          path="/test-owner-profile"
-          element={
-            <UserProfile role="owner" />
-          }
-        />
-
-        {/* EDIT OWNER PROFILE */}
-
-        <Route
           path="/owner-profile/edit"
           element={
             <RequireRole role="owner">
-              <UserProfile
-                role="owner"
-                editMode
-              />
+              <UserProfile role="owner" editMode />
             </RequireRole>
-          }
-        />
-
-        <Route
-          path="/test-owner-profile/edit"
-          element={
-            <UserProfile
-              role="owner"
-              editMode
-            />
           }
         />
 
@@ -248,11 +173,6 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
-        <Route
-          path="/test-admin-dashboard"
-          element={<AdminDashboard />}
-        />
-
         {/* ADMIN LISTING APPROVALS */}
 
         <Route
@@ -264,14 +184,7 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
-        <Route
-          path="/test-listing-approvals"
-          element={<ListingApprovals />}
-        />
-
-        {/* ==================================== */}
-        {/* NEW ADMIN OWNER VERIFICATION MODULE */}
-        {/* ==================================== */}
+        {/* ADMIN OWNER VERIFICATION */}
 
         <Route
           path="/owner-verification"
@@ -282,14 +195,7 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
-        {/* TEMPORARY OWNER VERIFICATION TESTING */}
-
-        <Route
-          path="/test-owner-verification"
-          element={<OwnerVerification />}
-        />
-
-        {/* CREATE LISTING - SALHA'S CODE */}
+        {/* CREATE LISTING */}
 
         <Route
           path="/create-listing"
@@ -300,9 +206,97 @@ createRoot(document.getElementById("root")).render(
           }
         />
 
+        {/* DEVELOPMENT TESTING ROUTES */}
+
+        {import.meta.env.DEV && (
+          <>
+            <Route
+              path="/test-student"
+              element={<StudentHome />}
+            />
+
+            <Route
+              path="/test-student-filters"
+              element={<StudentFilters />}
+            />
+
+            <Route
+              path="/test-student-profile"
+              element={<UserProfile role="student" />}
+            />
+
+            <Route
+              path="/test-student-profile/edit"
+              element={
+                <UserProfile role="student" editMode />
+              }
+            />
+
+            <Route
+              path="/test-favourites"
+              element={<StudentFavourites />}
+            />
+
+            <Route
+              path="/test-boarding-details/:id"
+              element={<BoardingDetails />}
+            />
+
+            <Route
+              path="/test-owner"
+              element={<OwnerHome />}
+            />
+
+            <Route
+              path="/test-owner-profile"
+              element={<UserProfile role="owner" />}
+            />
+
+            <Route
+              path="/test-owner-profile/edit"
+              element={
+                <UserProfile role="owner" editMode />
+              }
+            />
+
+            <Route
+              path="/test-admin-dashboard"
+              element={<AdminDashboard />}
+            />
+
+            <Route
+              path="/test-listing-approvals"
+              element={<ListingApprovals />}
+            />
+
+            <Route
+              path="/test-owner-verification"
+              element={<OwnerVerification />}
+            />
+          </>
+        )}
+
+        {/* PAGE NOT FOUND */}
+
+        <Route
+          path="*"
+          element={
+            <div className="min-h-screen bg-[#0A4682] p-10 text-white">
+              <h1 className="text-3xl font-bold">
+                Page not found
+              </h1>
+
+              <a
+                href="/"
+                className="mt-6 inline-block text-[#F5C400]"
+              >
+                Back to Home
+              </a>
+            </div>
+          }
+        />
+
       </Routes>
-
     </BrowserRouter>
-
   </StrictMode>
 );

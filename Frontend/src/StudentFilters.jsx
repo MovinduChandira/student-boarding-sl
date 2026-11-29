@@ -1,19 +1,27 @@
-import { useState } from "react";
 
-import {
-  Link,
-  useLocation,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import {
   FiSearch,
   FiWifi,
   FiArrowLeft,
+  FiHeart,
 } from "react-icons/fi";
 
 import SearchFilters from "./SearchFilters.jsx";
 import { allListings } from "./listingsData.js";
 import { Footer } from "./App.jsx";
+import { listingsApi } from "./api.js";
+
+import {
+  useFavourites,
+  toggleFavourite,
+} from "./favouritesStorage.js";
+
+// ====================================
+// INITIAL FILTERS
+// ====================================
 
 const initialFilters = {
   distance: 10,
@@ -24,17 +32,10 @@ const initialFilters = {
 };
 
 export default function StudentFilters() {
-  const [filters, setFilters] =
-    useState(initialFilters);
-
-  const [query, setQuery] = useState("");
-
-  const [sortBy, setSortBy] =
-    useState("recommended");
-
   const location = useLocation();
 
   const isTesting =
+    import.meta.env.DEV &&
     location.pathname.startsWith("/test-");
 
   const homePath = isTesting
@@ -45,15 +46,134 @@ export default function StudentFilters() {
     ? "/test-boarding-details"
     : "/boarding-details";
 
-  const getPrice = (listing) =>
-    Number(
-      String(listing.price).replace(/[^0-9]/g, "")
-    );
+  const [filters, setFilters] =
+    useState(initialFilters);
 
-  const results = allListings
+  const [query, setQuery] = useState("");
+
+  const [sortBy, setSortBy] =
+    useState("recommended");
+
+  const [listings, setListings] = useState(
+    isTesting ? allListings : []
+  );
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [usingDemoData, setUsingDemoData] =
+    useState(isTesting);
+
+  const favouriteIds = useFavourites();
+
+  // ====================================
+  // GET LISTINGS FROM AMASHA'S BACKEND
+  // ====================================
+
+  useEffect(() => {
+    let active = true;
+
+    setLoading(true);
+    setError("");
+
+    if (isTesting) {
+      setListings(allListings);
+      setUsingDemoData(true);
+      setLoading(false);
+      return;
+    }
+
+    setListings([]);
+    setUsingDemoData(false);
+
+    listingsApi
+      .getAll()
+      .then((data) => {
+        if (!active) return;
+
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected listing data.");
+        }
+
+        setListings(data);
+      })
+      .catch(() => {
+        if (!active) return;
+
+        setListings([]);
+        setError(
+          "Unable to load listings. Please try again later."
+        );
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isTesting]);
+
+  // ====================================
+  // PRICE AND DISTANCE HELPERS
+  // ====================================
+
+  function getPrice(listing) {
+    if (typeof listing.price === "number") {
+      return Number.isFinite(listing.price)
+        ? listing.price
+        : Infinity;
+    }
+
+    const value = String(listing.price ?? "")
+      .replace(/,/g, "")
+      .match(/\d+(?:\.\d+)?/);
+
+    return value ? Number(value[0]) : Infinity;
+  }
+
+  function getDistance(listing) {
+    if (
+      listing.distanceKm == null ||
+      listing.distanceKm === ""
+    ) {
+      return Infinity;
+    }
+
+    const distance = Number(listing.distanceKm);
+
+    return Number.isFinite(distance)
+      ? distance
+      : Infinity;
+  }
+
+  // ====================================
+  // FAVOURITES FUNCTIONALITY
+  // ====================================
+
+  function isFavourite(listingId) {
+    return favouriteIds.some(
+      (id) => String(id) === String(listingId)
+    );
+  }
+
+  function handleFavourite(listingId) {
+    if (listingId == null) return;
+
+    toggleFavourite(listingId);
+  }
+
+  // ====================================
+  // FILTER AND SORT LISTINGS
+  // ====================================
+
+  const results = listings
     .filter((listing) => {
+
       const matchesSearch =
-        `${listing.title} ${listing.type} ${listing.place}`
+        `${listing.title || ""} ${listing.type || ""} ${listing.place || ""}`
           .toLowerCase()
           .includes(query.trim().toLowerCase());
 
@@ -64,23 +184,30 @@ export default function StudentFilters() {
       const matchesRent =
         getPrice(listing) <= filters.maxRent;
 
+      const distance = getDistance(listing);
+
       const matchesDistance =
-        typeof listing.distanceKm === "number" &&
-        listing.distanceKm <= filters.distance;
+        distance === Infinity
+          ? filters.distance === initialFilters.distance
+          : distance <= filters.distance;
 
       const matchesGender =
         filters.genders.length === 0 ||
-        (Array.isArray(listing.genders) &&
+        (
+          Array.isArray(listing.genders) &&
           filters.genders.some((gender) =>
             listing.genders.includes(gender)
-          ));
+          )
+        );
 
       const matchesFacilities =
         filters.facilities.length === 0 ||
-        (Array.isArray(listing.facilities) &&
+        (
+          Array.isArray(listing.facilities) &&
           filters.facilities.every((facility) =>
             listing.facilities.includes(facility)
-          ));
+          )
+        );
 
       return (
         matchesSearch &&
@@ -91,16 +218,23 @@ export default function StudentFilters() {
         matchesFacilities
       );
     })
-
     .sort((a, b) => {
-      if (sortBy === "low")
+
+      if (sortBy === "low") {
         return getPrice(a) - getPrice(b);
+      }
 
-      if (sortBy === "high")
+      if (sortBy === "high") {
         return getPrice(b) - getPrice(a);
+      }
 
-      if (sortBy === "nearest")
-        return a.distanceKm - b.distanceKm;
+      if (sortBy === "nearest") {
+        const first = getDistance(a);
+        const second = getDistance(b);
+
+        if (first === second) return 0;
+        return first < second ? -1 : 1;
+      }
 
       return 0;
     });
@@ -183,69 +317,112 @@ export default function StudentFilters() {
 
         </div>
 
+        {/* TEMPORARY TESTING NOTICE */}
+
+        {usingDemoData && (
+          <p className="mb-4 text-sm text-white/80">
+            Showing sample listings for frontend testing.
+          </p>
+        )}
+
         {/* MAIN CONTENT */}
 
         <div className="grid items-start gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+
+          {/* EXISTING FILTER OPTIONS */}
 
           <SearchFilters
             filters={filters}
             setFilters={setFilters}
           />
 
+          {/* FILTER RESULTS */}
+
           <section className="min-w-0 space-y-4">
+
+            {loading && (
+              <p>Loading listings...</p>
+            )}
+
+            {error && (
+              <div className="rounded-lg bg-[#3886C8] p-6">
+                {error}
+              </div>
+            )}
 
             <p className="text-sm text-white/80">
               {results.length} boarding listings found
             </p>
 
-            {results.length === 0 && (
+            {!loading &&
+              !error &&
+              results.length === 0 && (
+
               <div className="rounded-lg bg-[#3886C8] p-6">
 
                 No listings match your selected filters.
                 Try clearing some filters.
 
               </div>
+
             )}
 
-            {results.map((listing) => (
+            {results.map((listing) => {
 
-              <Link
-                key={listing.id}
-                to={`${detailsPath}/${listing.id}`}
-                className="flex cursor-pointer flex-col gap-4 rounded-md bg-[#3886C8] p-4 transition-colors hover:bg-[#4795D5] sm:flex-row"
-              >
+              const liked = isFavourite(listing.id);
 
-                <img
-                  src={listing.img}
-                  alt={listing.type}
-                  className="h-40 w-full rounded object-cover sm:h-36 sm:w-40"
-                />
+              const facilities =
+                Array.isArray(listing.facilities)
+                  ? listing.facilities
+                  : [];
 
-                <div className="min-w-0 flex-1">
+              return (
 
-                  <h3 className="text-xl font-bold">
-                    {listing.title || listing.type}
-                  </h3>
+                <article
+                  key={listing.id}
+                  className="relative flex flex-col gap-4 rounded-md bg-[#3886C8] p-4 sm:flex-row"
+                >
 
-                  <p className="mt-2 font-semibold text-[#F5C400]">
-                    {listing.price}
-                  </p>
+                  {/* BOARDING IMAGE */}
 
-                  <p className="mt-1 text-sm">
-                    {listing.place}
-                  </p>
+                  <img
+                    src={listing.img}
+                    alt={listing.title || listing.type}
+                    className="h-40 w-full rounded object-cover sm:h-36 sm:w-40"
+                  />
 
-                  <p className="mt-1 text-sm">
-                    {listing.distanceKm} km from university
-                  </p>
+                  {/* BOARDING INFORMATION */}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                  <div className="min-w-0 flex-1">
 
-                    {(listing.facilities || []).map(
-                      (facility) => (
+                    <h3 className="pr-10 text-xl font-bold">
+                      {listing.title || listing.type}
+                    </h3>
+
+                    <p className="mt-2 font-semibold text-[#F5C400]">
+                      {listing.price}
+                    </p>
+
+                    <p className="mt-1 text-sm">
+                      {listing.place}
+                    </p>
+
+                    <p className="mt-1 text-sm">
+
+                      {getDistance(listing) !== Infinity
+                        ? `${getDistance(listing)} km from university`
+                        : "Distance unavailable"}
+
+                    </p>
+
+                    {/* FACILITIES */}
+
+                    <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+
+                      {facilities.map((facility, index) => (
 
                         <span
-                          key={facility}
+                          key={index}
                           className="flex items-center gap-1"
                         >
 
@@ -257,22 +434,69 @@ export default function StudentFilters() {
 
                         </span>
 
-                      )
-                    )}
+                      ))}
+
+                    </div>
+
+                    {/* VIEW DETAILS BUTTON */}
+
+                    <Link
+                      to={`${detailsPath}/${encodeURIComponent(listing.id)}`}
+                      state={{
+                        listing,
+                        from: location.pathname,
+                      }}
+                      className="mt-4 inline-block rounded-full bg-[#8CBBEB] px-7 py-2 font-semibold text-[#0A4682] hover:bg-[#B5D8F5]"
+                    >
+
+                      View Details
+
+                    </Link>
 
                   </div>
 
-                </div>
+                  {/* FAVOURITES HEART BUTTON */}
 
-              </Link>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleFavourite(listing.id)
+                    }
+                    aria-pressed={liked}
+                    aria-label={
+                      liked
+                        ? "Remove from favourites"
+                        : "Add to favourites"
+                    }
+                    title={
+                      liked
+                        ? "Remove from favourites"
+                        : "Add to favourites"
+                    }
+                    className="absolute right-4 top-4 hover:scale-110"
+                  >
 
-            ))}
+                    <FiHeart
+                      size={27}
+                      className={
+                        liked
+                          ? "fill-red-500 text-red-500"
+                          : "text-white"
+                      }
+                    />
+
+                  </button>
+
+                </article>
+
+              );
+            })}
 
           </section>
 
         </div>
 
-        {/* BACK BUTTON */}
+        {/* BACK TO HOME BUTTON */}
 
         <div className="mt-8">
 
@@ -290,6 +514,8 @@ export default function StudentFilters() {
         </div>
 
       </div>
+
+      {/* EXISTING FOOTER */}
 
       <Footer />
 

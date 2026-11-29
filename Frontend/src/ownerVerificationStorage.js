@@ -1,10 +1,23 @@
-import { owners, verificationCriteria } from "./ownersData.js";
 
-const STORAGE_KEY = "boarding_owner_verification";
+import {
+  owners,
+  verificationCriteria,
+} from "./ownersData.js";
+
+const STORAGE_KEY =
+  "boardinglk_demo_owner_verification";
 
 export function getVerificationRecords() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    const records = JSON.parse(
+      localStorage.getItem(STORAGE_KEY)
+    );
+
+    return records &&
+      typeof records === "object" &&
+      !Array.isArray(records)
+      ? records
+      : {};
   } catch {
     return {};
   }
@@ -25,28 +38,43 @@ export function saveOwnerVerification(ownerId, record) {
     return false;
   }
 
+  const allowedStatuses = [
+    "Pending",
+    "Verified",
+    "Rejected",
+  ];
+
+  if (!allowedStatuses.includes(record.status)) {
+    return false;
+  }
+
   if (
     record.status === "Verified" &&
     !verificationCriteria.every(
-      (criterion) => record.checks?.[criterion.id] === true
+      (criterion) =>
+        record.checks?.[criterion.id] === true
     )
   ) {
     return false;
   }
 
-  const records = getVerificationRecords();
+  try {
+    const records = getVerificationRecords();
 
-  records[ownerId] = {
-    ...record,
-    updatedAt: new Date().toISOString(),
-  };
+    records[ownerId] = {
+      ...record,
+      updatedAt: new Date().toISOString(),
+    };
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(records)
-  );
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(records)
+    );
 
-  return true;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function isOwnerVerified(ownerId) {
@@ -55,7 +83,8 @@ export function isOwnerVerified(ownerId) {
   return (
     record.status === "Verified" &&
     verificationCriteria.every(
-      (criterion) => record.checks?.[criterion.id] === true
+      (criterion) =>
+        record.checks?.[criterion.id] === true
     )
   );
 }

@@ -1,8 +1,19 @@
+
 /*
   Boarding.lk - Listing Data
 
   Temporary frontend data for testing.
-  Each student listing is connected to an owner ID.
+
+  Original listings and owner listings are preserved.
+
+  Additional demo fields:
+  - title
+  - distanceKm
+  - genders
+  - facilities
+  - ownerId
+
+  Replace sample data with backend data later.
 */
 
 // ==========================================
@@ -24,7 +35,7 @@ export const allListings = [
   },
   {
     id: 2,
-    ownerId: "OWN002",
+    ownerId: "OWN001",
     title: "Comfortable Twin Room",
     type: "Twin Room",
     place: "Nugegoda, Colombo",
@@ -36,7 +47,7 @@ export const allListings = [
   },
   {
     id: 3,
-    ownerId: "OWN001",
+    ownerId: "OWN003",
     title: "Special Shared Room",
     type: "Shared Room",
     place: "Pasal Mawatha, Nugegoda, Colombo",
@@ -48,7 +59,7 @@ export const allListings = [
   },
   {
     id: 4,
-    ownerId: "OWN003",
+    ownerId: "OWN002",
     title: "Cozy Room for Girls",
     type: "Single Room",
     place: "Maharagama, Colombo",
@@ -72,7 +83,7 @@ export const allListings = [
   },
   {
     id: 6,
-    ownerId: "OWN002",
+    ownerId: "OWN003",
     title: "Spacious Twin Room",
     type: "Twin Room",
     place: "Nugegoda, Colombo",
@@ -84,7 +95,7 @@ export const allListings = [
   },
   {
     id: 7,
-    ownerId: "OWN003",
+    ownerId: "OWN002",
     title: "Student Shared Dorm",
     type: "Shared Dorm",
     place: "Maharagama, Colombo",
@@ -96,7 +107,7 @@ export const allListings = [
   },
   {
     id: 8,
-    ownerId: "OWN002",
+    ownerId: "OWN003",
     title: "Private Single Room",
     type: "Single Room",
     place: "Pasal Mawatha, Nugegoda, Colombo",
