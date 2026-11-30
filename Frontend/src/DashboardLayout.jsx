@@ -133,16 +133,19 @@ export default function DashboardLayout({ role, children }) {
       }
     }
 
-    if (role === "owner") {
+        if (role === "owner") {
       if (path === "/owner-home") {
         return "/test-owner";
+      }
+
+      if (path === "/my-listings") {
+        return "/test-my-listings";
       }
 
       if (path === "/owner-profile") {
         return "/test-owner-profile";
       }
     }
-
     if (role === "admin") {
       if (path === "/admin-dashboard") {
         return "/test-admin-dashboard";

@@ -115,8 +115,15 @@ export default function ListingCard({
               <span>{item.place}</span>
             </p>
 
-            <button
+                        <button
               type="button"
+              onClick={() =>
+                navigate(
+                  isTesting
+                    ? `/test-edit-listing/${item.id}`
+                    : `/edit-listing/${item.id}`
+                )
+              }
               className="mt-auto w-full bg-[#2F7FD0] py-2.5 pt-2.5 text-lg font-semibold text-white hover:bg-[#2569b0]"
             >
               Edit

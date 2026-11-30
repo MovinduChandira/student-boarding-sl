@@ -23,6 +23,8 @@ export default function OwnerHome() {
   const [mineError, setMineError] = useState("");
   const [allDemo, setAllDemo] = useState(isTesting);
   const [mineDemo, setMineDemo] = useState(isTesting);
+    
+ 
 
   useEffect(() => {
     let active = true;
@@ -132,11 +134,11 @@ export default function OwnerHome() {
         <h2 className="text-4xl font-bold text-[#E5B95C]">My Listings</h2>
         <div className="flex items-center gap-4">
           <Link
-            to="/create-listing"
-            className="bg-[#2F7FD0] px-5 py-2 text-lg font-semibold text-white hover:bg-[#2569b0]"
-          >
-            + Add New Listings
-          </Link>
+  to={isTesting ? "/test-create-listing" : "/create-listing"}
+  className="bg-[#2F7FD0] px-5 py-2 text-lg font-semibold text-white hover:bg-[#2569b0]"
+>
+  + Add New Listings
+</Link>
           <button
             type="button"
             onClick={() => scrollBy(-1)}
