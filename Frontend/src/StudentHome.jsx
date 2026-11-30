@@ -71,7 +71,7 @@ export default function StudentHome() {
   }, [isTesting]);
 
   const results = listings.filter((listing) =>
-    `${listing.title || ""} ${listing.type || ""} ${listing.place || ""}
+    `${listing.title || ""} ${listing.type || ""} ${listing.place || ""}`
       .toLowerCase()
       .includes(query.trim().toLowerCase())
   );

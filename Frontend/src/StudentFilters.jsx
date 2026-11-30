@@ -49,14 +49,6 @@ export default function StudentFilters() {
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("recommended");
 
-  const getPrice = (listing) =>
-    Number(String(listing.price).replace(/[^0-9]/g, ""));
-
-  const [query, setQuery] = useState("");
-
-  const [sortBy, setSortBy] =
-    useState("recommended");
-
   const [listings, setListings] = useState(
     isTesting ? allListings : []
   );
