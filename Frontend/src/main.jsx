@@ -79,6 +79,7 @@ createRoot(document.getElementById("root")).render(
          
          <Route path="/my-listings" element={<RequireRole role="owner"><MyListings /></RequireRole>} />
 <Route path="/test-my-listings" element={<MyListings />} />
+<Route path="/edit-listing/:id" element={<RequireRole role="owner"><CreateListing /></RequireRole>} />
 <Route path="/test-edit-listing/:id" element={<CreateListing />} />
         {import.meta.env.DEV && (
           <>
