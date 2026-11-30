@@ -1,7 +1,14 @@
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./index.css";
+
+// ====================================
+// SALHA'S EXISTING PROJECT PAGES
+// ====================================
+
+
 import { Home } from "./App.jsx";
 import Login from "./Login.jsx";
 import ResetPassword from "./ResetPassword.jsx";
@@ -11,9 +18,28 @@ import OwnerHome from "./OwnerHome.jsx";
 import AdminDashboard from "./AdminDashboard.jsx";
 import RequireRole from "./RequireRole.jsx";
 import CreateListing from "./CreateListing.jsx";
+
+// ====================================
+// FIRST PHASE MODULES
+// ====================================
+
+
 import StudentFilters from "./StudentFilters.jsx";
 import UserProfile from "./UserProfile.jsx";
 import ListingApprovals from "./ListingApprovals.jsx";
+
+// ====================================
+// SECOND PHASE MODULES
+// ====================================
+
+import StudentFavourites from "./StudentFavourites.jsx";
+import BoardingDetails from "./BoardingDetails.jsx";
+import OwnerVerification from "./OwnerVerification.jsx";
+
+// ====================================
+// APPLICATION ROUTES
+// ====================================
+
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -43,7 +69,24 @@ createRoot(document.getElementById("root")).render(
         <Route path="/test-admin-dashboard" element={<AdminDashboard />} />
         <Route path="/listing-approvals" element={<RequireRole role="admin"><ListingApprovals /></RequireRole>} />
         <Route path="/test-listing-approvals" element={<ListingApprovals />} />
+        <Route path="/owner-verification" element={<RequireRole role="admin"><OwnerVerification /></RequireRole>} />
+        <Route path="/test-owner-verification" element={<OwnerVerification />} />
         <Route path="/create-listing" element={<RequireRole role="owner"><CreateListing /></RequireRole>} />
+
+        <Route path="/favourites" element={<RequireRole role="student"><StudentFavourites /></RequireRole>} />
+        <Route path="/boarding-details/:id" element={<RequireRole role="student"><BoardingDetails /></RequireRole>} />
+
+        {import.meta.env.DEV && (
+          <>
+            <Route path="/test-student" element={<StudentHome />} />
+            <Route path="/test-student-filters" element={<StudentFilters />} />
+            <Route path="/test-student-profile" element={<UserProfile role="student" />} />
+            <Route path="/test-student-profile/edit" element={<UserProfile role="student" editMode />} />
+            <Route path="/test-favourites" element={<StudentFavourites />} />
+            <Route path="/test-boarding-details/:id" element={<BoardingDetails />} />
+          </>
+        )}
+
       </Routes>
     </BrowserRouter>
   </StrictMode>

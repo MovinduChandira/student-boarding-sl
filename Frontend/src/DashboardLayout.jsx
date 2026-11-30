@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   Link,
@@ -6,8 +7,18 @@ import {
   useLocation,
 } from "react-router-dom";
 import {
-  FiHome, FiBarChart2, FiHeart, FiInbox, FiUser, FiPower, FiList, FiStar,
-  FiChevronsLeft, FiChevronDown, FiCheckSquare, FiUsers,
+  FiHome,
+  FiBarChart2,
+  FiHeart,
+  FiInbox,
+  FiUser,
+  FiPower,
+  FiList,
+  FiStar,
+  FiChevronsLeft,
+  FiChevronDown,
+  FiCheckSquare,
+  FiUsers,
 } from "react-icons/fi";
 import { Footer } from "./App.jsx";
 import { authApi } from "./api.js";
@@ -17,25 +28,44 @@ import { authApi } from "./api.js";
 const menus = {
   student: [
     { label: "Home", to: "/student-home", icon: FiHome },
-    { label: "Dashboard", to: "/student-dashboard", icon: FiBarChart2 },
+    {
+      label: "Dashboard",
+      to: "/student-dashboard",
+      icon: FiBarChart2,
+    },
     { label: "Favourites", to: "/favourites", icon: FiHeart },
     { label: "Inbox", to: "/inbox", icon: FiInbox },
     { label: "Profile", to: "/student-profile", icon: FiUser },
   ],
+
   owner: [
     { label: "Home", to: "/owner-home", icon: FiHome },
-    { label: "Dashboard", to: "/owner-dashboard", icon: FiBarChart2 },
+    {
+      label: "Dashboard",
+      to: "/owner-dashboard",
+      icon: FiBarChart2,
+    },
     { label: "My Listings", to: "/my-listings", icon: FiList },
     { label: "Inbox", to: "/inbox", icon: FiInbox },
     { label: "Reviews", to: "/reviews", icon: FiStar },
     { label: "Profile", to: "/owner-profile", icon: FiUser },
   ],
+
   admin: [
     { label: "Home", to: "/", icon: FiHome },
-    { label: "Dashboard", to: "/admin-dashboard", icon: FiBarChart2 },
+    {
+      label: "Dashboard",
+      to: "/admin-dashboard",
+      icon: FiBarChart2,
+    },
     {
       label: "Listing Approvals",
       to: "/listing-approvals",
+      icon: FiCheckSquare,
+    },
+    {
+      label: "Owner Verification",
+      to: "/owner-verification",
       icon: FiCheckSquare,
     },
     { label: "Users", to: "/users", icon: FiUsers },
@@ -47,6 +77,11 @@ const roleLabels = {
   owner: "Owner",
   admin: "Admin",
 };
+
+// ====================================
+// GET CURRENT USER
+// ====================================
+
 
 function getUser() {
   try {
@@ -85,18 +120,41 @@ export default function DashboardLayout({ role, children }) {
     if (!isTesting) return path;
 
     if (role === "student") {
-      if (path === "/student-home") return "/test-student";
-      if (path === "/student-profile") return "/test-student-profile";
+      if (path === "/student-home") {
+        return "/test-student";
+      }
+
+      if (path === "/student-profile") {
+        return "/test-student-profile";
+      }
+
+      if (path === "/favourites") {
+        return "/test-favourites";
+      }
     }
 
     if (role === "owner") {
-      if (path === "/owner-home") return "/test-owner";
-      if (path === "/owner-profile") return "/test-owner-profile";
+      if (path === "/owner-home") {
+        return "/test-owner";
+      }
+
+      if (path === "/owner-profile") {
+        return "/test-owner-profile";
+      }
     }
 
     if (role === "admin") {
-      if (path === "/admin-dashboard") return "/test-admin-dashboard";
-      if (path === "/listing-approvals") return "/test-listing-approvals";
+      if (path === "/admin-dashboard") {
+        return "/test-admin-dashboard";
+      }
+
+      if (path === "/listing-approvals") {
+        return "/test-listing-approvals";
+      }
+
+      if (path === "/owner-verification") {
+        return "/test-owner-verification";
+      }
     }
 
     return path;
@@ -105,6 +163,8 @@ export default function DashboardLayout({ role, children }) {
   function isMenuActive(path) {
     const actualPath = getNavigationPath(path);
 
+    // Highlight profile on summary and edit pages
+
     if (path.endsWith("-profile")) {
       return (
         location.pathname === actualPath ||
@@ -112,6 +172,28 @@ export default function DashboardLayout({ role, children }) {
       );
     }
 
+
+    // Highlight student Home on boarding details pages
+
+    if (path === "/student-home") {
+      return (
+        location.pathname === actualPath ||
+        location.pathname === "/student-filters" ||
+        location.pathname.startsWith("/boarding-details/") ||
+        location.pathname.startsWith("/test-boarding-details/")
+      );
+    }
+
+    // Highlight student Favourites
+
+    if (path === "/favourites") {
+      return (
+        location.pathname === "/favourites" ||
+        location.pathname === "/test-favourites"
+      );
+    }
+
+    // Highlight admin Listing Approvals
     if (path === "/listing-approvals") {
       return (
         location.pathname === "/listing-approvals" ||
@@ -119,15 +201,33 @@ export default function DashboardLayout({ role, children }) {
       );
     }
 
+
+    // Highlight admin Dashboard
     if (path === "/admin-dashboard") {
       return (
         location.pathname === "/admin-dashboard" ||
         location.pathname === "/test-admin-dashboard"
       );
+
+    }
+
+    // Highlight admin Owner Verification
+
+    if (path === "/owner-verification") {
+      return (
+        location.pathname === "/owner-verification" ||
+        location.pathname === "/test-owner-verification"
+      );
     }
 
     return location.pathname === actualPath;
   }
+
+
+  // ====================================
+  // LOGOUT - EXISTING BACKEND CONNECTION
+  // ====================================
+
 
   async function logout() {
     try {
@@ -150,29 +250,56 @@ export default function DashboardLayout({ role, children }) {
             collapsed ? "w-[72px]" : "w-60 lg:w-72"
           }`}
         >
-          <Link to="/" className={`block px-5 pb-6 pt-8 ${collapsed ? "invisible h-24" : ""}`}>
-            <img src="/images/logo.png" alt="boarding.lk" className="h-auto w-[200px] object-contain" />
+
+          {/* LOGO */}
+
+          <Link
+            to="/"
+            className={`block px-5 pb-6 pt-8 ${
+              collapsed ? "invisible h-24" : ""
+            }`}
+          >
+            <img
+              src="/images/logo.png"
+              alt="boarding.lk"
+              className="h-auto w-[200px] object-contain"
+            />
           </Link>
 
           <nav className="flex flex-col">
-            {(menus[role] ?? []).map(({ label, to, icon: Icon }) => {
-              const navigationPath = getNavigationPath(to);
-              return (
-                <NavLink
-                  key={label}
-                  to={navigationPath}
-                  end
-                  title={label}
-                  className={() =>
-                    `${itemClass} ${isMenuActive(to) && to !== "/" ? "bg-[#1565B8] text-white" : "text-[#D9D9D9] hover:bg-[#1565B8]/50"}`
-                  }
-                >
-                  <Icon className="shrink-0 text-2xl text-[#F5C400]" />
-                  {!collapsed && <span>{label}</span>}
-                </NavLink>
-              );
-            })}
-            <button onClick={logout} title="Logout" className={`${itemClass} text-[#D9D9D9] hover:bg-[#1565B8]/50`}>
+
+            {(menus[role] ?? []).map(
+              ({ label, to, icon: Icon }) => {
+                const navigationPath = getNavigationPath(to);
+
+                return (
+                  <NavLink
+                    key={label}
+                    to={navigationPath}
+                    end
+                    title={label}
+                    className={() =>
+                      `${itemClass} ${
+                        isMenuActive(to) && to !== "/"
+                          ? "bg-[#1565B8] text-white"
+                          : "text-[#D9D9D9] hover:bg-[#1565B8]/50"
+                      }`
+                    }
+                  >
+                    <Icon className="shrink-0 text-2xl text-[#F5C400]" />
+                    {!collapsed && <span>{label}</span>}
+                  </NavLink>
+                );
+              }
+            )}
+
+            {/* LOGOUT */}
+
+            <button
+              onClick={logout}
+              title="Logout"
+              className={`${itemClass} text-[#D9D9D9] hover:bg-[#1565B8]/50`}
+            >
               <FiPower className="shrink-0 text-2xl text-[#F5C400]" />
               {!collapsed && <span>Logout</span>}
             </button>
@@ -181,10 +308,18 @@ export default function DashboardLayout({ role, children }) {
           <div className="mt-auto border-t border-white/30 px-6 py-6 text-right">
             <button
               onClick={() => setCollapsed(!collapsed)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={
+                collapsed
+                  ? "Expand sidebar"
+                  : "Collapse sidebar"
+              }
               className="text-3xl text-white/80 hover:text-white"
             >
-              <FiChevronsLeft className={`transition-transform ${collapsed ? "rotate-180" : ""}`} />
+              <FiChevronsLeft
+                className={`transition-transform ${
+                  collapsed ? "rotate-180" : ""
+                }`}
+              />
             </button>
           </div>
         </aside>
@@ -197,19 +332,31 @@ export default function DashboardLayout({ role, children }) {
                 <button
                   onClick={() => setMenuOpen(!menuOpen)}
                   aria-expanded={menuOpen}
-                  className={`flex items-center gap-4 ${showAvatar ? "" : "text-[#F5C400]"}`}
+                  className={`flex items-center gap-4 ${
+                    showAvatar ? "" : "text-[#F5C400]"
+                  }`}
                 >
                   {showAvatar && (
                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F5B800]">
                       <FiUser className="text-3xl text-white" />
                     </span>
                   )}
-                  <span className="text-xl">{roleLabel}</span>
+
+                  <span className="text-xl">
+                    {roleLabel}
+                  </span>
+
+
                   <FiChevronDown />
                 </button>
                 {menuOpen && (
                   <div className="absolute right-0 z-10 mt-2 w-48 overflow-hidden rounded-lg bg-white text-black shadow-lg">
-                    <p className="border-b px-4 py-3 text-sm font-semibold">{user?.name || roleLabel}</p>
+
+                    <p className="border-b px-4 py-3 text-sm font-semibold">
+                      {user?.name || roleLabel}
+                    </p>
+
+
                     {(role === "student" || role === "owner") && (
                       <button
                         onClick={() => {
@@ -225,7 +372,11 @@ export default function DashboardLayout({ role, children }) {
                         My Profile
                       </button>
                     )}
-                    <button onClick={logout} className="block w-full px-4 py-2 text-left hover:bg-gray-100">
+
+                    <button
+                      onClick={logout}
+                      className="block w-full px-4 py-2 text-left hover:bg-gray-100"
+                    >
                       Logout
                     </button>
                   </div>
@@ -234,7 +385,14 @@ export default function DashboardLayout({ role, children }) {
             </div>
           )}
 
-          <main className="px-6 pb-12 pt-6 md:px-12">{children}</main>
+          {/* ====================================
+              PAGE CONTENT
+          ==================================== */}
+
+          <main className="px-6 pb-12 pt-6 md:px-12">
+            {children}
+          </main>
+
         </div>
       </div>
 
