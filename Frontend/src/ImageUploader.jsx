@@ -1,13 +1,31 @@
 import { useRef } from "react";
 
-// Reads a File into a data URL so the picture can also be saved in localStorage.
-function readFile(file) {
+// Makes a small copy of the picture for the browser store/thumbnail.
+// The original `file` is kept untouched so the backend gets the full-quality image.
+function shrink(file, maxSize = 800, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-     reader.onload = () => resolve({ id: crypto.randomUUID(), name: file.name, url: reader.result, file });
     reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
     reader.readAsDataURL(file);
   });
+}
+
+async function readFile(file) {
+  const url = await shrink(file);
+  return { id: crypto.randomUUID(), name: file.name, url, file };
 }
 
 /**
