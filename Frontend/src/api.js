@@ -51,3 +51,18 @@ export const profileApi = {
   get: () => api("/profile"),
   update: (data) => api("/profile", { method: "PUT", body: data }),
 };
+
+export const ownerVerificationApi = {
+  getAll: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set("status", params.status);
+    if (params.q) qs.set("q", params.q);
+    const query = qs.toString();
+    return api(`/admin/owner-verifications${query ? `?${query}` : ""}`);
+  },
+  update: (ownerId, payload) =>
+    api(`/admin/owner-verifications/${ownerId}`, {
+      method: "PATCH",
+      body: payload,
+    }),
+};

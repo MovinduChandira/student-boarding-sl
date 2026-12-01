@@ -64,15 +64,27 @@ export async function getProfile(req, res) {
   if (user.role === ROLES.OWNER) {
     const ownerRes = await query(
       `SELECT op.owner_id, op.nic_number, op.business_address, op.free_listing_used,
-              COALESCE(
-                (SELECT status = 'approved' FROM account_verification av WHERE av.user_id = op.user_id ORDER BY decided_at DESC LIMIT 1),
-                false
-              ) AS verified
+              COALESCE(av.status, 'pending') AS raw_verification_status,
+              av.remarks AS verification_remarks
        FROM owner_profile op
+       LEFT JOIN LATERAL (
+         SELECT status, remarks
+         FROM account_verification
+         WHERE user_id = op.user_id
+         ORDER BY verification_id DESC
+         LIMIT 1
+       ) av ON true
        WHERE op.user_id = $1`,
       [userId]
     );
     const op = ownerRes.rows[0] || {};
+    const rawStatus = String(op.raw_verification_status || "pending").toLowerCase();
+    const verificationStatus =
+      rawStatus === "approved" || rawStatus === "verified"
+        ? "verified"
+        : rawStatus === "rejected" || rawStatus === "not verified"
+        ? "rejected"
+        : "pending";
 
     return res.json({
       role: "owner",
@@ -81,7 +93,9 @@ export async function getProfile(req, res) {
       phone: user.phone || "",
       nic: op.nic_number || "",
       location: op.business_address || "",
-      verified: Boolean(op.verified),
+      verified: verificationStatus === "verified",
+      verificationStatus,
+      verificationRemarks: op.verification_remarks || "",
       plan: "Basic Plan",
     });
   }
