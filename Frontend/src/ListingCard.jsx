@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   useLocation,
@@ -31,16 +30,22 @@ export default function ListingCard({
   const navigate = useNavigate();
   const location = useLocation();
   const favouriteIds = useFavourites();
+
   const [ownerLiked, setOwnerLiked] = useState(false);
+
   const mine = variant === "mine";
+
   const isTesting =
     import.meta.env.DEV &&
     location.pathname.startsWith("/test-");
+
   const isOwner =
     role === "owner" ||
     location.pathname === "/owner-home" ||
     location.pathname === "/test-owner" ||
-    location.pathname === "/my-listings";
+    location.pathname === "/my-listings" ||
+    location.pathname === "/test-my-listings";
+
   const liked = isOwner
     ? ownerLiked
     : favouriteIds.some(
@@ -54,14 +59,21 @@ export default function ListingCard({
     }
 
     if (item.id == null) return;
+
     toggleFavourite(item.id);
   }
 
   function handleViewDetails() {
     if (item.id == null) return;
-    const detailsPath = isTesting
-      ? "/test-boarding-details"
-      : "/boarding-details";
+
+    const detailsPath = isOwner
+      ? isTesting
+        ? "/test-owner-boarding-details"
+        : "/owner-boarding-details"
+      : isTesting
+        ? "/test-boarding-details"
+        : "/boarding-details";
+
     navigate(
       `${detailsPath}/${encodeURIComponent(item.id)}`,
       {
@@ -89,6 +101,7 @@ export default function ListingCard({
           {item.status}
         </span>
       )}
+
       {item.img || item.image ? (
         <img
           src={item.img || item.image}
@@ -107,22 +120,34 @@ export default function ListingCard({
             <h3 className="text-xl font-bold">
               {item.type}
             </h3>
+
             <p className="mt-1 text-lg font-semibold">
               {item.price}
             </p>
+
             <p className="mt-1 flex items-start gap-1.5 text-sm text-gray-500">
-              <FiMapPin className="mt-0.5 shrink-0" size={16} />
+              <FiMapPin
+                className="mt-0.5 shrink-0"
+                size={16}
+              />
+
               <span>{item.place}</span>
             </p>
 
-                        <button
+            <button
               type="button"
               onClick={() =>
-              navigate(
-    isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`,
-    { state: { listing: item } }
-  )
-}
+                navigate(
+                  isTesting
+                    ? `/test-edit-listing/${item.id}`
+                    : `/edit-listing/${item.id}`,
+                  {
+                    state: {
+                      listing: item,
+                    },
+                  }
+                )
+              }
               className="mt-auto w-full bg-[#2F7FD0] py-2.5 pt-2.5 text-lg font-semibold text-white hover:bg-[#2569b0]"
             >
               Edit
@@ -135,11 +160,17 @@ export default function ListingCard({
                 <h3 className="text-xl font-bold">
                   {item.type}
                 </h3>
+
                 <p className="mt-1 flex items-start gap-1.5 text-sm text-gray-500">
-                  <FiMapPin className="mt-0.5 shrink-0" size={16} />
+                  <FiMapPin
+                    className="mt-0.5 shrink-0"
+                    size={16}
+                  />
+
                   <span>{item.place}</span>
                 </p>
               </div>
+
               <button
                 type="button"
                 onClick={handleFavourite}
@@ -157,9 +188,11 @@ export default function ListingCard({
                 />
               </button>
             </div>
+
             <p className="mb-4 mt-4 text-xl font-semibold">
               {item.price}
             </p>
+
             <button
               type="button"
               onClick={handleViewDetails}
@@ -167,7 +200,6 @@ export default function ListingCard({
             >
               View Details
             </button>
-
           </>
         )}
       </div>
