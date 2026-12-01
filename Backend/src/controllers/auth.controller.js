@@ -93,6 +93,11 @@ export async function register(req, res) {
            VALUES ($1, $2, false, now())`,
           [created.user_id, data.nic]
         );
+        await client.query(
+          `INSERT INTO account_verification (user_id, status, checks, created_at)
+           VALUES ($1, 'pending', '{}'::jsonb, now())`,
+          [created.user_id]
+        );
       }
       return created;
     });

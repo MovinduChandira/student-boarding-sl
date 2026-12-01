@@ -43,6 +43,7 @@ function getInitialProfile(role) {
     nic: "",
     location: "",
     verified: false,
+    verificationStatus: "pending",
     plan: "Basic Plan",
   };
 }
@@ -589,10 +590,20 @@ export default function UserProfile({
                   </span>
                 </div>
 
-                <span className="mt-2 inline-block rounded-full bg-[#65A9E0] px-4 py-1 text-sm">
-                  {profile.verified
+                <span
+                  className={`mt-2 inline-block rounded-full px-4 py-1 text-sm font-semibold ${
+                    profile.verificationStatus === "verified" || profile.verified
+                      ? "bg-green-600 text-white"
+                      : profile.verificationStatus === "rejected"
+                      ? "bg-red-600 text-white"
+                      : "bg-[#E5B95C] text-black"
+                  }`}
+                >
+                  {profile.verificationStatus === "verified" || profile.verified
                     ? "Verified"
-                    : "Not Verified"}
+                    : profile.verificationStatus === "rejected"
+                    ? "Not Verified"
+                    : "Pending"}
                 </span>
               </div>
 

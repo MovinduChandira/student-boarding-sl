@@ -9,6 +9,7 @@ import { query } from "./db.js";
 import authRoutes from "./routes/auth.routes.js";
 import listingRoutes from "./routes/listing.routes.js";
 import adminListingRoutes from "./routes/admin.listing.routes.js";
+import adminVerificationRoutes from "./routes/admin.verification.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -41,6 +42,7 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/admin/listings", adminListingRoutes);
+app.use("/api/admin/owner-verifications", adminVerificationRoutes);
 app.use("/api/profile", profileRoutes);
 
 // Unknown routes
