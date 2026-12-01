@@ -41,11 +41,12 @@ export default function MyListings() {
   function handleAction(item, action) {
     setError("");
     if (action === "edit") {
-          navigate(
-  isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`,
-  { state: { listing: item } }
-);
-    }
+  navigate(
+    isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`,
+    { state: { listing: item } }
+  );
+  return;
+}
     if (action === "delete") {
       if (!window.confirm(`Delete "${item.title || item.type}"? This cannot be undone.`)) return;
       deleteListing(item.id);
@@ -132,7 +133,7 @@ export default function MyListings() {
                     >
                       <option value="" disabled>Actions</option>
                       <option value="edit">Edit</option>
-                      {l.status !== "Active" && <option value="Active">Set Active</option>}
+                     
                       {l.status !== "Inactive" && <option value="Inactive">Set Inactive</option>}
                       {l.status !== "Occupied" && <option value="Occupied">Mark Occupied</option>}
                       <option value="delete">Delete</option>
