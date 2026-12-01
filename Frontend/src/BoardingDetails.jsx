@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -20,7 +19,6 @@ import {
 import { allListings } from "./listingsData.js";
 import { listingsApi } from "./api.js";
 import { Footer } from "./App.jsx";
-
 import { owners } from "./ownersData.js";
 
 import {
@@ -31,16 +29,39 @@ export default function BoardingDetails() {
   const { id } = useParams();
   const location = useLocation();
 
+  // IDENTIFY STUDENT OR OWNER
+
   const isTesting =
+    import.meta.env.DEV &&
     location.pathname.startsWith("/test-");
 
-  const homePath = isTesting
-    ? "/test-student"
-    : "/student-home";
+  const isOwner =
+    location.pathname.startsWith(
+      "/owner-boarding-details/"
+    ) ||
+    location.pathname.startsWith(
+      "/test-owner-boarding-details/"
+    );
 
-  const detailsPath = isTesting
-    ? "/test-boarding-details"
-    : "/boarding-details";
+  // BACK TO CORRECT HOME PAGE
+
+  const homePath = isOwner
+    ? isTesting
+      ? "/test-owner"
+      : "/owner-home"
+    : isTesting
+      ? "/test-student"
+      : "/student-home";
+
+  // DETAILS PAGE ROUTE
+
+  const detailsPath = isOwner
+    ? isTesting
+      ? "/test-owner-boarding-details"
+      : "/owner-boarding-details"
+    : isTesting
+      ? "/test-boarding-details"
+      : "/boarding-details";
 
   const [listings, setListings] = useState(
     isTesting ? allListings : []
@@ -57,11 +78,10 @@ export default function BoardingDetails() {
 
   const [query, setQuery] = useState("");
 
-  const [verificationVersion, setVerificationVersion] =
-    useState(0);
+  const [, setVerificationVersion] = useState(0);
 
   // ====================================
-  // GET LISTINGS FROM AMASHA'S BACKEND
+  // GET LISTINGS FROM BACKEND
   // ====================================
 
   useEffect(() => {
@@ -107,7 +127,7 @@ export default function BoardingDetails() {
   }, [isTesting]);
 
   // ====================================
-  // REFRESH DEMO VERIFICATION STATUS
+  // REFRESH OWNER VERIFICATION STATUS
   // ====================================
 
   useEffect(() => {
@@ -157,11 +177,9 @@ export default function BoardingDetails() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0A4682] p-10 text-white">
-
         <h1 className="text-2xl font-bold">
           Loading boarding details...
         </h1>
-
       </div>
     );
   }
@@ -173,7 +191,6 @@ export default function BoardingDetails() {
   if (!listing) {
     return (
       <div className="min-h-screen bg-[#0A4682] p-10 text-white">
-
         <h1 className="text-3xl font-bold">
           {error || "Boarding not found"}
         </h1>
@@ -184,7 +201,6 @@ export default function BoardingDetails() {
         >
           Back to Home
         </Link>
-
       </div>
     );
   }
@@ -213,6 +229,7 @@ export default function BoardingDetails() {
     ...new Set(
       [
         listing.img,
+        listing.image,
         ...(Array.isArray(listing.images)
           ? listing.images
           : []),
@@ -284,13 +301,11 @@ export default function BoardingDetails() {
         <header className="relative mb-8 flex flex-wrap items-center gap-5 rounded-full border border-white/40 bg-[#104D87] px-5 py-3">
 
           <Link to={homePath}>
-
             <img
               src="/images/logo.png"
               alt="Boarding.lk"
               className="w-36 object-contain"
             />
-
           </Link>
 
           <label className="flex min-w-[200px] flex-1 items-center gap-3 rounded-full bg-white px-4 py-2 text-gray-800">
@@ -311,7 +326,6 @@ export default function BoardingDetails() {
           {/* SEARCH RESULTS */}
 
           {query.trim() && (
-
             <div className="absolute left-5 right-5 top-full z-20 mt-2 rounded-lg bg-white p-3 text-black shadow-xl">
 
               {searchResults.length === 0 && (
@@ -321,22 +335,17 @@ export default function BoardingDetails() {
               )}
 
               {searchResults.map((item) => (
-
                 <Link
                   key={item.id}
                   to={`${detailsPath}/${encodeURIComponent(item.id)}`}
                   onClick={() => setQuery("")}
                   className="block rounded p-3 hover:bg-blue-100"
                 >
-
                   {item.title || item.type} — {item.place}
-
                 </Link>
-
               ))}
 
             </div>
-
           )}
 
         </header>
@@ -344,13 +353,9 @@ export default function BoardingDetails() {
         {/* TEMPORARY TESTING NOTICE */}
 
         {usingDemoData && (
-
           <p className="mb-5 text-sm text-white/80">
-
             Showing sample boarding details for frontend testing.
-
           </p>
-
         )}
 
         {/* MAIN CONTENT */}
@@ -364,21 +369,15 @@ export default function BoardingDetails() {
             {/* MAIN BOARDING IMAGE */}
 
             {mainImage ? (
-
               <img
                 src={mainImage}
                 alt={listing.title || listing.type}
                 className="h-[320px] w-full object-cover"
               />
-
             ) : (
-
               <div className="flex h-[320px] items-center justify-center bg-[#0A3F78]">
-
                 Image unavailable
-
               </div>
-
             )}
 
             {/* IMAGE GALLERY */}
@@ -386,7 +385,6 @@ export default function BoardingDetails() {
             <div className="mt-3 flex flex-wrap gap-3">
 
               {gallery.map((image) => (
-
                 <button
                   key={image}
                   type="button"
@@ -402,15 +400,12 @@ export default function BoardingDetails() {
                       : "border-transparent"
                   }`}
                 >
-
                   <img
                     src={image}
                     alt="Boarding room"
                     className="h-16 w-24 object-cover"
                   />
-
                 </button>
-
               ))}
 
             </div>
@@ -418,114 +413,80 @@ export default function BoardingDetails() {
             {/* BOARDING TITLE */}
 
             <h1 className="mt-5 text-2xl font-bold md:text-3xl">
-
               {listing.title || listing.type}
-
             </h1>
 
             {/* BOARDING PRICE */}
 
             <p className="mt-3 text-2xl text-[#E5B95C]">
-
               {listing.price}
-
             </p>
 
             {/* BOARDING LOCATION */}
 
             <p className="mt-4 flex items-center gap-2">
-
               <FiMapPin className="text-[#F5C400]" />
-
               {listing.place || "Location unavailable"}
-
             </p>
 
             {/* DISTANCE FROM UNIVERSITY */}
 
             {listing.distanceKm != null && (
-
               <p className="mt-2 text-sm text-white/80">
-
                 {listing.distanceKm} km from university
-
               </p>
-
             )}
 
             {/* FACILITIES */}
 
             <h2 className="mb-4 mt-6 text-xl font-bold">
-
               Facilities
-
             </h2>
 
             {facilities.length === 0 ? (
-
               <p className="text-sm text-white/80">
-
                 Facility information unavailable.
-
               </p>
-
             ) : (
-
               <div className="grid grid-cols-2 gap-4">
 
                 {facilities.map((facility, index) => (
-
                   <div
                     key={index}
                     className="flex items-center gap-2"
                   >
-
                     {facility === "Wi-Fi" ? (
-
                       <FiWifi className="text-[#F5C400]" />
-
                     ) : (
-
                       <FiCheckCircle className="text-[#F5C400]" />
-
                     )}
 
                     {facility}
-
                   </div>
-
                 ))}
 
               </div>
-
             )}
 
             {/* DESCRIPTION */}
 
             <h2 className="mb-3 mt-7 text-xl font-bold">
-
               Description
-
             </h2>
 
             <p className="text-sm leading-7 text-white/90">
-
               {listing.description ||
                 `${listing.title || listing.type || "This boarding"} is located in ${listing.place || "an unspecified location"}. The listed rental price is ${listing.price || "unavailable"}.`}
-
             </p>
 
-            {/* BACK TO HOME BUTTON */}
+            {/* BACK TO CORRECT HOME PAGE */}
 
             <Link
               to={homePath}
               className="mt-8 inline-flex items-center gap-2 bg-[#8CBBEB] px-6 py-3 font-semibold text-[#0A4682] hover:bg-[#B5D8F5]"
             >
-
               <FiArrowLeft />
-
               Back to Home
-
             </Link>
 
           </section>
@@ -535,7 +496,6 @@ export default function BoardingDetails() {
           <section className="overflow-hidden border border-white/30">
 
             {listing.place ? (
-
               <iframe
                 key={listing.id}
                 title={`Map of ${listing.place}`}
@@ -545,21 +505,14 @@ export default function BoardingDetails() {
                 allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
               />
-
             ) : (
-
               <div className="flex h-[500px] items-center justify-center bg-[#0A3F78]">
-
                 Map location unavailable
-
               </div>
-
             )}
 
             <p className="bg-[#0A3F78] p-3 text-center text-xs">
-
               Approximate boarding area
-
             </p>
 
           </section>
@@ -571,9 +524,7 @@ export default function BoardingDetails() {
             {/* CONTACT OWNER */}
 
             <h2 className="bg-[#8CBBEB] px-4 py-3 text-center text-lg font-bold text-[#1565B8]">
-
               Contact Owner
-
             </h2>
 
             <div className="border border-white/30 bg-linear-to-b from-[#0A4682] to-[#031D36] p-6 text-center">
@@ -581,79 +532,54 @@ export default function BoardingDetails() {
               {/* OWNER AVATAR */}
 
               <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#F5B800]">
-
                 <FiUser size={55} />
-
               </div>
 
               {/* OWNER NAME */}
 
               <h3 className="mt-4 text-xl font-bold">
-
                 {owner
                   ? owner.displayName || owner.name
                   : "Owner"}
-
               </h3>
 
               {/* OWNER VERIFICATION BADGE */}
 
               {owner ? (
-
                 ownerVerified ? (
-
                   <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-green-600 px-4 py-2 text-xs font-semibold text-white">
-
                     <FiCheckCircle size={16} />
-
                     Verified Owner
-
                   </span>
-
                 ) : (
-
                   <span className="mt-3 inline-block rounded-full bg-[#E5B95C] px-4 py-2 text-xs font-semibold text-black">
-
                     Not Verified
-
                   </span>
-
                 )
-
               ) : (
-
                 <span className="mt-3 inline-block rounded-full bg-[#E5B95C] px-4 py-2 text-xs font-semibold text-black">
-
                   Verification unavailable
-
                 </span>
-
               )}
 
               {/* OWNER PHONE NUMBER */}
 
               <p className="mt-4 flex items-center justify-center gap-2 text-sm">
-
                 <FiPhone className="text-[#F5C400]" />
 
                 {owner
                   ? owner.phone
                   : "Contact unavailable"}
-
               </p>
 
               {/* DEMO NOTICE */}
 
               {owner && (
-
                 <p className="mt-4 text-xs leading-5 text-white/60">
-
                   Sample owner and contact information.
                   Verification status is for frontend
                   demonstration only.
-
                 </p>
-
               )}
 
             </div>
@@ -663,15 +589,12 @@ export default function BoardingDetails() {
             <div className="border border-white/30 bg-linear-to-b from-[#0A4682] to-[#031D36] p-4">
 
               <h2 className="mb-6 text-center text-xl font-bold text-[#E5B95C]">
-
                 Similar Listings
-
               </h2>
 
               <div className="space-y-5">
 
                 {similarListings.map((item) => (
-
                   <Link
                     key={item.id}
                     to={`${detailsPath}/${encodeURIComponent(item.id)}`}
@@ -679,7 +602,7 @@ export default function BoardingDetails() {
                   >
 
                     <img
-                      src={item.img}
+                      src={item.img || item.image}
                       alt={item.title || item.type}
                       className="h-20 w-20 shrink-0 object-cover"
                     />
@@ -687,27 +610,20 @@ export default function BoardingDetails() {
                     <div>
 
                       <h3 className="text-sm font-bold">
-
                         {item.type}
-
                       </h3>
 
                       <p className="mt-1 text-xs text-white/70">
-
                         {item.place}
-
                       </p>
 
                       <p className="mt-2 text-xs font-semibold text-[#E5B95C]">
-
                         {item.price}
-
                       </p>
 
                     </div>
 
                   </Link>
-
                 ))}
 
               </div>
