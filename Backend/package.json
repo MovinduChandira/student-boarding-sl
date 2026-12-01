@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "create-admin": "node scripts/create-admin.js"
+    "create-admin": "node scripts/create-admin.js",
+    "migrate:owner-verification": "node scripts/migrate-owner-verification.js",
+    "migrate:listing-approval": "node scripts/migrate-listing-approval.js"
   },
   "engines": {
     "node": ">=20"

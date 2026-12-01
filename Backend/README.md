@@ -9,12 +9,18 @@ Current scope: **register, login, logout** (and `GET /me` to check the session).
    right-click it → *Restore…* → choose `boarding_lk_final_2026_11_07.backup`.
 2. **Configure** – copy `.env.example` to `.env` and set `DB_PASSWORD` and `JWT_SECRET`.
 3. **Install** – `npm install`
-4. **Add the test admin** (`admin@gmail.com` / `admin`):
+4. **Update the owner verification schema**:
+   ```
+   npm run migrate:owner-verification
+   ```
+   This adds the `checks` and `created_at` columns expected by registration and admin
+   verification; it is safe to run again after restoring an older database backup.
+5. **Add the test admin** (`admin@gmail.com` / `admin`):
    ```
    npm run create-admin
    ```
-5. **Run** – `npm run dev` → API on http://localhost:5000
-6. In another terminal start the frontend (`cd ../Frontend && npm run dev`). Vite forwards
+6. **Run** – `npm run dev` → API on http://localhost:5000
+7. In another terminal start the frontend (`cd ../Frontend && npm run dev`). Vite forwards
    `/api` requests to the backend, so just open http://localhost:5173.
 
 ## 2. Endpoints
