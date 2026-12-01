@@ -41,8 +41,10 @@ export default function MyListings() {
   function handleAction(item, action) {
     setError("");
     if (action === "edit") {
-           navigate(isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`);
-      return;
+          navigate(
+  isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`,
+  { state: { listing: item } }
+);
     }
     if (action === "delete") {
       if (!window.confirm(`Delete "${item.title || item.type}"? This cannot be undone.`)) return;
