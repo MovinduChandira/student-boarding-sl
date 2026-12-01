@@ -304,28 +304,6 @@ createRoot(document.getElementById("root")).render(
 
         {/* DEVELOPMENT TESTING ROUTES */}
 
-        <Route path="/owner-home" element={<RequireRole role="owner"><OwnerHome /></RequireRole>} />
-        <Route path="/test-owner" element={<OwnerHome />} />
-        <Route path="/owner-profile" element={<RequireRole role="owner"><UserProfile role="owner" /></RequireRole>} />
-        <Route path="/test-owner-profile" element={<UserProfile role="owner" />} />
-        <Route path="/owner-profile/edit" element={<RequireRole role="owner"><UserProfile role="owner" editMode /></RequireRole>} />
-        <Route path="/test-owner-profile/edit" element={<UserProfile role="owner" editMode />} />
-          
-        <Route path="/admin-dashboard" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
-        <Route path="/test-admin-dashboard" element={<AdminDashboard />} />
-        <Route path="/listing-approvals" element={<RequireRole role="admin"><ListingApprovals /></RequireRole>} />
-        <Route path="/test-listing-approvals" element={<ListingApprovals />} />
-        <Route path="/owner-verification" element={<RequireRole role="admin"><OwnerVerification /></RequireRole>} />
-        <Route path="/test-owner-verification" element={<OwnerVerification />} />
-        <Route path="/create-listing" element={<RequireRole role="owner"><CreateListing /></RequireRole>} />
-       <Route path="/test-create-listing" element={<CreateListing />} />
-        <Route path="/favourites" element={<RequireRole role="student"><StudentFavourites /></RequireRole>} />
-        <Route path="/boarding-details/:id" element={<RequireRole role="student"><BoardingDetails /></RequireRole>} />
-         
-         <Route path="/my-listings" element={<RequireRole role="owner"><MyListings /></RequireRole>} />
-<Route path="/test-my-listings" element={<MyListings />} />
-<Route path="/edit-listing/:id" element={<RequireRole role="owner"><CreateListing /></RequireRole>} />
-<Route path="/test-edit-listing/:id" element={<CreateListing />} />
         {import.meta.env.DEV && (
           <>
             <Route
