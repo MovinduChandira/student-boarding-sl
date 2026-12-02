@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { FiCheck, FiChevronDown, FiUser } from "react-icons/fi";
 import { Footer } from "./App.jsx";
@@ -104,16 +104,45 @@ export default function CreateListing() {
   const { id } = useParams();
   const location = useLocation();
 
-  // Where to go after saving / Back: stay on test pages when testing.
-  const home = location.pathname.startsWith("/test-") ? "/test-owner" : "/owner-home";
+  const isTesting =
+    import.meta.env.DEV &&
+    location.pathname.startsWith("/test-");
 
-  // The listing passed from the card or table, else the one saved in this browser.
-  const existing = location.state?.listing ?? (id ? getListing(id) : null);
+  // Where to go after saving / Back: stay on test pages when testing.
+  const home = isTesting ? "/test-owner" : "/owner-home";
+
+  // The listing passed from the card or table, else (in test mode) the one saved in this browser.
+  const initialListing = location.state?.listing ?? (isTesting && id ? getListing(id) : null);
+  const isEditing = Boolean(id || initialListing);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [message, setMessage] = useState("");
-  const [images, setImages] = useState(existing ? toImages(existing) : []);
-  const [form, setForm] = useState(existing ? toFormValues(existing) : emptyForm);
+  const [loadingExisting, setLoadingExisting] = useState(!isTesting && Boolean(id) && !location.state?.listing);
+  const [images, setImages] = useState(initialListing ? toImages(initialListing) : []);
+  const [form, setForm] = useState(initialListing ? toFormValues(initialListing) : emptyForm);
+
+  useEffect(() => {
+    if (isTesting || !id || location.state?.listing) return;
+    let active = true;
+    setLoadingExisting(true);
+    listingsApi
+      .getMyListing(id)
+      .then((item) => {
+        if (!active) return;
+        setForm(toFormValues(item));
+        setImages(toImages(item));
+      })
+      .catch((err) => {
+        if (!active) return;
+        setMessage(err.message || "Could not load listing.");
+      })
+      .finally(() => {
+        if (active) setLoadingExisting(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, isTesting, location.state]);
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
@@ -129,51 +158,70 @@ export default function CreateListing() {
   }
 
   async function save(status) {
-    // Keep a copy in this browser so it shows in My Listings
-    const savedLocally = saveListing({
-      ...form,
-      id: existing?.id ?? newId(),
-      type: form.propertyType,
-      place: form.address,
-      price: `Rs. ${Number(form.rent || 0).toLocaleString()}/ ${periodWord[form.rentPeriod] ?? "month"}`,
-      status:
-        status === "draft"
-          ? "Inactive"
-          : ["Occupied", "Featured"].includes(existing?.status) ? existing.status : "Active",
-      createdAt: existing?.createdAt ?? new Date().toISOString(),
-      images: images.map(({ id: imgId, name, url }) => ({ id: imgId, name, url })),
-      image: images[0]?.url,
-    });
-    if (!savedLocally) {
-      setMessage("Could not save. Try fewer or smaller pictures.");
+    setMessage("");
+
+    if (isTesting) {
+      const savedLocally = saveListing({
+        ...form,
+        id: initialListing?.id ?? id ?? newId(),
+        type: form.propertyType,
+        place: form.address,
+        price: `Rs. ${Number(form.rent || 0).toLocaleString()}/ ${periodWord[form.rentPeriod] ?? "month"}`,
+        status:
+          status === "draft"
+            ? "Inactive"
+            : ["Occupied", "Featured"].includes(initialListing?.status) ? initialListing.status : "Active",
+        createdAt: initialListing?.createdAt ?? new Date().toISOString(),
+        images: images.map(({ id: imgId, name, url }) => ({ id: imgId, name, url })),
+        image: images[0]?.url,
+      });
+      if (!savedLocally) {
+        setMessage("Could not save. Try fewer or smaller pictures.");
+        return;
+      }
+      setMessage(
+        isEditing
+          ? "Changes saved."
+          : status === "published"
+            ? "Listing published! Delivered to Admin for approval."
+            : "Draft saved successfully."
+      );
+      if (isEditing || status === "published") setTimeout(() => navigate(home), 1500);
       return;
     }
 
-    // Editing only updates the browser copy, so it doesn't create a second listing on the server
-    if (existing) {
-      setMessage("Changes saved.");
-      setTimeout(() => navigate(home), 1500);
-      return;
-    }
-
-    // Backend (unchanged apart from the images line)
     const data = new FormData();
     Object.entries(form).forEach(([key, value]) =>
       data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
     );
     data.append("status", status);
+    if (isEditing) {
+      const existingImages = images.filter((img) => !img.file && img.url).map((img) => img.url);
+      data.append("existingImages", JSON.stringify(existingImages));
+    }
     images.forEach((img) => img.file && data.append("images", img.file));
 
     try {
-      await listingsApi.create(data);
-      setMessage(
-        status === "published"
-          ? "Listing published! Delivered to Admin for approval."
-          : "Draft saved successfully."
-      );
-      if (status === "published") setTimeout(() => navigate(home), 1500);
+      const targetId = id ?? initialListing?.id;
+      if (isEditing && targetId) {
+        await listingsApi.update(targetId, data);
+        setMessage(
+          status === "draft"
+            ? "Draft saved successfully."
+            : "Changes saved! Listing sent to Admin for verification."
+        );
+        if (status === "published") setTimeout(() => navigate(home), 1500);
+      } else {
+        await listingsApi.create(data);
+        setMessage(
+          status === "published"
+            ? "Listing published! Delivered to Admin for approval."
+            : "Draft saved successfully."
+        );
+        if (status === "published") setTimeout(() => navigate(home), 1500);
+      }
     } catch (err) {
-      setMessage(err.message || "Failed to publish listing. Please try again.");
+      setMessage(err.message || "Failed to save listing. Please try again.");
     }
   }
 
@@ -187,7 +235,7 @@ export default function CreateListing() {
               <img src="/images/logo.png" alt="boarding.lk" className="h-[60px] w-[140px] object-contain md:h-[90px] md:w-[220px]" />
             </Link>
             <h1 className="text-2xl font-bold text-[#E5B95C] md:text-4xl">
-              {existing ? "Edit Listing" : "Create New Listing"}
+              {isEditing ? "Edit Listing" : "Create New Listing"}
             </h1>
           </div>
 
@@ -211,6 +259,9 @@ export default function CreateListing() {
 
       {/* Form */}
       <main className="flex-1">
+        {loadingExisting ? (
+          <p className="mx-auto w-full max-w-[1280px] px-6 py-10 text-lg md:px-12">Loading listing...</p>
+        ) : (
         <form
           onSubmit={(e) => { e.preventDefault(); save("published"); }}
           className="mx-auto grid w-full max-w-[1280px] gap-x-16 gap-y-8 px-6 py-10 md:grid-cols-2 md:px-12"
@@ -299,13 +350,14 @@ export default function CreateListing() {
                 Save as Draft
               </button>
               <button className="w-48 rounded-xl bg-[#8CBBEB] py-4 text-xl font-bold text-black hover:bg-[#79aee4]">
-                {existing ? "Save Changes" : "Publish"}
+                {isEditing ? "Save Changes" : "Publish"}
               </button>
             </div>
 
             {message && <p role="status" className="font-semibold text-[#E5B95C]">{message}</p>}
           </div>
         </form>
+        )}
       </main>
 
       <Footer />

@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
+import { listingsApi } from "./api.js";
 import { getOwnerListings, saveListing, deleteListing } from "./listingsStore.js";
 
 const badgeStyles = {
   Active: "border-[#4CAF50] bg-[#C8F0C8] text-[#1B7A1B]",
+  Approved: "border-[#4CAF50] bg-[#C8F0C8] text-[#1B7A1B]",
+  Pending: "border-[#E08A00] bg-[#FFF3CD] text-[#856404]",
   Occupied: "border-[#E08A00] bg-[#F5A524] text-white",
   Featured: "border-[#C98A4B] bg-[#F7D9B8] text-[#7A4A12]",
   Inactive: "border-black bg-[#F7D9B8] text-black",
+  Rejected: "border-[#dc3545] bg-[#F8D7DA] text-[#721c24]",
 };
 
 // "Rs. 15,000/ month" -> "15,000"
@@ -23,40 +27,87 @@ function formatDate(value) {
 
 export default function MyListings() {
   const navigate = useNavigate();
-  const [list, setList] = useState(getOwnerListings());
+  const location = useLocation();
+  const isTesting =
+    import.meta.env.DEV &&
+    location.pathname.startsWith("/test-");
+
+  const [list, setList] = useState(() => (isTesting ? getOwnerListings() : []));
+  const [loading, setLoading] = useState(!isTesting);
+  const [usingDemoData, setUsingDemoData] = useState(isTesting);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
-    const location = useLocation();
-  const isTesting = location.pathname.startsWith("/test-");
+
+  const loadListings = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await listingsApi.getMyListings();
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected listing data.");
+      }
+      setList(data);
+      setUsingDemoData(false);
+    } catch (err) {
+      if (isTesting) {
+        setList(getOwnerListings());
+        setUsingDemoData(true);
+      } else {
+        setList([]);
+        setUsingDemoData(false);
+        setError(err.message || "Unable to load your listings.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [isTesting]);
+
+  useEffect(() => {
+    loadListings();
+  }, [loadListings]);
 
   const q = query.trim().toLowerCase();
   const rows = list.filter((l) =>
     `${l.title ?? ""} ${l.type ?? ""} ${l.place ?? ""} ${l.status ?? ""}`.toLowerCase().includes(q)
   );
 
-  function refresh() {
-    setList(getOwnerListings());
-  }
-
-  function handleAction(item, action) {
+  async function handleAction(item, action) {
     setError("");
     if (action === "edit") {
-  navigate(
-    isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`,
-    { state: { listing: item } }
-  );
-  return;
-}
+      navigate(
+        isTesting ? `/test-edit-listing/${item.id}` : `/edit-listing/${item.id}`,
+        { state: { listing: item } }
+      );
+      return;
+    }
     if (action === "delete") {
       if (!window.confirm(`Delete "${item.title || item.type}"? This cannot be undone.`)) return;
-      deleteListing(item.id);
-      refresh();
+      if (isTesting && usingDemoData) {
+        deleteListing(item.id);
+        setList(getOwnerListings());
+        return;
+      }
+      try {
+        await listingsApi.delete(item.id);
+        await loadListings();
+      } catch (err) {
+        setError(err.message || "Could not delete the listing.");
+      }
       return;
     }
     // Active / Inactive / Occupied
-    const ok = saveListing({ ...item, status: action });
-    if (!ok) setError("Could not update the listing.");
-    refresh();
+    if (isTesting && usingDemoData) {
+      const ok = saveListing({ ...item, status: action });
+      if (!ok) setError("Could not update the listing.");
+      setList(getOwnerListings());
+      return;
+    }
+    try {
+      await listingsApi.updateMyStatus(item.id, action);
+      await loadListings();
+    } catch (err) {
+      setError(err.message || "Could not update the listing.");
+    }
   }
 
   return (
@@ -65,7 +116,7 @@ export default function MyListings() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <Link
-                    to={isTesting ? "/test-create-listing" : "/create-listing"}
+          to={isTesting ? "/test-create-listing" : "/create-listing"}
           className="inline-block bg-[#2F7FD0] px-5 py-2.5 text-lg font-semibold text-white hover:bg-[#2569b0]"
         >
           + Add New Listings
@@ -83,6 +134,12 @@ export default function MyListings() {
         </label>
       </div>
 
+      {usingDemoData && (
+        <p className="mt-4 text-sm text-white/80">
+          Showing sample listings for frontend testing.
+        </p>
+      )}
+      {loading && <p className="mt-4 text-white/80">Loading your listings...</p>}
       {error && <p role="alert" className="mt-4 font-semibold text-[#E5B95C]">{error}</p>}
 
       <div className="mt-8 overflow-x-auto">
@@ -103,7 +160,7 @@ export default function MyListings() {
               return (
                 <tr key={l.id} className="text-lg">
                   <td className="border-b border-white/70 px-5 py-5 font-bold text-black">
-                    {l.code ?? `#R${101 + list.indexOf(l)}`}
+                    {l.code ?? (typeof l.id === "number" ? `#R${l.id}` : `#R${101 + list.indexOf(l)}`)}
                   </td>
                   <td className="border-b border-white/70 px-3 py-5">
                     <div className="flex items-center gap-4">
@@ -133,7 +190,7 @@ export default function MyListings() {
                     >
                       <option value="" disabled>Actions</option>
                       <option value="edit">Edit</option>
-                     
+                      {["Inactive", "Occupied"].includes(l.status) && <option value="Active">Set Active</option>}
                       {l.status !== "Inactive" && <option value="Inactive">Set Inactive</option>}
                       {l.status !== "Occupied" && <option value="Occupied">Mark Occupied</option>}
                       <option value="delete">Delete</option>
@@ -145,7 +202,7 @@ export default function MyListings() {
           </tbody>
         </table>
 
-        {rows.length === 0 && (
+        {!loading && rows.length === 0 && (
           <p className="mt-6 text-lg">
             {list.length === 0 ? "You have no listings yet." : "No listings match your search."}
           </p>

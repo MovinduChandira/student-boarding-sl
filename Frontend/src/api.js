@@ -38,12 +38,20 @@ export const listingsApi = {
   create: (body) => api("/listings", { method: "POST", body }),
   getAll: (query) => api(`/listings${query ? `?q=${encodeURIComponent(query)}` : ""}`),
   getMyListings: () => api("/listings/mine"),
+  getMyListing: (id) => api(`/listings/mine/${encodeURIComponent(id)}`),
+  update: (id, body) => api(`/listings/${encodeURIComponent(id)}`, { method: "PUT", body }),
+  updateMyStatus: (id, status) =>
+    api(`/listings/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      body: { status },
+    }),
+  delete: (id) => api(`/listings/${encodeURIComponent(id)}`, { method: "DELETE" }),
   getAdminListings: (status) =>
     api(`/admin/listings${status ? `?status=${encodeURIComponent(status)}` : ""}`),
-  updateApprovalStatus: (id, status, rejectionReason) =>
+  updateApprovalStatus: (id, status, rejectionReason, checks) =>
     api(`/admin/listings/${id}/status`, {
       method: "PATCH",
-      body: { status, rejectionReason },
+      body: { status, rejectionReason, checks },
     }),
 };
 
@@ -65,4 +73,28 @@ export const ownerVerificationApi = {
       method: "PATCH",
       body: payload,
     }),
+};
+
+export const adminUsersApi = {
+  getAll: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.role) qs.set("role", params.role);
+    if (params.status) qs.set("status", params.status);
+    if (params.q) qs.set("q", params.q);
+    const query = qs.toString();
+    return api(`/admin/users${query ? `?${query}` : ""}`);
+  },
+  update: (userId, payload) =>
+    api(`/admin/users/${encodeURIComponent(userId)}`, {
+      method: "PATCH",
+      body: payload,
+    }),
+  delete: (userId) =>
+    api(`/admin/users/${encodeURIComponent(userId)}`, {
+      method: "DELETE",
+    }),
+};
+
+export const adminDashboardApi = {
+  get: () => api("/admin/dashboard"),
 };

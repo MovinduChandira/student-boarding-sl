@@ -1,6 +1,14 @@
 
 const STORAGE_KEY = "boarding-admin-approvals-v2";
 
+export const listingVerificationCriteria = [
+  { id: "details", label: "Title, property type & description are accurate" },
+  { id: "location", label: "Address / location details are valid" },
+  { id: "rent", label: "Monthly rent & pricing are accurate" },
+  { id: "facilities", label: "Facilities & gender preference are accurate" },
+  { id: "images", label: "Room images are genuine & appropriate" },
+];
+
 // Sample listings for frontend testing.
 // Images are taken from Frontend/public/images.
 
@@ -128,7 +136,8 @@ export function saveApprovalListings(listings) {
 export function updateListingStatus(
   id,
   status,
-  rejectionReason = ""
+  rejectionReason = "",
+  checks = {}
 ) {
   const validStatuses = [
     "pending",
@@ -143,16 +152,14 @@ export function updateListingStatus(
   const listings = getApprovalListings();
 
   const updated = listings.map((listing) => {
-    if (
-      listing.id !== id ||
-      listing.status !== "pending"
-    ) {
+    if (listing.id !== id) {
       return listing;
     }
 
     return {
       ...listing,
       status,
+      checks: status === "pending" ? {} : checks,
       rejectionReason:
         status === "rejected"
           ? rejectionReason
