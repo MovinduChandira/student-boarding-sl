@@ -27,6 +27,7 @@ const menus = {
     { label: "Home", to: "/student-home", icon: FiHome },
     { label: "Favourites", to: "/favourites", icon: FiHeart },
     { label: "Inbox", to: "/inbox", icon: FiInbox },
+    { label: "Reviews", to: "/reviews", icon: FiStar },
     { label: "Profile", to: "/student-profile", icon: FiUser },
   ],
 
@@ -59,7 +60,7 @@ const menus = {
       to: "/owner-verification",
       icon: FiCheckSquare,
     },
-    { label: "Users", to: "/users", icon: FiUsers },
+    { label: "User Management", to: "/users", icon: FiUsers },
   ],
 };
 
@@ -180,111 +181,124 @@ export default function DashboardLayout({ role, children }) {
   }
 
   const itemClass =
-    "flex w-full items-center gap-3.5 px-5 py-3.5 text-left text-sm font-semibold transition-all duration-200";
+    "flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs font-semibold transition-all duration-200";
 
   return (
-    <div className="app-bg flex min-h-screen flex-col text-slate-900">
-      <div className="flex flex-1">
-        {/* Deep Blue Sidebar */}
-        <aside
-          className={`glass-blue flex shrink-0 flex-col border-y-0 border-l-0 text-white transition-[width] duration-300 ${
-            collapsed ? "w-[74px]" : "w-60 lg:w-68"
+    <div className="app-bg relative min-h-screen overflow-x-hidden text-[#1E3A5F]">
+      {/* Subtle solid pastel ambient shapes behind liquid glass */}
+      <div className="pointer-events-none fixed -left-20 top-10 h-64 w-64 rounded-full bg-[#CFE2FC]/70 blur-3xl" />
+      <div className="pointer-events-none fixed bottom-10 right-10 h-72 w-72 rounded-full bg-[#D9EAFF]/75 blur-3xl" />
+
+      {/* Fixed Liquid Glass Sidebar */}
+      <aside
+        className={`liquid-sidebar fixed bottom-0 left-0 top-0 z-30 flex flex-col transition-[width] duration-300 ${
+          collapsed ? "w-[60px]" : "w-48 lg:w-52"
+        }`}
+      >
+        {/* LOGO */}
+        <div
+          className={`mb-3 flex h-[74px] items-center justify-center border-b border-white/30 bg-[#5B86C9] ${
+            collapsed ? "px-1.5" : "px-3.5"
           }`}
         >
-          {/* LOGO */}
-          <Link
-            to="/"
-            className={`block px-5 pb-6 pt-7 ${
-              collapsed ? "invisible h-24" : ""
-            }`}
-          >
+          <Link to="/" className="flex w-full items-center justify-center">
             <img
               src="/images/logo.png"
               alt="boarding.lk"
-              className="h-auto w-[180px] object-contain"
+              className={
+                collapsed
+                  ? "h-5 w-auto object-contain"
+                  : "-mt-1.5 h-12 w-full max-w-[172px] object-contain"
+              }
             />
           </Link>
+        </div>
 
-          <nav className="flex flex-col gap-1.5 px-3">
-            {(menus[role] ?? []).map(({ label, to, icon: Icon }) => {
-              const navigationPath = getNavigationPath(to);
-              const active = isMenuActive(to) && to !== "/";
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-2">
+          {(menus[role] ?? []).map(({ label, to, icon: Icon }) => {
+            const navigationPath = getNavigationPath(to);
+            const active = isMenuActive(to) && to !== "/";
 
-              return (
-                <NavLink
-                  key={label}
-                  to={navigationPath}
-                  end
-                  title={label}
-                  className={() =>
-                    `${itemClass} rounded-xl ${
-                      active
-                        ? "bg-white text-blue-900 shadow-md"
-                        : "text-blue-100 hover:bg-white/12 hover:text-white"
-                    }`
-                  }
-                >
-                  <Icon
-                    className={`shrink-0 text-xl ${
-                      active ? "text-blue-600" : "text-sky-300"
-                    }`}
-                  />
-                  {!collapsed && <span>{label}</span>}
-                </NavLink>
-              );
-            })}
+            return (
+              <NavLink
+                key={label}
+                to={navigationPath}
+                end
+                title={label}
+                className={() =>
+                  `${itemClass} rounded-xl ${
+                    active
+                      ? "bg-[#5B86C9] text-white shadow-sm"
+                      : "text-[#294973] hover:bg-white/65 hover:text-[#1E3A5F]"
+                  }`
+                }
+              >
+                <Icon
+                  className={`shrink-0 text-base ${
+                    active ? "text-white" : "text-[#5B86C9]"
+                  }`}
+                />
+                {!collapsed && <span className="truncate">{label}</span>}
+              </NavLink>
+            );
+          })}
 
-            {/* LOGOUT */}
-            <button
-              onClick={logout}
-              title="Logout"
-              className={`${itemClass} mt-2 rounded-xl text-blue-100 hover:bg-rose-500/20 hover:text-white`}
-            >
-              <FiPower className="shrink-0 text-xl text-sky-300" />
-              {!collapsed && <span>Logout</span>}
-            </button>
-          </nav>
+          {/* LOGOUT */}
+          <button
+            onClick={logout}
+            title="Logout"
+            className={`${itemClass} mt-1 rounded-xl text-[#294973] hover:bg-rose-100/80 hover:text-rose-700`}
+          >
+            <FiPower className="shrink-0 text-base text-[#5B86C9]" />
+            {!collapsed && <span>Logout</span>}
+          </button>
+        </nav>
 
-          <div className="mt-auto border-t border-white/15 px-5 py-5 text-right">
-            <button
-              onClick={() => setCollapsed(!collapsed)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="rounded-lg p-1.5 text-2xl text-blue-200 transition hover:bg-white/10 hover:text-white"
-            >
-              <FiChevronsLeft
-                className={`transition-transform ${
-                  collapsed ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-          </div>
-        </aside>
+        <div className="mt-auto border-t border-white/60 px-3 py-3 text-right">
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="rounded-lg p-1.5 text-lg text-[#3D608C] transition hover:bg-white/60 hover:text-[#1E3A5F]"
+          >
+            <FiChevronsLeft
+              className={`transition-transform ${
+                collapsed ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
+      </aside>
 
-        {/* Main White/Glass Content Column */}
-        <div className="min-w-0 flex-1">
+      {/* Main Content + Footer shifted right of fixed sidebar */}
+      <div
+        className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ${
+          collapsed ? "pl-[60px]" : "pl-48 lg:pl-52"
+        }`}
+      >
+        <div className="flex-1">
           {showTopBar && (
-            <div className="flex items-center justify-end gap-6 px-6 pt-6 md:px-10">
+            <div className="flex items-center justify-end gap-4 px-5 pt-4 md:px-8">
               <div className="relative">
                 <button
                   onClick={() => setMenuOpen(!menuOpen)}
                   aria-expanded={menuOpen}
-                  className="glass-panel flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-4 transition hover:border-blue-300"
+                  className="liquid-glass flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition hover:bg-white/80"
                 >
                   {showAvatar && (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 shadow-sm ring-2 ring-blue-100">
-                      <FiUser className="text-xl text-white" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#5B86C9] text-white">
+                      <FiUser className="text-sm" />
                     </span>
                   )}
 
-                  <span className="text-sm font-bold text-slate-800">
+                  <span className="text-xs font-bold text-[#1E3A5F]">
                     {roleLabel}
                   </span>
 
-                  <FiChevronDown className="text-blue-600" />
+                  <FiChevronDown className="text-xs text-[#5B86C9]" />
                 </button>
                 {menuOpen && (
-                  <div className="glass-panel absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-2xl bg-white/95 text-slate-800 shadow-xl">
-                    <p className="border-b border-blue-100 px-4 py-3 text-sm font-bold text-blue-900">
+                  <div className="glass-panel absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-2xl bg-white/95 text-[#1E3A5F] shadow-lg">
+                    <p className="border-b border-[#DCEAFE] px-3.5 py-2.5 text-xs font-bold text-[#1E3A5F]">
                       {user?.name || roleLabel}
                     </p>
 
@@ -298,7 +312,7 @@ export default function DashboardLayout({ role, children }) {
                             )
                           );
                         }}
-                        className="block w-full px-4 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                        className="block w-full px-3.5 py-2 text-left text-xs font-semibold text-[#2C4A70] transition hover:bg-[#EAF3FC]"
                       >
                         My Profile
                       </button>
@@ -306,7 +320,7 @@ export default function DashboardLayout({ role, children }) {
 
                     <button
                       onClick={logout}
-                      className="block w-full px-4 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                      className="block w-full px-3.5 py-2 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
                     >
                       Logout
                     </button>
@@ -317,13 +331,13 @@ export default function DashboardLayout({ role, children }) {
           )}
 
           {/* PAGE CONTENT */}
-          <main className="px-6 pb-12 pt-6 md:px-10">
+          <main className="px-5 pb-10 pt-5 md:px-8">
             {children}
           </main>
         </div>
-      </div>
 
-      <Footer />
+        <Footer />
+      </div>
     </div>
   );
 }

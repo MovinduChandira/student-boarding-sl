@@ -11,18 +11,18 @@ import StatCard from "./StatCard.jsx";
 import { adminDashboardApi } from "./api.js";
 
 const BAR_COLORS = [
-  ["#6366F1", "#4338CA"],
-  ["#818CF8", "#4F46E5"],
-  ["#60A5FA", "#2563EB"],
-  ["#3B82F6", "#1D4ED8"],
-  ["#38BDF8", "#0284C7"],
-  ["#0EA5E9", "#0369A1"],
-  ["#22D3EE", "#0891B2"],
-  ["#06B6D4", "#0E7490"],
-  ["#2DD4BF", "#0D9488"],
-  ["#38BDF8", "#2563EB"],
-  ["#60A5FA", "#0284C7"],
-  ["#22D3EE", "#2563EB"],
+  "#5B86C9",
+  "#739BD6",
+  "#8BB0E3",
+  "#668FCF",
+  "#7DA3DB",
+  "#96B9EA",
+  "#5B86C9",
+  "#739BD6",
+  "#8BB0E3",
+  "#668FCF",
+  "#7DA3DB",
+  "#96B9EA",
 ];
 
 const DEMO_DASHBOARD = {
@@ -90,25 +90,20 @@ function UserGrowthChart({ data }) {
   const yTicks = [5, 4, 3, 2, 1, 0].map((step) => Math.round((maxTick * step) / 5));
 
   return (
-    <section className="glass-panel mt-10 max-w-[1040px] rounded-3xl p-6 md:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-            Analytics
-          </p>
-          <h2 className="mt-1 text-2xl font-extrabold text-slate-900 md:text-3xl">
-            User Growth
-          </h2>
-        </div>
+    <section className="glass-panel flex h-full flex-col justify-between rounded-2xl p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-extrabold text-[#1E3A5F]">
+          User Growth
+        </h2>
 
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <button
             type="button"
             onClick={() => setMode("totalUsers")}
-            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
               mode === "totalUsers"
-                ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/20"
-                : "glass-subtle text-slate-700 hover:bg-blue-100"
+                ? "bg-[#5B86C9] text-white shadow-xs"
+                : "glass-subtle text-[#4B6B94] hover:bg-[#EAF3FC]"
             }`}
           >
             Total Users
@@ -116,10 +111,10 @@ function UserGrowthChart({ data }) {
           <button
             type="button"
             onClick={() => setMode("newUsers")}
-            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
               mode === "newUsers"
-                ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/20"
-                : "glass-subtle text-slate-700 hover:bg-blue-100"
+                ? "bg-[#5B86C9] text-white shadow-xs"
+                : "glass-subtle text-[#4B6B94] hover:bg-[#EAF3FC]"
             }`}
           >
             Monthly Signups
@@ -128,21 +123,21 @@ function UserGrowthChart({ data }) {
       </div>
 
       <div
-        className="mt-7 flex"
+        className="mt-5 flex"
         role="img"
         aria-label="Bar chart of user growth over the last 12 months"
       >
-        <p className="mr-2 hidden -rotate-180 text-xs font-bold uppercase tracking-wider text-slate-400 [writing-mode:vertical-rl] sm:block">
+        <p className="mr-2 hidden -rotate-180 text-[10px] font-bold uppercase tracking-wider text-[#6E8AB0] [writing-mode:vertical-rl] sm:block">
           {mode === "totalUsers" ? "Cumulative Users" : "New Registrations"}
         </p>
 
         <div className="flex-1">
-          <div className="flex h-64">
-            <div className="relative w-12 shrink-0">
+          <div className="flex h-44">
+            <div className="relative w-9 shrink-0">
               {yTicks.map((t, i) => (
                 <span
                   key={`${t}-${i}`}
-                  className="absolute right-3 -translate-y-1/2 text-xs font-semibold text-slate-500"
+                  className="absolute right-2 -translate-y-1/2 text-[10px] font-semibold text-[#5B7A9F]"
                   style={{ top: `${i * 20}%` }}
                 >
                   {t}
@@ -153,25 +148,25 @@ function UserGrowthChart({ data }) {
               {yTicks.map((t, i) => (
                 <div
                   key={`line-${t}-${i}`}
-                  className="absolute inset-x-0 border-t border-blue-100"
+                  className="absolute inset-x-0 border-t border-[#DCE8F8]"
                   style={{ top: `${i * 20}%` }}
                 />
               ))}
-              <div className="absolute inset-0 flex items-end gap-1.5 px-1 sm:gap-3">
+              <div className="absolute inset-0 flex items-end gap-1 px-1 sm:gap-1.5">
                 {series.map((g, idx) => {
                   const val = Number(g[mode] || 0);
                   const heightPct = maxTick > 0 ? Math.max(val > 0 ? 4 : 0, (val / maxTick) * 100) : 0;
-                  const colors = BAR_COLORS[idx % BAR_COLORS.length];
+                  const barColor = BAR_COLORS[idx % BAR_COLORS.length];
                   return (
                     <div
                       key={g.monthKey || g.month}
                       className="flex h-full flex-1 items-end justify-center"
                     >
                       <div
-                        className="w-full max-w-[34px] rounded-t-lg shadow-sm transition-all"
+                        className="w-full max-w-[18px] rounded-t-md shadow-xs transition-all"
                         style={{
                           height: `${heightPct}%`,
-                          background: `linear-gradient(${colors[0]}, ${colors[1]})`,
+                          backgroundColor: barColor,
                         }}
                         title={`${g.month}: ${val} (${g.students} students, ${g.owners} owners)`}
                       />
@@ -181,7 +176,7 @@ function UserGrowthChart({ data }) {
               </div>
             </div>
           </div>
-          <div className="ml-12 mt-2.5 flex gap-1.5 px-1 text-center text-xs font-semibold text-slate-500 sm:gap-3">
+          <div className="ml-9 mt-2 flex gap-1 px-1 text-center text-[10px] font-semibold text-[#5B7A9F] sm:gap-1.5">
             {series.map((g) => (
               <span key={`lbl-${g.monthKey || g.month}`} className="flex-1">
                 {g.month}
@@ -265,21 +260,15 @@ export default function AdminDashboard() {
 
   return (
     <DashboardLayout role="admin">
-      <div className="max-w-[1040px]">
-        <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-          Administrator Console
-        </p>
-        <h1 className="mt-1 text-4xl font-extrabold text-slate-900 md:text-5xl">
-          Platform{" "}
-          <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-            Overview
-          </span>
+      <div className="mx-auto max-w-[1160px]">
+        <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+          Platform Overview
         </h1>
 
         {isTesting && (
-          <div className="glass-subtle mt-6 rounded-2xl p-4">
-            <p className="font-bold text-blue-700">Frontend Demonstration</p>
-            <p className="mt-1 text-sm text-slate-600">
+          <div className="glass-subtle mt-4 rounded-xl p-3.5">
+            <p className="text-xs font-bold text-[#4C75B5]">Frontend Demonstration</p>
+            <p className="mt-0.5 text-xs text-[#5B7A9F]">
               Showing sample dashboard metrics for frontend testing.
             </p>
           </div>
@@ -288,153 +277,171 @@ export default function AdminDashboard() {
         {error && (
           <p
             role="alert"
-            className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-700"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700"
           >
             {error}
           </p>
         )}
 
         {loading ? (
-          <p className="mt-8 text-lg text-slate-600">Loading dashboard overview...</p>
+          <p className="mt-5 text-sm text-[#5B7A9F]">Loading dashboard overview...</p>
         ) : (
-          <>
-            {/* KEY METRICS */}
-            <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div className="mt-5 space-y-5">
+            {/* TOP KPI ROW (4 COLUMNS) */}
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {statCards.map((s) => (
                 <StatCard key={s.label} {...s} />
               ))}
             </div>
 
-            {/* QUICK MANAGEMENT LINKS */}
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              <Link
-                to={approvalsPath}
-                className="glass-card flex items-center justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-blue-300"
-              >
-                <div>
-                  <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-600">
-                    <FiCheckSquare />
-                    Listing Approvals
-                  </p>
-                  <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
-                    {statsData.pendingListings} pending
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {statsData.totalListings} total listings
-                  </p>
-                </div>
-                <FiArrowRight className="text-2xl text-blue-600" />
-              </Link>
+            {/* ANALYTICS + MANAGEMENT ACTIONS ROW */}
+            <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+              <UserGrowthChart data={dashboard?.userGrowth} />
 
-              <Link
-                to={verificationPath}
-                className="glass-card flex items-center justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-blue-300"
-              >
-                <div>
-                  <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-600">
-                    <FiShield />
-                    Owner Verification
-                  </p>
-                  <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
-                    {statsData.pendingOwners} pending
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {statsData.owners} registered owners
-                  </p>
-                </div>
-                <FiArrowRight className="text-2xl text-blue-600" />
-              </Link>
+              <section className="glass-panel flex flex-col justify-between rounded-2xl p-5">
+                <h2 className="mb-3 text-base font-extrabold text-[#1E3A5F]">
+                  Quick Actions
+                </h2>
 
-              <Link
-                to={usersPath}
-                className="glass-card flex items-center justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-blue-300"
-              >
-                <div>
-                  <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-600">
-                    <FiUsers />
-                    User Management
-                  </p>
-                  <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
-                    {statsData.owners} owners · {statsData.students} students
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {statsData.suspendedUsers} suspended · All-time Rs.{" "}
-                    {Number(statsData.totalRevenue || 0).toLocaleString()}
-                  </p>
+                <div className="flex flex-1 flex-col justify-between gap-3">
+                  <Link
+                    to={approvalsPath}
+                    className="glass-card flex items-center justify-between rounded-xl px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#8AB0E6]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#5B86C9]">
+                        <FiCheckSquare size={16} />
+                      </span>
+                      <div>
+                        <p className="text-xs font-extrabold text-[#1E3A5F]">
+                          Listing Approvals
+                        </p>
+                        <p className="text-[11px] text-[#5B7A9F]">
+                          {statsData.pendingListings} pending · {statsData.totalListings} total
+                        </p>
+                      </div>
+                    </div>
+                    <FiArrowRight className="shrink-0 text-base text-[#5B86C9]" />
+                  </Link>
+
+                  <Link
+                    to={verificationPath}
+                    className="glass-card flex items-center justify-between rounded-xl px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#8AB0E6]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#5B86C9]">
+                        <FiShield size={16} />
+                      </span>
+                      <div>
+                        <p className="text-xs font-extrabold text-[#1E3A5F]">
+                          Owner Verification
+                        </p>
+                        <p className="text-[11px] text-[#5B7A9F]">
+                          {statsData.pendingOwners} pending · {statsData.owners} registered owners
+                        </p>
+                      </div>
+                    </div>
+                    <FiArrowRight className="shrink-0 text-base text-[#5B86C9]" />
+                  </Link>
+
+                  <Link
+                    to={usersPath}
+                    className="glass-card flex items-center justify-between rounded-xl px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#8AB0E6]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#5B86C9]">
+                        <FiUsers size={16} />
+                      </span>
+                      <div>
+                        <p className="text-xs font-extrabold text-[#1E3A5F]">
+                          User Management
+                        </p>
+                        <p className="text-[11px] text-[#5B7A9F]">
+                          {statsData.suspendedUsers} suspended · {statsData.totalUsers} total accounts
+                        </p>
+                      </div>
+                    </div>
+                    <FiArrowRight className="shrink-0 text-base text-[#5B86C9]" />
+                  </Link>
                 </div>
-                <FiArrowRight className="text-2xl text-blue-600" />
-              </Link>
+              </section>
             </div>
 
-            {/* USER GROWTH CHART */}
-            <UserGrowthChart data={dashboard?.userGrowth} />
-
             {/* PENDING QUEUES PREVIEW */}
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              <section className="glass-panel rounded-3xl p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-slate-900">
+            <div className="grid gap-5 md:grid-cols-2">
+              <section className="glass-panel rounded-2xl p-5">
+                <div className="mb-3.5 flex items-center justify-between border-b border-[#DCE8F8] pb-2.5">
+                  <h2 className="text-sm font-extrabold text-[#1E3A5F]">
                     Pending Listing Approvals
                   </h2>
                   <Link
                     to={approvalsPath}
-                    className="text-xs font-bold uppercase tracking-wider text-blue-600 hover:text-blue-700 hover:underline"
+                    className="text-[11px] font-bold uppercase tracking-wider text-[#5B86C9] hover:text-[#4C75B5] hover:underline"
                   >
                     View all
                   </Link>
                 </div>
                 {recentListings.length === 0 ? (
-                  <p className="text-sm text-slate-500">No pending listing approvals.</p>
+                  <p className="py-3 text-xs text-[#6E8AB0]">No pending listing approvals.</p>
                 ) : (
-                  <ul className="space-y-3">
+                  <ul className="space-y-2.5">
                     {recentListings.map((item) => (
                       <li
                         key={item.id}
-                        className="glass-subtle rounded-2xl p-3.5 text-sm"
+                        className="glass-subtle flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs"
                       >
-                        <p className="font-bold text-slate-900">{item.title}</p>
-                        <p className="mt-1 text-xs text-slate-600">
-                          {item.owner} · {item.address} · Rs.{" "}
-                          {Number(item.rent || 0).toLocaleString()}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-[#1E3A5F]">{item.title}</p>
+                          <p className="mt-0.5 truncate text-[11px] text-[#5B7A9F]">
+                            {item.owner} · {item.address}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#4C75B5]">
+                          Rs. {Number(item.rent || 0).toLocaleString()}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 )}
               </section>
 
-              <section className="glass-panel rounded-3xl p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-slate-900">
+              <section className="glass-panel rounded-2xl p-5">
+                <div className="mb-3.5 flex items-center justify-between border-b border-[#DCE8F8] pb-2.5">
+                  <h2 className="text-sm font-extrabold text-[#1E3A5F]">
                     Pending Owner Verifications
                   </h2>
                   <Link
                     to={verificationPath}
-                    className="text-xs font-bold uppercase tracking-wider text-blue-600 hover:text-blue-700 hover:underline"
+                    className="text-[11px] font-bold uppercase tracking-wider text-[#5B86C9] hover:text-[#4C75B5] hover:underline"
                   >
                     View all
                   </Link>
                 </div>
                 {recentOwners.length === 0 ? (
-                  <p className="text-sm text-slate-500">No pending owner verifications.</p>
+                  <p className="py-3 text-xs text-[#6E8AB0]">No pending owner verifications.</p>
                 ) : (
-                  <ul className="space-y-3">
+                  <ul className="space-y-2.5">
                     {recentOwners.map((owner) => (
                       <li
                         key={owner.id}
-                        className="glass-subtle rounded-2xl p-3.5 text-sm"
+                        className="glass-subtle flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs"
                       >
-                        <p className="font-bold text-slate-900">{owner.name}</p>
-                        <p className="mt-1 text-xs text-slate-600">
-                          NIC: {owner.nic} · {owner.location}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-[#1E3A5F]">{owner.name}</p>
+                          <p className="mt-0.5 truncate text-[11px] text-[#5B7A9F]">
+                            NIC: {owner.nic} · {owner.location}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-lg bg-[#EAF3FC] px-2.5 py-1 text-[10px] font-bold text-[#4C75B5]">
+                          Pending
+                        </span>
                       </li>
                     ))}
                   </ul>
                 )}
               </section>
             </div>
-          </>
+          </div>
         )}
       </div>
     </DashboardLayout>

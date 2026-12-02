@@ -11,9 +11,11 @@ import {
   FiMapPin,
   FiWifi,
   FiPhone,
+  FiMail,
   FiUser,
   FiCheckCircle,
   FiArrowLeft,
+  FiNavigation,
 } from "react-icons/fi";
 
 import { allListings } from "./listingsData.js";
@@ -134,9 +136,9 @@ export default function BoardingDetails() {
 
   if (loading) {
     return (
-      <div className="app-bg min-h-screen p-10 text-slate-900">
-        <div className="glass-panel mx-auto max-w-xl rounded-2xl p-8 text-center">
-          <h1 className="text-2xl font-bold text-blue-700">
+      <div className="app-bg min-h-screen p-8 text-[#1E3A5F]">
+        <div className="glass-panel mx-auto max-w-md rounded-2xl p-6 text-center">
+          <h1 className="text-lg font-bold text-[#1E3A5F]">
             Loading boarding details...
           </h1>
         </div>
@@ -146,15 +148,15 @@ export default function BoardingDetails() {
 
   if (!listing) {
     return (
-      <div className="app-bg min-h-screen p-10 text-slate-900">
-        <div className="glass-panel mx-auto max-w-xl rounded-2xl p-8">
-          <h1 className="text-3xl font-bold text-slate-900">
+      <div className="app-bg min-h-screen p-8 text-[#1E3A5F]">
+        <div className="glass-panel mx-auto max-w-md rounded-2xl p-6">
+          <h1 className="text-xl font-bold text-[#1E3A5F]">
             {error || "Boarding not found"}
           </h1>
 
           <Link
             to={homePath}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-2.5 text-sm font-bold text-white"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white"
           >
             <FiArrowLeft />
             Back to Home
@@ -164,7 +166,7 @@ export default function BoardingDetails() {
     );
   }
 
-  const owner =
+  const demoOwner =
     isTesting && usingDemoData
       ? owners.find(
           (item) =>
@@ -172,9 +174,29 @@ export default function BoardingDetails() {
         )
       : null;
 
-  const ownerVerified = owner
-    ? isOwnerVerified(owner.id)
-    : false;
+  const owner = usingDemoData
+    ? demoOwner
+    : listing.ownerName ||
+      listing.ownerPhone ||
+      listing.ownerEmail ||
+      listing.ownerVerificationStatus
+    ? {
+        name: listing.ownerName || "Boarding Owner",
+        phone: listing.ownerPhone || "",
+        email: listing.ownerEmail || "",
+        verificationStatus:
+          listing.ownerVerificationStatus ||
+          (listing.ownerVerified === true ? "verified" : "pending"),
+      }
+    : null;
+
+  const ownerVerificationStatus = usingDemoData
+    ? owner
+      ? isOwnerVerified(owner.id)
+        ? "verified"
+        : "rejected"
+      : null
+    : owner?.verificationStatus || null;
 
   const gallery = [
     ...new Set(
@@ -226,32 +248,40 @@ export default function BoardingDetails() {
   );
 
   return (
-    <div className="app-bg min-h-screen text-slate-900">
-      <div className="mx-auto max-w-[1500px] px-5 py-6 md:px-8">
-        {/* HEADER */}
-        <header className="glass-blue relative mb-8 flex flex-wrap items-center gap-5 rounded-2xl px-5 py-3 text-white">
+    <div className="app-bg min-h-screen text-[#1E3A5F]">
+      <div className="mx-auto max-w-[1160px] px-4 py-5 md:px-6">
+        {/* TOP HEADER */}
+        <header className="pastel-blue-surface relative mb-5 flex flex-wrap items-center gap-4 rounded-2xl px-4 py-2.5 text-white">
           <Link to={homePath}>
             <img
               src="/images/logo.png"
               alt="Boarding.lk"
-              className="w-36 object-contain"
+              className="w-28 object-contain"
             />
           </Link>
 
-          <label className="flex min-w-[200px] flex-1 items-center gap-3 rounded-xl bg-white/95 px-4 py-2.5 text-slate-900 shadow-inner">
+          <label className="flex min-w-[180px] flex-1 items-center gap-2.5 rounded-xl bg-white px-3.5 py-2 text-sm text-[#1E3A5F]">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by university or location"
-              className="w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-400"
+              className="w-full bg-transparent text-[#1E3A5F] outline-none placeholder:text-slate-400"
             />
-            <FiSearch className="text-blue-600" />
+            <FiSearch className="text-[#5B86C9]" />
           </label>
 
+          <Link
+            to={homePath}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/25"
+          >
+            <FiArrowLeft size={14} />
+            Back
+          </Link>
+
           {query.trim() && (
-            <div className="glass-panel absolute left-0 right-0 top-full z-20 mt-2 rounded-2xl bg-white/95 p-3 text-slate-900 shadow-2xl">
+            <div className="glass-panel absolute left-0 right-0 top-full z-20 mt-2 rounded-2xl bg-white/95 p-2.5 text-[#1E3A5F] shadow-xl">
               {searchResults.length === 0 && (
-                <p className="p-3 text-sm text-slate-500">No listings found.</p>
+                <p className="p-2.5 text-xs text-[#4A6587]">No listings found.</p>
               )}
 
               {searchResults.map((item) => (
@@ -259,10 +289,10 @@ export default function BoardingDetails() {
                   key={item.id}
                   to={`${detailsPath}/${encodeURIComponent(item.id)}`}
                   onClick={() => setQuery("")}
-                  className="block rounded-xl p-3 text-sm transition hover:bg-blue-50"
+                  className="block rounded-xl p-2.5 text-xs transition hover:bg-[#EAF3FC]"
                 >
-                  <span className="font-bold text-slate-900">{item.title || item.type}</span>
-                  <span className="text-slate-500"> — {item.place}</span>
+                  <span className="font-bold text-[#1E3A5F]">{item.title || item.type}</span>
+                  <span className="text-[#557094]"> — {item.place}</span>
                 </Link>
               ))}
             </div>
@@ -270,183 +300,215 @@ export default function BoardingDetails() {
         </header>
 
         {usingDemoData && (
-          <p className="glass-subtle mb-5 inline-block rounded-xl px-4 py-2 text-xs font-semibold text-blue-700">
+          <p className="glass-subtle mb-4 inline-block rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#3D608C]">
             Showing sample boarding details for frontend testing.
           </p>
         )}
 
-        {/* MAIN CONTENT */}
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_280px]">
-          {/* LEFT COLUMN - BOARDING DETAILS */}
-          <section className="glass-panel min-w-0 rounded-3xl p-5 md:p-7">
-            {mainImage ? (
-              <img
-                src={mainImage}
-                alt={listing.title || listing.type}
-                className="h-[340px] w-full rounded-2xl object-cover shadow-md"
-              />
-            ) : (
-              <div className="flex h-[340px] items-center justify-center rounded-2xl bg-blue-50 text-slate-400">
-                Image unavailable
-              </div>
-            )}
+        {/* ENHANCED 2-COLUMN DETAILED VIEW */}
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_310px]">
+          {/* MAIN COLUMN: GALLERY + OVERVIEW + MAP */}
+          <div className="min-w-0 space-y-5">
+            {/* GALLERY CARD */}
+            <section className="glass-panel overflow-hidden rounded-2xl p-4">
+              {mainImage ? (
+                <img
+                  src={mainImage}
+                  alt={listing.title || listing.type}
+                  className="h-[260px] w-full rounded-xl object-cover md:h-[330px]"
+                />
+              ) : (
+                <div className="flex h-[260px] items-center justify-center rounded-xl bg-[#E8F1FD] text-sm text-[#557094]">
+                  Image unavailable
+                </div>
+              )}
 
-            {/* IMAGE GALLERY */}
-            <div className="mt-3 flex flex-wrap gap-3">
-              {gallery.map((image) => (
-                <button
-                  key={image}
-                  type="button"
-                  onClick={() =>
-                    setSelectedImage({
-                      id: listing.id,
-                      src: image,
-                    })
-                  }
-                  className={`overflow-hidden rounded-xl border-2 transition ${
-                    mainImage === image
-                      ? "border-blue-600 shadow-md"
-                      : "border-transparent opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <img
-                    src={image}
-                    alt="Boarding room"
-                    className="h-16 w-24 object-cover"
-                  />
-                </button>
-              ))}
-            </div>
+              {gallery.length > 1 && (
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  {gallery.map((image) => (
+                    <button
+                      key={image}
+                      type="button"
+                      onClick={() =>
+                        setSelectedImage({
+                          id: listing.id,
+                          src: image,
+                        })
+                      }
+                      className={`overflow-hidden rounded-lg border-2 transition ${
+                        mainImage === image
+                          ? "border-[#5B86C9] shadow-xs"
+                          : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt="Boarding room"
+                        className="h-14 w-20 object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
 
-            <h1 className="mt-6 text-2xl font-extrabold text-slate-900 md:text-3xl">
-              {listing.title || listing.type}
-            </h1>
+            {/* OVERVIEW, FACILITIES & DESCRIPTION CARD */}
+            <section className="glass-panel rounded-2xl p-5 md:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DCEAFE] pb-4">
+                <div>
+                  <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+                    {listing.title || listing.type}
+                  </h1>
 
-            <p className="mt-2.5 text-2xl font-extrabold text-blue-600">
-              {listing.price}
-            </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#4A6587]">
+                    <span className="flex items-center gap-1.5">
+                      <FiMapPin className="shrink-0 text-[#5B86C9]" />
+                      {listing.place || "Location unavailable"}
+                    </span>
 
-            <p className="mt-4 flex items-center gap-2 text-slate-700">
-              <FiMapPin className="shrink-0 text-blue-600" />
-              {listing.place || "Location unavailable"}
-            </p>
-
-            {listing.distanceKm != null && (
-              <p className="mt-1.5 text-sm font-medium text-blue-700">
-                {listing.distanceKm} km from university
-              </p>
-            )}
-
-            {/* FACILITIES */}
-            <h2 className="mb-3 mt-7 text-sm font-extrabold uppercase tracking-wider text-blue-600">
-              Facilities
-            </h2>
-
-            {facilities.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Facility information unavailable.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2.5">
-                {facilities.map((facility, index) => (
-                  <div
-                    key={index}
-                    className="glass-subtle flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold text-blue-900"
-                  >
-                    {facility === "Wi-Fi" ? (
-                      <FiWifi className="text-blue-600" />
-                    ) : (
-                      <FiCheckCircle className="text-blue-600" />
+                    {listing.distanceKm != null && (
+                      <span className="glass-subtle inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold text-[#3D608C]">
+                        <FiNavigation size={11} className="text-[#5B86C9]" />
+                        {listing.distanceKm} km from university
+                      </span>
                     )}
-                    {facility}
                   </div>
-                ))}
+                </div>
+
+                <div className="rounded-xl bg-[#EAF3FC] px-3.5 py-2 text-right">
+                  <p className="text-lg font-extrabold text-[#4B75BA]">
+                    {listing.price}
+                  </p>
+                </div>
               </div>
-            )}
 
-            {/* DESCRIPTION */}
-            <h2 className="mb-2.5 mt-7 text-sm font-extrabold uppercase tracking-wider text-blue-600">
-              Description
-            </h2>
+              {/* FACILITIES */}
+              <div className="mt-5">
+                <h2 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#5B86C9]">
+                  Facilities
+                </h2>
 
-            <p className="text-sm leading-relaxed text-slate-600">
-              {listing.description ||
-                `${listing.title || listing.type || "This boarding"} is located in ${listing.place || "an unspecified location"}. The listed rental price is ${listing.price || "unavailable"}.`}
-            </p>
-
-            <Link
-              to={homePath}
-              className="glass-subtle mt-8 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-blue-800 transition hover:bg-blue-100"
-            >
-              <FiArrowLeft />
-              Back to Home
-            </Link>
-          </section>
-
-          {/* MIDDLE COLUMN - GOOGLE MAP */}
-          <section className="glass-panel overflow-hidden rounded-3xl">
-            {listing.place ? (
-              <iframe
-                key={listing.id}
-                title={`Map of ${listing.place}`}
-                src={`https://maps.google.com/maps?q=${mapLocation}&z=14&output=embed`}
-                className="h-[500px] w-full border-0 lg:h-[750px]"
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            ) : (
-              <div className="flex h-[500px] items-center justify-center bg-blue-50 text-slate-500">
-                Map location unavailable
+                {facilities.length === 0 ? (
+                  <p className="text-xs text-[#557094]">
+                    Facility information unavailable.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {facilities.map((facility, index) => (
+                      <div
+                        key={index}
+                        className="glass-subtle flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#294973]"
+                      >
+                        {facility === "Wi-Fi" ? (
+                          <FiWifi className="shrink-0 text-[#5B86C9]" />
+                        ) : (
+                          <FiCheckCircle className="shrink-0 text-[#5B86C9]" />
+                        )}
+                        <span className="truncate">{facility}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
 
-            <p className="border-t border-blue-100 bg-white/90 p-3 text-center text-xs font-semibold text-blue-800">
-              Approximate boarding area
-            </p>
-          </section>
+              {/* DESCRIPTION */}
+              <div className="mt-5 border-t border-[#DCEAFE] pt-5">
+                <h2 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#5B86C9]">
+                  Description
+                </h2>
 
-          {/* RIGHT COLUMN */}
-          <aside className="space-y-6">
+                <p className="text-xs leading-relaxed text-[#4A6587] md:text-sm">
+                  {listing.description ||
+                    `${listing.title || listing.type || "This boarding"} is located in ${listing.place || "an unspecified location"}. The listed rental price is ${listing.price || "unavailable"}.`}
+                </p>
+              </div>
+            </section>
+
+            {/* LOCATION MAP CARD */}
+            <section className="glass-panel overflow-hidden rounded-2xl">
+              <div className="flex items-center justify-between border-b border-[#DCEAFE] px-5 py-3">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#5B86C9]">
+                  Location Map
+                </h2>
+                <span className="text-[11px] font-medium text-[#557094]">
+                  Approximate boarding area
+                </span>
+              </div>
+
+              {listing.place ? (
+                <iframe
+                  key={listing.id}
+                  title={`Map of ${listing.place}`}
+                  src={`https://maps.google.com/maps?q=${mapLocation}&z=14&output=embed`}
+                  className="h-[260px] w-full border-0 md:h-[300px]"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              ) : (
+                <div className="flex h-[240px] items-center justify-center bg-[#EAF3FC] text-xs text-[#557094]">
+                  Map location unavailable
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* RIGHT STICKY SIDEBAR: CONTACT OWNER + SIMILAR LISTINGS */}
+          <aside className="space-y-5 lg:sticky lg:top-5">
             {/* CONTACT OWNER */}
-            <div className="glass-panel overflow-hidden rounded-3xl">
-              <h2 className="glass-blue border-0 px-4 py-3.5 text-center text-base font-bold text-white">
+            <div className="glass-panel overflow-hidden rounded-2xl">
+              <h2 className="pastel-blue-surface border-0 px-4 py-2.5 text-center text-sm font-bold text-white">
                 Contact Owner
               </h2>
 
-              <div className="p-6 text-center">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 shadow-lg shadow-blue-500/20 ring-4 ring-blue-100">
-                  <FiUser size={38} className="text-white" />
+              <div className="p-5 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#5B86C9] text-white shadow-xs ring-4 ring-[#E8F1FD]">
+                  <FiUser size={26} />
                 </div>
 
-                <h3 className="mt-4 text-xl font-bold text-slate-900">
+                <h3 className="mt-3 text-base font-bold text-[#1E3A5F]">
                   {owner ? owner.displayName || owner.name : "Owner"}
                 </h3>
 
                 {owner ? (
-                  ownerVerified ? (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-bold text-emerald-700">
-                      <FiCheckCircle size={14} />
+                  ownerVerificationStatus === "verified" ? (
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                      <FiCheckCircle size={12} />
                       Verified Owner
                     </span>
-                  ) : (
-                    <span className="mt-3 inline-block rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs font-bold text-rose-700">
+                  ) : ownerVerificationStatus === "rejected" ? (
+                    <span className="mt-2 inline-block rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-700">
                       Not Verified
+                    </span>
+                  ) : (
+                    <span className="mt-2 inline-block rounded-full border border-[#C7DDFB] bg-[#EAF3FC] px-3 py-1 text-[11px] font-bold text-[#3D608C]">
+                      Pending Verification
                     </span>
                   )
                 ) : (
-                  <span className="mt-3 inline-block rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-xs font-bold text-blue-700">
+                  <span className="mt-2 inline-block rounded-full border border-[#C7DDFB] bg-[#EAF3FC] px-3 py-1 text-[11px] font-bold text-[#3D608C]">
                     Verification unavailable
                   </span>
                 )}
 
-                <p className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-slate-700">
-                  <FiPhone className="text-blue-600" />
-                  {owner ? owner.phone : "Contact unavailable"}
-                </p>
+                <div className="mt-4 space-y-2 text-left">
+                  <div className="glass-subtle flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#1E3A5F]">
+                    <FiPhone className="shrink-0 text-[#5B86C9]" />
+                    <span className="truncate">
+                      {owner?.phone || "Contact unavailable"}
+                    </span>
+                  </div>
 
-                {owner && (
-                  <p className="mt-4 text-xs leading-5 text-slate-400">
+                  {owner?.email && (
+                    <div className="glass-subtle flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#1E3A5F]">
+                      <FiMail className="shrink-0 text-[#5B86C9]" />
+                      <span className="truncate">{owner.email}</span>
+                    </div>
+                  )}
+                </div>
+
+                {usingDemoData && owner && (
+                  <p className="mt-3 text-[11px] leading-4 text-[#557094]">
                     Sample owner and contact information. Verification status is for frontend demonstration only.
                   </p>
                 )}
@@ -454,34 +516,34 @@ export default function BoardingDetails() {
             </div>
 
             {/* SIMILAR LISTINGS */}
-            <div className="glass-panel rounded-3xl p-5">
-              <h2 className="mb-5 text-center text-base font-extrabold uppercase tracking-wider text-blue-600">
+            <div className="glass-panel rounded-2xl p-4">
+              <h2 className="mb-3.5 text-xs font-extrabold uppercase tracking-wider text-[#5B86C9]">
                 Similar Listings
               </h2>
 
-              <div className="space-y-3.5">
+              <div className="space-y-2.5">
                 {similarListings.map((item) => (
                   <Link
                     key={item.id}
                     to={`${detailsPath}/${encodeURIComponent(item.id)}`}
-                    className="glass-subtle flex items-center gap-3 rounded-2xl p-2.5 transition hover:border-blue-300 hover:bg-white"
+                    className="glass-subtle flex items-center gap-3 rounded-xl p-2 transition hover:bg-white"
                   >
                     <img
                       src={item.img || item.image}
                       alt={item.title || item.type}
-                      className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                      className="h-14 w-14 shrink-0 rounded-lg object-cover"
                     />
 
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-slate-900">
+                      <h3 className="truncate text-xs font-bold text-[#1E3A5F]">
                         {item.type}
                       </h3>
 
-                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                      <p className="mt-0.5 truncate text-[11px] text-[#557094]">
                         {item.place}
                       </p>
 
-                      <p className="mt-1 text-xs font-bold text-blue-600">
+                      <p className="mt-1 text-[11px] font-extrabold text-[#4B75BA]">
                         {item.price}
                       </p>
                     </div>

@@ -52,6 +52,19 @@ function toImages(item) {
   return single ? [{ id: "img-0", name: "Current image", url: single }] : [];
 }
 
+function toGenderList(value) {
+  const raw = toList(value)
+    .map((v) => String(v || "").trim().toLowerCase())
+    .filter(Boolean);
+  if (raw.includes("any") || (raw.some((t) => t === "male") && raw.some((t) => t === "female"))) {
+    return ["Male", "Female"];
+  }
+  const result = [];
+  if (raw.some((t) => t === "male")) result.push("Male");
+  if (raw.some((t) => t === "female")) result.push("Female");
+  return result;
+}
+
 function toFormValues(item) {
   return {
     title: item.title || item.name || item.type || "",
@@ -61,7 +74,7 @@ function toFormValues(item) {
     rent: parseRent(item),
     rentPeriod: parsePeriod(item),
     facilities: toList(item.facilities),
-    genderPreference: toList(item.genderPreference ?? item.gender),
+    genderPreference: toGenderList(item.genderPreference ?? item.genders ?? item.gender),
   };
 }
 
@@ -77,20 +90,20 @@ const emptyForm = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-blue-200/80 bg-white px-4 py-3 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25";
-const labelClass = "mb-2 block text-xs font-extrabold uppercase tracking-wider text-blue-700";
+  "w-full rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm text-[#1E3A5F] shadow-xs outline-none placeholder:text-[#7E99B8] focus:border-[#5B86C9] focus:ring-2 focus:ring-[#5B86C9]/20";
+const labelClass = "mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-[#4C75B5]";
 
 function Checkbox({ label, checked, onChange }) {
   return (
-    <label className="glass-subtle flex cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50">
-      <span className="relative h-5 w-5 shrink-0">
+    <label className="glass-subtle flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#8AB0E6] hover:bg-[#EAF3FC]">
+      <span className="relative h-4 w-4 shrink-0">
         <input
           type="checkbox"
           checked={checked}
           onChange={onChange}
-          className="peer h-full w-full cursor-pointer appearance-none rounded-md border border-blue-300 bg-white checked:border-blue-600 checked:bg-blue-600"
+          className="peer h-full w-full cursor-pointer appearance-none rounded border border-[#A4C4EE] bg-white checked:border-[#5B86C9] checked:bg-[#5B86C9]"
         />
-        <FiCheck className="pointer-events-none absolute inset-0 m-auto hidden text-xs text-white peer-checked:block" />
+        <FiCheck className="pointer-events-none absolute inset-0 m-auto hidden text-[10px] text-white peer-checked:block" />
       </span>
       {label}
     </label>
@@ -222,17 +235,16 @@ export default function CreateListing() {
   }
 
   return (
-    <div className="app-bg flex min-h-screen flex-col text-slate-900">
+    <div className="app-bg flex min-h-screen flex-col text-[#1E3A5F]">
       {/* Top bar */}
-      <header className="glass-blue border-x-0 border-t-0 text-white">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-4 md:px-10">
-          <div className="flex flex-wrap items-center gap-6 md:gap-10">
+      <header className="pastel-blue-surface border-x-0 border-t-0 text-white">
+        <div className="mx-auto flex w-full max-w-[1140px] flex-wrap items-center justify-between gap-3 px-5 py-3 md:px-8">
+          <div className="flex flex-wrap items-center gap-5 md:gap-8">
             <Link to={home}>
-              <img src="/images/logo.png" alt="boarding.lk" className="h-[52px] w-auto object-contain md:h-[60px]" />
+              <img src="/images/logo.png" alt="boarding.lk" className="h-[40px] w-auto object-contain md:h-[44px]" />
             </Link>
-            <h1 className="text-2xl font-extrabold text-white md:text-3xl">
-              {isEditing ? "Edit" : "Create New"}{" "}
-              <span className="text-sky-200">Listing</span>
+            <h1 className="text-xl font-extrabold text-white md:text-2xl">
+              {isEditing ? "Edit Listing" : "Create New Listing"}
             </h1>
           </div>
 
@@ -240,18 +252,18 @@ export default function CreateListing() {
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               aria-expanded={menuOpen}
-              className="flex items-center gap-3 rounded-full border border-white/25 bg-white/10 py-1.5 pl-1.5 pr-4 backdrop-blur-md"
+              className="flex items-center gap-2.5 rounded-full border border-white/25 bg-white/15 py-1 pl-1 pr-3"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-sm">
-                <FiUser className="text-xl" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#4C75B5] shadow-xs">
+                <FiUser className="text-sm" />
               </span>
-              <span className="text-sm font-bold text-white">Owner</span>
-              <FiChevronDown className="text-sky-200" />
+              <span className="text-xs font-bold text-white">Owner</span>
+              <FiChevronDown className="text-xs text-white/90" />
             </button>
             {menuOpen && (
-              <div className="glass-panel absolute right-0 z-10 mt-2 w-44 overflow-hidden rounded-2xl bg-white/95 text-slate-800 shadow-2xl">
-                <Link to={home} className="block px-4 py-2.5 text-sm font-medium hover:bg-blue-50">My Home</Link>
-                <button onClick={logout} className="block w-full px-4 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-rose-50">Logout</button>
+              <div className="glass-panel absolute right-0 z-10 mt-2 w-40 overflow-hidden rounded-xl bg-white/95 text-[#1E3A5F] shadow-lg">
+                <Link to={home} className="block px-3.5 py-2 text-xs font-medium hover:bg-[#EAF3FC]">My Home</Link>
+                <button onClick={logout} className="block w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50">Logout</button>
               </div>
             )}
           </div>
@@ -259,19 +271,19 @@ export default function CreateListing() {
       </header>
 
       {/* Form */}
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-10 md:px-10">
+      <main className="mx-auto w-full max-w-[1140px] flex-1 px-5 py-6 md:px-8">
         {loadingExisting ? (
-          <div className="glass-panel rounded-3xl p-8 text-center text-slate-600">Loading listing...</div>
+          <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">Loading listing...</div>
         ) : (
           <form
             onSubmit={(e) => {
               e.preventDefault();
               save("published");
             }}
-            className="glass-panel grid gap-x-12 gap-y-7 rounded-3xl p-6 md:grid-cols-2 md:p-10"
+            className="glass-panel grid gap-x-8 gap-y-5 rounded-2xl p-5 md:grid-cols-2 md:p-7"
           >
             {/* Left column */}
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div>
                 <label htmlFor="title" className={labelClass}>Title</label>
                 <input id="title" value={form.title} onChange={update("title")} required className={inputClass} />
@@ -285,9 +297,9 @@ export default function CreateListing() {
                 <textarea id="description" rows={3} value={form.description} onChange={update("description")} className={inputClass} />
               </div>
 
-              <fieldset className="pt-2">
+              <fieldset className="pt-1">
                 <legend className={labelClass}>Facilities</legend>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {facilityOptions.map((f) => (
                     <Checkbox key={f} label={f} checked={form.facilities.includes(f)} onChange={() => toggle("facilities", f)} />
                   ))}
@@ -296,14 +308,14 @@ export default function CreateListing() {
 
               <Link
                 to={home}
-                className="glass-subtle mt-4 inline-block rounded-xl px-8 py-3 text-center text-sm font-bold text-blue-800 transition hover:bg-blue-100"
+                className="glass-subtle mt-2 inline-block rounded-xl px-6 py-2 text-center text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC]"
               >
                 Back
               </Link>
             </div>
 
             {/* Right column */}
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div>
                 <label htmlFor="type" className={labelClass}>Property Type</label>
                 <select id="type" value={form.propertyType} onChange={update("propertyType")} className={inputClass}>
@@ -313,7 +325,7 @@ export default function CreateListing() {
 
               <div>
                 <label htmlFor="rent" className={labelClass}>Rent (Rs.)</label>
-                <div className="flex gap-3">
+                <div className="flex gap-2.5">
                   <input
                     id="rent"
                     type="number"
@@ -324,20 +336,20 @@ export default function CreateListing() {
                     required
                     className={inputClass}
                   />
-                  <select aria-label="Rent period" value={form.rentPeriod} onChange={update("rentPeriod")} className={`${inputClass} max-w-[160px]`}>
+                  <select aria-label="Rent period" value={form.rentPeriod} onChange={update("rentPeriod")} className={`${inputClass} max-w-[140px]`}>
                     {rentPeriods.map((p) => <option key={p}>{p}</option>)}
                   </select>
                 </div>
               </div>
 
-              <fieldset className="pt-2">
+              <fieldset className="pt-1">
                 <legend className={labelClass}>Gender preference</legend>
-                <div className="mt-2 flex flex-wrap gap-4">
+                <div className="mt-2 flex flex-wrap gap-3">
                   {genderOptions.map((g) => (
                     <Checkbox key={g} label={g} checked={form.genderPreference.includes(g)} onChange={() => toggle("genderPreference", g)} />
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-slate-500">Leave both unticked, or tick both, if anyone can apply.</p>
+                <p className="mt-1.5 text-[11px] text-[#6E8AB0]">Leave both unticked, or tick both, if anyone can apply.</p>
               </fieldset>
 
               <div>
@@ -345,21 +357,21 @@ export default function CreateListing() {
                 <ImageUploader images={images} onChange={setImages} />
               </div>
 
-              <div className="flex flex-wrap gap-4 pt-3">
+              <div className="flex flex-wrap gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => save("draft")}
-                  className="glass-subtle flex-1 rounded-xl px-6 py-3.5 text-sm font-bold text-blue-800 transition hover:bg-blue-100"
+                  className="glass-subtle flex-1 rounded-xl px-5 py-2.5 text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC]"
                 >
                   Save as Draft
                 </button>
-                <button className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:from-blue-500 hover:to-sky-400">
+                <button className="flex-1 rounded-xl bg-[#5B86C9] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]">
                   {isEditing ? "Save Changes" : "Publish"}
                 </button>
               </div>
 
               {message && (
-                <p role="status" className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">
+                <p role="status" className="rounded-xl border border-[#CFE0F5] bg-[#EAF3FC] px-3.5 py-2.5 text-xs font-semibold text-[#1E3A5F]">
                   {message}
                 </p>
               )}

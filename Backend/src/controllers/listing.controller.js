@@ -13,16 +13,32 @@ const DEFAULT_IMAGES_BY_TYPE = {
 };
 
 function normaliseGenderPreference(pref) {
+  let list = [];
   if (Array.isArray(pref)) {
-    if (pref.includes("Male") && pref.includes("Female")) return "any";
-    if (pref.includes("Male")) return "male";
-    if (pref.includes("Female")) return "female";
-    return "any";
+    list = pref;
+  } else if (typeof pref === "string") {
+    const trimmed = pref.trim();
+    if (trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) list = parsed;
+      } catch {
+        list = [trimmed];
+      }
+    } else if (trimmed) {
+      list = trimmed.split(",");
+    }
   }
-  const s = String(pref || "").toLowerCase();
-  if (s.includes("male") && s.includes("female")) return "any";
-  if (s.includes("female")) return "female";
-  if (s.includes("male")) return "male";
+
+  const tokens = list
+    .map((v) => String(v || "").trim().toLowerCase())
+    .filter(Boolean);
+  const hasMale = tokens.some((t) => t === "male" || /\bmale\b/.test(t));
+  const hasFemale = tokens.some((t) => t === "female" || /\bfemale\b/.test(t));
+
+  if (hasMale && hasFemale) return "any";
+  if (hasFemale) return "female";
+  if (hasMale) return "male";
   return "any";
 }
 
@@ -246,21 +262,47 @@ export async function getApprovedListings(req, res) {
        l.title,
        l.room_type AS type,
        l.address AS place,
+       l.description,
        l.monthly_rent AS rent,
        ('Rs. ' || to_char(l.monthly_rent, 'FM999,999,999') || '/ month') AS price,
        COALESCE(
          (SELECT image_url FROM listing_image li WHERE li.listing_id = l.listing_id ORDER BY is_cover DESC, image_id ASC LIMIT 1),
          '/images/single-room.jpg'
        ) AS img,
+       COALESCE(
+         (SELECT json_agg(li.image_url ORDER BY li.is_cover DESC, li.image_id ASC)
+          FROM listing_image li
+          WHERE li.listing_id = l.listing_id),
+         '[]'::json
+       ) AS images,
        l.distance_km AS "distanceKm",
        l.gender_preference AS genders,
        COALESCE(
          (SELECT json_agg(f.name) FROM listing_facility lf JOIN facility f ON f.facility_id = lf.facility_id WHERE lf.listing_id = l.listing_id),
          '[]'::json
        ) AS facilities,
+       l.owner_id AS "ownerId",
+       u.full_name AS "ownerName",
+       u.phone AS "ownerPhone",
+       u.email AS "ownerEmail",
+       CASE
+         WHEN lower(coalesce(av.status, 'pending')) IN ('approved', 'verified') THEN 'verified'
+         WHEN lower(coalesce(av.status, 'pending')) IN ('rejected', 'not verified') THEN 'rejected'
+         ELSE 'pending'
+       END AS "ownerVerificationStatus",
+       (lower(coalesce(av.status, 'pending')) IN ('approved', 'verified')) AS "ownerVerified",
        'Active' AS status,
        l.created_at AS "createdAt"
      FROM listing l
+     LEFT JOIN owner_profile op ON op.owner_id = l.owner_id
+     LEFT JOIN user_account u ON u.user_id = op.user_id
+     LEFT JOIN LATERAL (
+       SELECT status
+       FROM account_verification
+       WHERE user_id = op.user_id
+       ORDER BY verification_id DESC
+       LIMIT 1
+     ) av ON true
      ${filterClause}
      ORDER BY l.created_at DESC`,
     values

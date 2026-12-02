@@ -29,14 +29,14 @@ export default function SearchFilters({
   };
 
   return (
-    <aside className="glass-panel rounded-2xl p-5 text-slate-900">
-      <h3 className="mb-5 text-base font-extrabold uppercase tracking-wider text-blue-600">
+    <aside className="glass-panel rounded-2xl p-4 text-[#1E3A5F]">
+      <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-[#5B86C9]">
         Filters
       </h3>
 
       {/* Distance */}
-      <div className="mb-6">
-        <label className="mb-3 block text-sm font-bold text-slate-800">
+      <div className="mb-5">
+        <label className="mb-2 block text-xs font-bold text-[#2C4A70]">
           Distance (Km)
         </label>
         <input
@@ -48,27 +48,27 @@ export default function SearchFilters({
           onChange={(e) =>
             update("distance", Number(e.target.value))
           }
-          className="w-full accent-blue-600"
+          className="w-full accent-[#5B86C9]"
         />
-        <div className="mt-1 flex justify-between text-xs text-slate-500">
+        <div className="mt-1 flex justify-between text-[11px] text-[#557094]">
           <span>0 km</span>
-          <span className="font-bold text-blue-600">{filters.distance} km</span>
+          <span className="font-bold text-[#4B75BA]">{filters.distance} km</span>
         </div>
       </div>
 
       {/* Room Type */}
-      <div className="mb-6">
-        <h4 className="mb-3 text-sm font-bold text-slate-800">Room Type</h4>
+      <div className="mb-5">
+        <h4 className="mb-2 text-xs font-bold text-[#2C4A70]">Room Type</h4>
         {roomTypes.map((type) => (
           <label
             key={type}
-            className="mb-2.5 flex cursor-pointer items-center gap-3 text-sm text-slate-700 hover:text-slate-900"
+            className="mb-2 flex cursor-pointer items-center gap-2.5 text-xs text-[#2C4A70] hover:text-[#1E3A5F]"
           >
             <input
               type="checkbox"
               checked={filters.roomTypes.includes(type)}
               onChange={() => toggle("roomTypes", type)}
-              className="h-4 w-4 rounded accent-blue-600"
+              className="h-3.5 w-3.5 rounded accent-[#5B86C9]"
             />
             {type}
           </label>
@@ -76,20 +76,20 @@ export default function SearchFilters({
       </div>
 
       {/* Gender */}
-      <div className="mb-6">
-        <h4 className="mb-3 text-sm font-bold text-slate-800">
+      <div className="mb-5">
+        <h4 className="mb-2 text-xs font-bold text-[#2C4A70]">
           Gender Preference
         </h4>
         {genders.map((gender) => (
           <label
             key={gender}
-            className="mb-2.5 flex cursor-pointer items-center gap-3 text-sm text-slate-700 hover:text-slate-900"
+            className="mb-2 flex cursor-pointer items-center gap-2.5 text-xs text-[#2C4A70] hover:text-[#1E3A5F]"
           >
             <input
               type="checkbox"
               checked={filters.genders.includes(gender)}
               onChange={() => toggle("genders", gender)}
-              className="h-4 w-4 rounded accent-blue-600"
+              className="h-3.5 w-3.5 rounded accent-[#5B86C9]"
             />
             {gender}
           </label>
@@ -97,8 +97,8 @@ export default function SearchFilters({
       </div>
 
       {/* Monthly Rent */}
-      <div className="mb-6">
-        <label className="mb-3 block text-sm font-bold text-slate-800">
+      <div className="mb-5">
+        <label className="mb-2 block text-xs font-bold text-[#2C4A70]">
           Maximum Monthly Rent (Rs.)
         </label>
         <input
@@ -110,30 +110,30 @@ export default function SearchFilters({
           onChange={(e) =>
             update("maxRent", Number(e.target.value))
           }
-          className="w-full accent-blue-600"
+          className="w-full accent-[#5B86C9]"
         />
-        <div className="mt-1 flex justify-between text-xs text-slate-500">
+        <div className="mt-1 flex justify-between text-[11px] text-[#557094]">
           <span>Rs. 2,000</span>
-          <span className="font-bold text-blue-600">Rs. {filters.maxRent.toLocaleString()}</span>
+          <span className="font-bold text-[#4B75BA]">Rs. {filters.maxRent.toLocaleString()}</span>
         </div>
       </div>
 
       {/* Facilities */}
-      <div className="mb-6">
-        <h4 className="mb-3 text-sm font-bold text-slate-800">
+      <div className="mb-5">
+        <h4 className="mb-2 text-xs font-bold text-[#2C4A70]">
           Facilities
         </h4>
-        <div className="grid grid-cols-2 gap-2.5 text-sm">
+        <div className="grid grid-cols-2 gap-2 text-xs">
           {facilities.map((facility) => (
             <label
               key={facility}
-              className="flex cursor-pointer items-center gap-2 text-slate-700 hover:text-slate-900"
+              className="flex cursor-pointer items-center gap-2 text-[#2C4A70] hover:text-[#1E3A5F]"
             >
               <input
                 type="checkbox"
                 checked={filters.facilities.includes(facility)}
                 onChange={() => toggle("facilities", facility)}
-                className="h-4 w-4 rounded accent-blue-600"
+                className="h-3.5 w-3.5 rounded accent-[#5B86C9]"
               />
               {facility}
             </label>
@@ -152,7 +152,7 @@ export default function SearchFilters({
             facilities: [],
           })
         }
-        className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+        className="w-full rounded-xl bg-[#5B86C9] py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
       >
         Clear Filters
       </button>

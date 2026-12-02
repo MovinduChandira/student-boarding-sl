@@ -58,21 +58,21 @@ export default function ImageUploader({ images, onChange, max = 8 }) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={images.length >= max}
-        className="glass-subtle w-full rounded-2xl border-2 border-dashed border-blue-300 px-4 py-6 text-center text-sm font-bold text-blue-700 transition hover:border-blue-500 hover:bg-blue-100/70 disabled:cursor-not-allowed disabled:opacity-50"
+        className="glass-subtle w-full rounded-xl border-2 border-dashed border-[#A4C4EE] px-4 py-4 text-center text-xs font-bold text-[#4C75B5] transition hover:border-[#5B86C9] hover:bg-[#EAF3FC] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {images.length >= max ? `Maximum ${max} images` : "Click to upload images"}
       </button>
 
       {images.length > 0 && (
-        <ul className="mt-4 grid grid-cols-3 gap-3">
+        <ul className="mt-3 grid grid-cols-3 gap-2.5">
           {images.map((img) => (
-            <li key={img.id} className="group relative aspect-square overflow-hidden rounded-xl border border-blue-200 bg-blue-50">
+            <li key={img.id} className="group relative aspect-square overflow-hidden rounded-xl border border-[#DCE8F8] bg-[#EAF3FC]">
               <img src={img.url} alt={img.name || "Listing"} className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => remove(img.id)}
                 aria-label={`Remove ${img.name || "image"}`}
-                className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/80 text-sm font-bold leading-none text-white backdrop-blur-sm transition hover:bg-rose-600"
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1E3A5F]/80 text-xs font-bold leading-none text-white backdrop-blur-sm transition hover:bg-rose-600"
               >
                 ×
               </button>

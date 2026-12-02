@@ -8,10 +8,10 @@ import { getOwnerListings, saveListing, deleteListing } from "./listingsStore.js
 const badgeStyles = {
   Active: "border-emerald-200 bg-emerald-50 text-emerald-700",
   Approved: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  Pending: "border-blue-200 bg-blue-50 text-blue-700",
+  Pending: "border-[#CFE0F5] bg-[#EAF3FC] text-[#4C75B5]",
   Occupied: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  Featured: "border-cyan-200 bg-cyan-50 text-cyan-700",
-  Inactive: "border-slate-200 bg-slate-100 text-slate-700",
+  Featured: "border-[#CFE0F5] bg-[#F2F7FD] text-[#5B86C9]",
+  Inactive: "border-slate-200 bg-slate-100 text-slate-600",
   Rejected: "border-rose-200 bg-rose-50 text-rose-700",
 };
 
@@ -111,98 +111,92 @@ export default function MyListings() {
   return (
     <DashboardLayout role="owner">
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-          Property Management
-        </p>
-        <h1 className="mt-1 text-3xl font-extrabold text-slate-900 md:text-4xl">
-          My{" "}
-          <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-            Listings
-          </span>
+        <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+          My Listings
         </h1>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Link
           to={isTesting ? "/test-create-listing" : "/create-listing"}
-          className="inline-block rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+          className="inline-block rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
         >
           + Add New Listings
         </Link>
 
-        <label className="glass-panel flex w-full max-w-[400px] items-center gap-3 rounded-2xl px-4 py-2.5 text-slate-900">
-          <FiSearch className="shrink-0 text-lg text-blue-600" />
+        <label className="glass-panel flex w-full max-w-[320px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-[#1E3A5F]">
+          <FiSearch className="shrink-0 text-sm text-[#5B86C9]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search"
             aria-label="Search my listings"
-            className="w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent text-sm text-[#1E3A5F] outline-none placeholder:text-[#7E99B8]"
           />
         </label>
       </div>
 
       {usingDemoData && (
-        <p className="glass-subtle mt-4 inline-block rounded-xl px-4 py-2 text-xs font-semibold text-blue-700">
+        <p className="glass-subtle mt-3 inline-block rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#4C75B5]">
           Showing sample listings for frontend testing.
         </p>
       )}
-      {loading && <p className="mt-4 text-slate-600">Loading your listings...</p>}
+      {loading && <p className="mt-3 text-xs text-[#5B7A9F]">Loading your listings...</p>}
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+          className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
         >
           {error}
         </p>
       )}
 
-      <div className="glass-panel mt-7 overflow-hidden rounded-3xl">
+      <div className="glass-panel mt-5 overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-left">
+          <table className="w-full min-w-[740px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-blue-100 bg-blue-50/80 text-xs font-extrabold uppercase tracking-wider text-blue-700">
-                <th className="px-6 py-4">Property ID</th>
-                <th className="px-4 py-4">Listing Title</th>
-                <th className="px-4 py-4">Status</th>
-                <th className="px-4 py-4">Price (Rs.)</th>
-                <th className="px-4 py-4">Date Created</th>
-                <th className="px-6 py-4">Actions</th>
+              <tr className="border-b border-[#DCE8F8] bg-[#EAF3FC]/80 text-[11px] font-extrabold uppercase tracking-wider text-[#4C75B5]">
+                <th className="px-4 py-3">Property ID</th>
+                <th className="px-3 py-3">Listing Title</th>
+                <th className="px-3 py-3">Status</th>
+                <th className="px-3 py-3">Price (Rs.)</th>
+                <th className="px-3 py-3">Date Created</th>
+                <th className="px-4 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-blue-100/70">
+            <tbody className="divide-y divide-[#DCE8F8]/70">
               {rows.map((l) => {
                 const picture = l.img || l.image;
                 return (
-                  <tr key={l.id} className="text-sm text-slate-700 transition hover:bg-blue-50/50">
-                    <td className="px-6 py-4 font-bold text-blue-700">
+                  <tr key={l.id} className="text-xs text-[#4B6B94] transition hover:bg-[#EAF3FC]/55">
+                    <td className="px-4 py-3 font-bold text-[#4C75B5]">
                       {l.code ?? (typeof l.id === "number" ? `#R${l.id}` : `#R${101 + list.indexOf(l)}`)}
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-3.5">
+                    <td className="px-3 py-3">
+                      <div className="flex items-center gap-3">
                         {picture ? (
-                          <img src={picture} alt={l.type} className="h-16 w-20 shrink-0 rounded-xl object-cover ring-1 ring-blue-100" />
+                          <img src={picture} alt={l.type} className="h-12 w-16 shrink-0 rounded-lg object-cover ring-1 ring-[#DCE8F8]" />
                         ) : (
-                          <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs text-slate-400">
+                          <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-[#EAF3FC] text-[10px] text-[#7E99B8]">
                             No image
                           </div>
                         )}
-                        <span className="max-w-[180px] font-bold text-slate-900">{l.title || l.type}</span>
+                        <span className="max-w-[160px] font-bold text-[#1E3A5F]">{l.title || l.type}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={`inline-block rounded-full border px-3.5 py-1 text-xs font-bold ${badgeStyles[l.status] ?? badgeStyles.Inactive}`}>
+                    <td className="px-3 py-3">
+                      <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeStyles[l.status] ?? badgeStyles.Inactive}`}>
                         {l.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 font-bold text-slate-900">{plainPrice(l.price)}</td>
-                    <td className="px-4 py-4 text-slate-500">{formatDate(l.createdAt)}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 py-3 font-bold text-[#1E3A5F]">{plainPrice(l.price)}</td>
+                    <td className="px-3 py-3 text-[#6E8AB0]">{formatDate(l.createdAt)}</td>
+                    <td className="px-4 py-3">
                       <select
                         aria-label={`Actions for ${l.title || l.type}`}
                         value=""
                         onChange={(e) => handleAction(l, e.target.value)}
-                        className="w-36 rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-xs outline-none focus:ring-2 focus:ring-blue-500/30"
+                        className="w-32 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E3A5F] shadow-xs outline-none focus:ring-2 focus:ring-[#5B86C9]/25"
                       >
                         <option value="" disabled>Actions</option>
                         <option value="edit">Edit</option>
@@ -220,7 +214,7 @@ export default function MyListings() {
         </div>
 
         {!loading && rows.length === 0 && (
-          <p className="p-8 text-center text-base text-slate-500">
+          <p className="p-6 text-center text-sm text-[#5B7A9F]">
             {list.length === 0 ? "You have no listings yet." : "No listings match your search."}
           </p>
         )}

@@ -101,52 +101,44 @@ export default function StudentFavourites() {
 
   return (
     <DashboardLayout role="student">
-      <section className="mx-auto min-h-[550px] max-w-[1000px]">
-        <div className="mb-8">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-            Saved Rooms
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold text-slate-900 md:text-4xl">
-            My{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-              Favourites ({favourites.length})
-            </span>
-          </h1>
-        </div>
+      <section className="mx-auto min-h-[500px] max-w-[920px]">
+        <h1 className="mb-5 text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+          My Favourites ({favourites.length})
+        </h1>
 
         {usingDemoData && (
-          <p className="glass-subtle mb-4 inline-block rounded-xl px-4 py-2 text-xs font-semibold text-blue-700">
+          <p className="glass-subtle mb-4 inline-block rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#3D608C]">
             Showing sample listings for frontend testing.
           </p>
         )}
 
         {loading && (
-          <div className="glass-card mb-4 rounded-2xl p-6 text-slate-600">
+          <div className="glass-card mb-4 rounded-2xl p-5 text-sm text-[#4A6587]">
             Loading favourites...
           </div>
         )}
 
         {error && (
-          <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-700">
+          <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700">
             {error}
           </div>
         )}
 
         {!loading && !error && favourites.length === 0 && (
-          <div className="glass-panel rounded-3xl p-12 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 ring-1 ring-blue-200">
-              <FiHeart size={32} className="text-blue-600" />
+          <div className="glass-panel rounded-2xl p-8 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F1FD]">
+              <FiHeart size={22} className="text-[#5B86C9]" />
             </div>
 
-            <h2 className="text-2xl font-bold text-slate-900">No favourites yet</h2>
+            <h2 className="text-lg font-bold text-[#1E3A5F]">No favourites yet</h2>
 
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-1.5 text-xs text-[#4A6587]">
               Click the heart icon on a boarding to add it to your favourites.
             </p>
 
             <Link
               to={homePath}
-              className="mt-6 inline-block rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+              className="mt-5 inline-block rounded-xl bg-[#5B86C9] px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
             >
               Browse Listings
             </Link>
@@ -154,11 +146,11 @@ export default function StudentFavourites() {
         )}
 
         {/* FAVOURITE LISTINGS */}
-        <div className="space-y-5">
+        <div className="space-y-4">
           {favourites.map((listing) => (
             <article
               key={listing.id}
-              className="glass-card relative flex flex-col gap-6 rounded-2xl p-5 transition hover:border-blue-300 sm:flex-row sm:items-center"
+              className="glass-card relative flex flex-col gap-4 rounded-2xl p-4 transition hover:border-[#93C5FD] sm:flex-row sm:items-center"
             >
               <Link
                 to={`${detailsPath}/${encodeURIComponent(listing.id)}`}
@@ -171,21 +163,21 @@ export default function StudentFavourites() {
                 <img
                   src={listing.img}
                   alt={listing.title || listing.type}
-                  className="h-44 w-full rounded-xl object-cover transition duration-300 hover:scale-105 sm:w-40"
+                  className="h-32 w-full rounded-xl object-cover transition duration-300 hover:scale-105 sm:w-36"
                 />
               </Link>
 
-              <div className="flex-1 pr-10">
-                <h2 className="text-xl font-bold text-slate-900 md:text-2xl">
+              <div className="flex-1 pr-9">
+                <h2 className="text-base font-bold text-[#1E3A5F] md:text-lg">
                   {listing.type}
                 </h2>
 
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-600">
-                  <FiMapPin className="shrink-0 text-blue-600" />
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#4A6587]">
+                  <FiMapPin className="shrink-0 text-[#5B86C9]" />
                   {listing.place}
                 </p>
 
-                <p className="mt-3 text-lg font-extrabold text-blue-600">
+                <p className="mt-2 text-sm font-extrabold text-[#4B75BA]">
                   {listing.price}
                 </p>
 
@@ -195,7 +187,7 @@ export default function StudentFavourites() {
                     listing,
                     from: location.pathname,
                   }}
-                  className="mt-5 inline-block rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-7 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+                  className="mt-3 inline-block rounded-xl bg-[#5B86C9] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
                 >
                   View details
                 </Link>
@@ -206,9 +198,9 @@ export default function StudentFavourites() {
                 onClick={() => removeFavourite(listing.id)}
                 title="Remove from favourites"
                 aria-label={`Remove ${listing.title || listing.type} from favourites`}
-                className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500 transition hover:scale-110 hover:bg-rose-100"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500 transition hover:scale-110"
               >
-                <FiHeart size={20} className="fill-rose-500 text-rose-500" />
+                <FiHeart size={15} className="fill-rose-500 text-rose-500" />
               </button>
             </article>
           ))}

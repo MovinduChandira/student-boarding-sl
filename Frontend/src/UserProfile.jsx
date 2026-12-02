@@ -16,7 +16,7 @@ import DashboardLayout from "./DashboardLayout.jsx";
 import { profileApi } from "./api.js";
 
 const inputClass =
-  "w-full rounded-xl border border-blue-200/80 bg-white px-4 py-3 text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25";
+  "w-full rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm text-[#1E3A5F] shadow-xs outline-none placeholder:text-[#7E99B8] focus:border-[#5B86C9] focus:ring-2 focus:ring-[#5B86C9]/20";
 
 function getInitialProfile(role) {
   let user = null;
@@ -51,28 +51,28 @@ function getInitialProfile(role) {
 function ProfileAvatar({ size = "large" }) {
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 shadow-lg shadow-blue-500/20 ring-4 ring-blue-100 ${
-        size === "large" ? "h-24 w-24" : "h-20 w-20"
+      className={`flex shrink-0 items-center justify-center rounded-full bg-[#5B86C9] shadow-sm ring-4 ring-[#DCE8F8] ${
+        size === "large" ? "h-16 w-16" : "h-14 w-14"
       }`}
     >
-      <FiUser className="text-4xl text-white" />
+      <FiUser className="text-2xl text-white" />
     </div>
   );
 }
 
 function Detail({ icon: Icon, label, value }) {
   return (
-    <div className="glass-subtle flex items-start gap-3.5 rounded-2xl p-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs">
-        <Icon className="text-lg" />
+    <div className="glass-subtle flex items-start gap-3 rounded-xl p-3">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#5B86C9] shadow-xs">
+        <Icon className="text-sm" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700/80">
+        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B7A9F]">
           {label}
         </p>
 
-        <p className="mt-0.5 break-words text-base font-bold text-slate-900">
+        <p className="mt-0.5 break-words text-xs font-bold text-[#1E3A5F]">
           {value || "Not provided"}
         </p>
       </div>
@@ -178,39 +178,33 @@ export default function UserProfile({
   if (editMode) {
     return (
       <DashboardLayout role={role}>
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-              Account Settings
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-              Edit{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-                Profile
-              </span>
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-5">
+            <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+              Edit Profile
             </h1>
           </div>
 
           <form
             onSubmit={saveProfile}
-            className="glass-panel grid gap-10 rounded-3xl p-6 md:p-10 lg:grid-cols-[240px_1fr]"
+            className="glass-panel grid gap-6 rounded-2xl p-5 md:p-7 lg:grid-cols-[200px_1fr]"
           >
             {/* LEFT SIDE */}
-            <div className="flex flex-col items-center gap-4 border-blue-100 pt-3 lg:border-r lg:pr-8">
+            <div className="flex flex-col items-center gap-3 border-[#DCE8F8] pt-2 lg:border-r lg:pr-6">
               <ProfileAvatar />
 
-              <h2 className="text-center text-xl font-bold text-slate-900">
+              <h2 className="text-center text-base font-bold text-[#1E3A5F]">
                 {profile.name || "User"}
               </h2>
 
-              <p className="rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-bold text-blue-700">
+              <p className="rounded-full border border-[#CFE0F5] bg-[#EAF3FC] px-3 py-0.5 text-[11px] font-bold text-[#4C75B5]">
                 {isStudent ? "Registered Student" : "Boarding Owner"}
               </p>
 
               <button
                 type="button"
                 onClick={() => navigate(profilePath)}
-                className="glass-subtle mt-2 flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold text-blue-800 transition hover:bg-blue-100"
+                className="glass-subtle mt-1 flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC]"
               >
                 <FiX />
                 Cancel
@@ -218,9 +212,9 @@ export default function UserProfile({
             </div>
 
             {/* RIGHT SIDE */}
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               <div>
-                <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                   Full Name
                 </label>
 
@@ -234,7 +228,7 @@ export default function UserProfile({
 
               {isStudent && (
                 <div>
-                  <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                  <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                     Age
                   </label>
 
@@ -251,7 +245,7 @@ export default function UserProfile({
               )}
 
               <div>
-                <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                   Email
                 </label>
 
@@ -265,7 +259,7 @@ export default function UserProfile({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                   Phone
                 </label>
 
@@ -281,7 +275,7 @@ export default function UserProfile({
               {isStudent ? (
                 <>
                   <div>
-                    <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                    <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                       University
                     </label>
 
@@ -298,7 +292,7 @@ export default function UserProfile({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                    <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                       Year of Study
                     </label>
 
@@ -315,7 +309,7 @@ export default function UserProfile({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                    <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                       Faculty
                     </label>
 
@@ -334,7 +328,7 @@ export default function UserProfile({
               ) : (
                 <>
                   <div>
-                    <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                    <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                       NIC Number
                     </label>
 
@@ -347,7 +341,7 @@ export default function UserProfile({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                    <label className="mb-1 block text-xs font-bold text-[#4B6B94]">
                       Location
                     </label>
 
@@ -363,7 +357,7 @@ export default function UserProfile({
 
               <button
                 type="submit"
-                className="mt-4 flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+                className="mt-3 flex items-center gap-1.5 rounded-xl bg-[#5B86C9] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
               >
                 <FiSave />
                 Save Changes
@@ -378,45 +372,36 @@ export default function UserProfile({
   if (isStudent) {
     return (
       <DashboardLayout role="student">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-              Student Account
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-              My{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-                Profile
-              </span>
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-5">
+            <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+              My Profile
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              View and manage your student information.
-            </p>
           </div>
 
-          <div className="glass-panel overflow-hidden rounded-3xl">
-            <div className="grid gap-8 p-7 md:grid-cols-[240px_1fr] md:p-9">
-              <div className="flex flex-col items-center gap-4 border-blue-100 md:border-r md:pr-8">
+          <div className="glass-panel overflow-hidden rounded-2xl">
+            <div className="grid gap-6 p-5 md:grid-cols-[200px_1fr] md:p-7">
+              <div className="flex flex-col items-center gap-3 border-[#DCE8F8] md:border-r md:pr-6">
                 <ProfileAvatar />
 
-                <h2 className="text-center text-2xl font-bold text-slate-900">
+                <h2 className="text-center text-lg font-bold text-[#1E3A5F]">
                   {profile.name || "Student"}
                 </h2>
 
-                <p className="rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-bold text-blue-700">
+                <p className="rounded-full border border-[#CFE0F5] bg-[#EAF3FC] px-3 py-0.5 text-[11px] font-bold text-[#4C75B5]">
                   Registered Student
                 </p>
 
                 <Link
                   to={editPath}
-                  className="mt-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+                  className="mt-1 flex items-center gap-1.5 rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
                 >
                   <FiEdit2 />
                   Edit Profile
                 </Link>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <Detail icon={FiUser} label="Full Name" value={profile.name} />
                 <Detail icon={FiUser} label="Age" value={profile.age} />
                 <Detail icon={FiMail} label="Email" value={profile.email} />
@@ -434,64 +419,55 @@ export default function UserProfile({
 
   return (
     <DashboardLayout role="owner">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
-            Owner Account
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-            My{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-              Profile
-            </span>
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-5">
+          <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+            My Profile
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            View and manage your profile information.
-          </p>
         </div>
 
-        <div className="glass-panel rounded-3xl p-7 md:p-9">
-          <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-            <div className="flex flex-col items-center justify-center gap-4 border-blue-100 lg:border-r lg:pr-8">
+        <div className="glass-panel rounded-2xl p-5 md:p-7">
+          <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
+            <div className="flex flex-col items-center justify-center gap-3 border-[#DCE8F8] lg:border-r lg:pr-6">
               <ProfileAvatar />
 
-              <h2 className="text-center text-2xl font-bold text-slate-900">
+              <h2 className="text-center text-lg font-bold text-[#1E3A5F]">
                 {profile.name || "Owner"}
               </h2>
 
-              <p className="rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-bold text-blue-700">
+              <p className="rounded-full border border-[#CFE0F5] bg-[#EAF3FC] px-3 py-0.5 text-[11px] font-bold text-[#4C75B5]">
                 Boarding Owner
               </p>
 
               <Link
                 to={editPath}
-                className="mt-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+                className="mt-1 flex items-center gap-1.5 rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
               >
                 <FiEdit2 />
                 Edit Profile
               </Link>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Detail icon={FiUser} label="Name" value={profile.name} />
               <Detail icon={FiCreditCard} label="NIC Number" value={profile.nic} />
               <Detail icon={FiMail} label="Email" value={profile.email} />
 
-              <div className="glass-subtle flex items-start gap-3.5 rounded-2xl p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs">
-                  <FiCheckCircle className="text-lg" />
+              <div className="glass-subtle flex items-start gap-3 rounded-xl p-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#5B86C9] shadow-xs">
+                  <FiCheckCircle className="text-sm" />
                 </div>
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700/80">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B7A9F]">
                     Verified Status
                   </p>
                   <span
-                    className={`mt-1.5 inline-block rounded-full border px-3.5 py-1 text-xs font-bold ${
+                    className={`mt-1 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                       profile.verificationStatus === "verified" || profile.verified
                         ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                         : profile.verificationStatus === "rejected"
                         ? "border-rose-200 bg-rose-50 text-rose-700"
-                        : "border-blue-200 bg-white text-blue-700"
+                        : "border-[#CFE0F5] bg-[#EAF3FC] text-[#4C75B5]"
                     }`}
                   >
                     {profile.verificationStatus === "verified" || profile.verified
@@ -505,15 +481,15 @@ export default function UserProfile({
 
               <Detail icon={FiPhone} label="Phone" value={profile.phone} />
 
-              <div className="glass-subtle flex items-start gap-3.5 rounded-2xl p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs">
-                  <FiFileText className="text-lg" />
+              <div className="glass-subtle flex items-start gap-3 rounded-xl p-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#5B86C9] shadow-xs">
+                  <FiFileText className="text-sm" />
                 </div>
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700/80">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B7A9F]">
                     Listing Plan
                   </p>
-                  <span className="mt-1.5 inline-block rounded-full border border-sky-200 bg-white px-3.5 py-1 text-xs font-bold text-sky-700">
+                  <span className="mt-1 inline-block rounded-full border border-[#CFE0F5] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#4C75B5]">
                     {profile.plan || "Basic Plan"}
                   </span>
                 </div>

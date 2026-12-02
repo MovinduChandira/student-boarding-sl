@@ -206,44 +206,41 @@ export default function StudentFilters() {
     });
 
   return (
-    <div className="app-bg min-h-screen text-slate-900">
-      <div className="mx-auto max-w-7xl px-5 py-6 md:px-8">
+    <div className="app-bg min-h-screen text-[#1E3A5F]">
+      <div className="mx-auto max-w-6xl px-4 py-5 md:px-6">
         {/* Header */}
-        <header className="glass-blue mb-8 flex flex-wrap items-center gap-5 rounded-2xl px-5 py-3 text-white">
+        <header className="pastel-blue-surface mb-6 flex flex-wrap items-center gap-4 rounded-2xl px-4 py-2.5 text-white">
           <Link to="/test-student">
             <img
               src="/images/logo.png"
               alt="Boarding.lk"
-              className="w-36 object-contain"
+              className="w-28 object-contain"
             />
           </Link>
 
-          <label className="flex min-w-[200px] flex-1 items-center gap-3 rounded-xl bg-white/95 px-4 py-2.5 text-slate-900 shadow-inner">
+          <label className="flex min-w-[180px] flex-1 items-center gap-2.5 rounded-xl bg-white px-3.5 py-2 text-sm text-[#1E3A5F]">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by university or location"
-              className="w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-400"
+              className="w-full bg-transparent text-[#1E3A5F] outline-none placeholder:text-slate-400"
             />
-            <FiSearch className="text-blue-600" />
+            <FiSearch className="text-[#5B86C9]" />
           </label>
         </header>
 
         {/* Title and sorting */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-extrabold text-slate-900">
-            Explore{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-              Filters
-            </span>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
+            Filters
           </h1>
 
-          <label className="flex items-center gap-3 text-sm font-bold text-slate-700">
+          <label className="flex items-center gap-2.5 text-xs font-bold text-[#2C4A70]">
             <span>Sort by</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-xs outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="rounded-xl border border-[#C7DDFB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] outline-none focus:ring-2 focus:ring-[#5B86C9]/30"
             >
               <option value="recommended">Recommended</option>
               <option value="low">Price: Low to High</option>
@@ -254,30 +251,30 @@ export default function StudentFilters() {
         </div>
 
         {usingDemoData && (
-          <p className="glass-subtle mb-4 inline-block rounded-xl px-4 py-2 text-xs font-semibold text-blue-700">
+          <p className="glass-subtle mb-4 inline-block rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#3D608C]">
             Showing sample listings for frontend testing.
           </p>
         )}
 
         {/* MAIN CONTENT */}
-        <div className="grid items-start gap-6 md:grid-cols-[270px_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 md:grid-cols-[240px_minmax(0,1fr)]">
           <SearchFilters filters={filters} setFilters={setFilters} />
 
-          <section className="min-w-0 space-y-4">
-            {loading && <p className="text-slate-600">Loading listings...</p>}
+          <section className="min-w-0 space-y-3.5">
+            {loading && <p className="text-sm text-[#4A6587]">Loading listings...</p>}
 
             {error && (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-700">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
                 {error}
               </div>
             )}
 
-            <p className="text-sm font-semibold text-blue-700">
+            <p className="text-xs font-bold text-[#4B75BA]">
               {results.length} boarding listings found
             </p>
 
             {!loading && !error && results.length === 0 && (
-              <div className="glass-card rounded-2xl p-8 text-slate-600">
+              <div className="glass-card rounded-2xl p-6 text-sm text-[#4A6587]">
                 No listings match your selected filters. Try clearing some filters.
               </div>
             )}
@@ -291,41 +288,41 @@ export default function StudentFilters() {
               return (
                 <article
                   key={listing.id}
-                  className="glass-card relative flex flex-col gap-5 rounded-2xl p-4 transition hover:border-blue-300 sm:flex-row"
+                  className="glass-card relative flex flex-col gap-4 rounded-2xl p-3.5 transition hover:border-[#93C5FD] sm:flex-row"
                 >
                   <img
                     src={listing.img}
                     alt={listing.title || listing.type}
-                    className="h-44 w-full rounded-xl object-cover sm:h-40 sm:w-44"
+                    className="h-36 w-full rounded-xl object-cover sm:h-32 sm:w-36"
                   />
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="pr-10 text-xl font-bold text-slate-900">
+                    <h3 className="pr-9 text-base font-bold text-[#1E3A5F]">
                       {listing.title || listing.type}
                     </h3>
 
-                    <p className="mt-1.5 text-lg font-extrabold text-blue-600">
+                    <p className="mt-1 text-sm font-extrabold text-[#4B75BA]">
                       {listing.price}
                     </p>
 
-                    <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
-                      <FiMapPin className="shrink-0 text-blue-600" />
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#4A6587]">
+                      <FiMapPin className="shrink-0 text-[#5B86C9]" />
                       {listing.place}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-[11px] text-[#557094]">
                       {getDistance(listing) !== Infinity
                         ? `${getDistance(listing)} km from university`
                         : "Distance unavailable"}
                     </p>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
                       {facilities.map((facility, index) => (
                         <span
                           key={index}
-                          className="glass-subtle flex items-center gap-1 rounded-full px-3 py-1 font-medium text-blue-900"
+                          className="glass-subtle flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium text-[#294973]"
                         >
-                          {facility === "Wi-Fi" && <FiWifi className="text-blue-600" />}
+                          {facility === "Wi-Fi" && <FiWifi className="text-[#5B86C9]" />}
                           {facility}
                         </span>
                       ))}
@@ -337,7 +334,7 @@ export default function StudentFilters() {
                         listing,
                         from: location.pathname,
                       }}
-                      className="mt-4 inline-block rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-2 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+                      className="mt-3 inline-block rounded-xl bg-[#5B86C9] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
                     >
                       View Details
                     </Link>
@@ -349,12 +346,12 @@ export default function StudentFilters() {
                     aria-pressed={liked}
                     aria-label={liked ? "Remove from favourites" : "Add to favourites"}
                     title={liked ? "Remove from favourites" : "Add to favourites"}
-                    className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-blue-50 transition hover:scale-110"
+                    className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#DCEAFE] bg-[#F1F7FE] transition hover:scale-110"
                   >
                     <FiHeart
-                      size={18}
+                      size={15}
                       className={
-                        liked ? "fill-rose-500 text-rose-500" : "text-slate-600"
+                        liked ? "fill-rose-500 text-rose-500" : "text-[#4A6587]"
                       }
                     />
                   </button>
@@ -364,10 +361,10 @@ export default function StudentFilters() {
           </section>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-6">
           <Link
             to="/test-student"
-            className="glass-card inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-blue-700 transition hover:border-blue-300 hover:bg-blue-50"
+            className="glass-card inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#3D608C] transition hover:bg-[#EAF3FC]"
           >
             <FiArrowLeft />
             Back to Home

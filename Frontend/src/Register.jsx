@@ -10,7 +10,7 @@ const roles = [
 ];
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-blue-200/80 bg-white px-4 py-3 text-base font-normal text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25";
+  "mt-1 w-full rounded-xl border border-[#C7DDFB] bg-white/95 px-3.5 py-2.5 text-sm font-normal text-[#1E3A5F] outline-none placeholder:text-slate-400 focus:border-[#5B86C9] focus:ring-2 focus:ring-[#5B86C9]/25";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -41,41 +41,38 @@ export default function Register() {
   };
 
   const fieldError = (name) =>
-    fieldErrors[name] ? <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors[name]}</span> : null;
+    fieldErrors[name] ? <span className="mt-1 block text-xs font-medium text-rose-600">{fieldErrors[name]}</span> : null;
 
   return (
-    <div className="app-bg flex min-h-screen flex-col text-slate-900">
-      <main className="flex flex-1 justify-center px-4 pb-20 pt-10 md:pt-12">
+    <div className="app-bg flex min-h-screen flex-col text-[#1E3A5F]">
+      <main className="flex flex-1 justify-center px-4 pb-14 pt-8">
         <form
           onSubmit={handleSubmit}
-          className="glass-panel w-full max-w-[620px] rounded-3xl px-6 py-9 md:px-12 md:py-10"
+          className="liquid-glass w-full max-w-[520px] rounded-2xl px-6 py-7 md:px-9"
         >
-          <div className="mx-auto w-full max-w-[440px]">
+          <div className="mx-auto w-full max-w-[400px]">
             <div className="flex justify-center">
-              <Link to="/" className="inline-flex rounded-2xl bg-[#0A2558] px-5 py-2.5 shadow-md">
-                <img src="/images/logo.png" alt="boarding.lk" className="h-11 w-auto object-contain" />
+              <Link to="/" className="inline-flex rounded-xl bg-[#5B86C9] px-4 py-1.5 shadow-xs">
+                <img src="/images/logo.png" alt="boarding.lk" className="h-9 w-auto object-contain" />
               </Link>
             </div>
 
-            <h1 className="mt-5 text-center text-3xl font-extrabold tracking-tight text-slate-900">
-              Create Your{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
-                Account
-              </span>
+            <h1 className="mt-4 text-center text-2xl font-extrabold tracking-tight text-[#1E3A5F]">
+              Create Your Account
             </h1>
 
-            <fieldset className="mt-7">
-              <legend className="text-xs font-extrabold uppercase tracking-wider text-blue-600">Select your role</legend>
-              <div className="mt-2.5 grid grid-cols-2 gap-3">
+            <fieldset className="mt-6">
+              <legend className="text-xs font-bold uppercase tracking-wider text-[#5B86C9]">Select your role</legend>
+              <div className="mt-2 grid grid-cols-2 gap-2.5">
                 {roles.map((r) => {
                   const active = form.role === r.value;
                   return (
                     <label
                       key={r.value}
-                      className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-bold transition ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                         active
-                          ? "border-blue-500 bg-blue-50 text-blue-800 shadow-sm"
-                          : "border-slate-200 bg-white/80 text-slate-600 hover:bg-white"
+                          ? "border-[#5B86C9] bg-[#E8F1FD] text-[#1E3A5F]"
+                          : "border-[#D6E6FC] bg-white/80 text-[#4A6587] hover:bg-white"
                       }`}
                     >
                       <input
@@ -84,7 +81,7 @@ export default function Register() {
                         value={r.value}
                         checked={active}
                         onChange={update("role")}
-                        className="h-4 w-4 accent-blue-600"
+                        className="h-3.5 w-3.5 accent-[#5B86C9]"
                       />
                       {r.label}
                     </label>
@@ -93,24 +90,24 @@ export default function Register() {
               </div>
             </fieldset>
 
-            <div className="mt-6 space-y-4">
-              <label className="block text-sm font-bold text-slate-700">
+            <div className="mt-5 space-y-3.5">
+              <label className="block text-xs font-bold text-[#2C4A70]">
                 Full Name
                 <input type="text" value={form.name} onChange={update("name")} required autoComplete="name" className={fieldClass} />
                 {fieldError("name")}
               </label>
-              <label className="block text-sm font-bold text-slate-700">
+              <label className="block text-xs font-bold text-[#2C4A70]">
                 E-mail Address
                 <input type="email" value={form.email} onChange={update("email")} required autoComplete="email" className={fieldClass} />
                 {fieldError("email")}
               </label>
-              <label className="block text-sm font-bold text-slate-700">
+              <label className="block text-xs font-bold text-[#2C4A70]">
                 Phone Number
                 <input type="tel" value={form.phone} onChange={update("phone")} required autoComplete="tel" placeholder="07XXXXXXXX" className={fieldClass} />
                 {fieldError("phone")}
               </label>
               {form.role === "owner" && (
-                <label className="block text-sm font-bold text-slate-700">
+                <label className="block text-xs font-bold text-[#2C4A70]">
                   NIC Number
                   <input
                     type="text"
@@ -125,7 +122,7 @@ export default function Register() {
                   {fieldError("nic")}
                 </label>
               )}
-              <label className="block text-sm font-bold text-slate-700">
+              <label className="block text-xs font-bold text-[#2C4A70]">
                 Password
                 <input
                   type="password"
@@ -141,21 +138,21 @@ export default function Register() {
             </div>
 
             {error && (
-              <p role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+              <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
                 {error}
               </p>
             )}
 
             <button
               disabled={loading}
-              className="mt-7 w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-500/25 transition hover:from-blue-500 hover:to-sky-400 disabled:cursor-wait disabled:opacity-70"
+              className="mt-6 w-full rounded-xl bg-[#5B86C9] py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#4A75BA] disabled:cursor-wait disabled:opacity-70"
             >
               {loading ? "Creating account..." : "Sign Up"}
             </button>
 
-            <p className="mt-7 text-center text-sm text-slate-600">
+            <p className="mt-5 text-center text-xs text-[#4A6587]">
               Already have an account?{" "}
-              <Link to="/login" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
+              <Link to="/login" className="font-bold text-[#5B86C9] hover:text-[#4A75BA] hover:underline">
                 Login
               </Link>
             </p>
