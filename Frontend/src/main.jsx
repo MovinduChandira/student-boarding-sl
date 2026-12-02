@@ -30,6 +30,7 @@ import MyListings from "./MyListings.jsx";
 import StudentFilters from "./StudentFilters.jsx";
 import UserProfile from "./UserProfile.jsx";
 import ListingApprovals from "./ListingApprovals.jsx";
+import AdminUsers from "./AdminUsers.jsx";
 
 // ====================================
 // SECOND PHASE MODULES
@@ -252,6 +253,20 @@ createRoot(document.getElementById("root")).render(
         <Route
           path="/test-owner-verification"
           element={<OwnerVerification />}
+        />
+
+        <Route
+          path="/users"
+          element={
+            <RequireRole role="admin">
+              <AdminUsers />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/test-users"
+          element={<AdminUsers />}
         />
 
         {/* SALHA'S CREATE LISTING */}
