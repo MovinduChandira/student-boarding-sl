@@ -52,7 +52,6 @@ const menus = {
   ],
 
   admin: [
-    { label: "Home", to: "/", icon: FiHome },
     {
       label: "Dashboard",
       to: "/admin-dashboard",
@@ -158,6 +157,10 @@ export default function DashboardLayout({ role, children }) {
       if (path === "/owner-verification") {
         return "/test-owner-verification";
       }
+
+      if (path === "/users") {
+        return "/test-users";
+      }
     }
 
     return path;
@@ -220,6 +223,15 @@ export default function DashboardLayout({ role, children }) {
       return (
         location.pathname === "/owner-verification" ||
         location.pathname === "/test-owner-verification"
+      );
+    }
+
+    // Highlight admin Users
+
+    if (path === "/users") {
+      return (
+        location.pathname === "/users" ||
+        location.pathname === "/test-users"
       );
     }
 
