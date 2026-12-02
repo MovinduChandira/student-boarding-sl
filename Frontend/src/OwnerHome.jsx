@@ -23,8 +23,6 @@ export default function OwnerHome() {
   const [mineError, setMineError] = useState("");
   const [allDemo, setAllDemo] = useState(isTesting);
   const [mineDemo, setMineDemo] = useState(isTesting);
-    
- 
 
   useEffect(() => {
     let active = true;
@@ -110,69 +108,86 @@ export default function OwnerHome() {
     <DashboardLayout role="owner">
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="flex max-w-[900px] flex-wrap gap-4"
+        className="flex max-w-[900px] flex-wrap gap-3"
       >
-        <label className="flex min-w-[220px] flex-1 items-center gap-3 rounded-lg border border-black bg-white px-4 py-2.5">
-          <FiSearch className="shrink-0 text-2xl text-black" />
+        <label className="glass-panel flex min-w-[220px] flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-slate-900">
+          <FiSearch className="shrink-0 text-xl text-blue-600" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search my listing or general listings..."
             aria-label="Search listings"
-            className="w-full text-lg text-gray-800 outline-none placeholder:text-gray-500"
+            className="w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400"
           />
         </label>
         <button
           type="submit"
-          className="rounded-lg border border-[#1B73C4] bg-[#2F7FD0] px-8 py-2.5 text-lg font-bold text-white hover:bg-[#2569b0]"
+          className="rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-7 py-3 text-base font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
         >
           Search Listings
         </button>
       </form>
 
-      <div className="mb-5 mt-12 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-4xl font-bold text-[#E5B95C]">My Listings</h2>
-        <div className="flex items-center gap-4">
+      <div className="mb-6 mt-10 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
+            Owner Portfolio
+          </p>
+          <h2 className="mt-1 text-3xl font-extrabold text-slate-900 md:text-4xl">
+            My{" "}
+            <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
+              Listings
+            </span>
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-3">
           <Link
-  to={isTesting ? "/test-create-listing" : "/create-listing"}
-  className="bg-[#2F7FD0] px-5 py-2 text-lg font-semibold text-white hover:bg-[#2569b0]"
->
-  + Add New Listings
-</Link>
+            to={isTesting ? "/test-create-listing" : "/create-listing"}
+            className="rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
+          >
+            + Add New Listings
+          </Link>
           <button
             type="button"
             onClick={() => scrollBy(-1)}
             aria-label="Previous listings"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D9D9D9] text-black hover:bg-white"
+            className="glass-card flex h-10 w-10 items-center justify-center rounded-full text-blue-600 transition hover:bg-blue-600 hover:text-white"
           >
-            <FiChevronLeft size={24} />
+            <FiChevronLeft size={20} />
           </button>
           <button
             type="button"
             onClick={() => scrollBy(1)}
             aria-label="Next listings"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D9D9D9] text-black hover:bg-white"
+            className="glass-card flex h-10 w-10 items-center justify-center rounded-full text-blue-600 transition hover:bg-blue-600 hover:text-white"
           >
-            <FiChevronRight size={24} />
+            <FiChevronRight size={20} />
           </button>
         </div>
       </div>
 
       {mineDemo && (
-        <p className="mb-4 text-sm text-white/80">
+        <p className="glass-subtle mb-4 inline-block rounded-xl px-4 py-2 text-xs font-semibold text-blue-700">
           Showing sample listings for frontend testing.
         </p>
       )}
-      {mineLoading && <p className="mb-4">Loading listings...</p>}
-      {mineError && <p className="mb-4">{mineError}</p>}
+      {mineLoading && <p className="mb-4 text-slate-600">Loading listings...</p>}
+      {mineError && (
+        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {mineError}
+        </p>
+      )}
 
       {visibleMine.length === 0 ? (
         !mineLoading &&
         !mineError && (
-          <p className="text-lg">You have no listings matching this search.</p>
+          <div className="glass-card rounded-2xl p-6 text-base text-slate-600">
+            You have no listings matching this search.
+          </div>
         )
       ) : (
-        <div ref={scroller} className="flex gap-6 overflow-x-auto pb-2">
+        <div ref={scroller} className="flex gap-6 overflow-x-auto pb-3">
           {visibleMine.map((listing) => (
             <ListingCard
               key={listing.id}
@@ -184,24 +199,36 @@ export default function OwnerHome() {
         </div>
       )}
 
-      <h2 className="mb-6 mt-14 text-4xl font-bold text-[#E5B95C]">
-        All Listings
-      </h2>
+      <div className="mb-6 mt-12">
+        <p className="text-xs font-extrabold uppercase tracking-widest text-blue-600">
+          Marketplace Feed
+        </p>
+        <h2 className="mt-1 text-3xl font-extrabold text-slate-900 md:text-4xl">
+          All{" "}
+          <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">
+            Listings
+          </span>
+        </h2>
+      </div>
 
       {allDemo && (
-        <p className="mb-4 text-sm text-white/80">
+        <p className="glass-subtle mb-4 inline-block rounded-xl px-4 py-2 text-xs font-semibold text-blue-700">
           Showing sample listings for frontend testing.
         </p>
       )}
-      {allLoading && <p className="mb-4">Loading listings...</p>}
-      {allError && <p className="mb-4">{allError}</p>}
+      {allLoading && <p className="mb-4 text-slate-600">Loading listings...</p>}
+      {allError && (
+        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {allError}
+        </p>
+      )}
 
       {visibleAll.length === 0 ? (
         !allLoading &&
         !allError && (
-          <p className="text-lg">
+          <div className="glass-card rounded-2xl p-6 text-base text-slate-600">
             No listings match your search. Try a different location or room type.
-          </p>
+          </div>
         )
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -23,7 +23,6 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      // The backend checks the password and decides the role from the real account.
       const { user } = await authApi.login(email, password);
       localStorage.setItem("user", JSON.stringify(user));
       navigate(homeFor[user.role]);
@@ -35,22 +34,25 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-linear-to-b from-[#0A4682] from-40% to-[#1B73C4] font-['Albert_Sans',sans-serif] text-white">
-      <header className="mx-auto w-full max-w-[1148px] px-6 pb-6 pt-8 md:px-12">
-        <Link to="/">
-          <img src="/images/logo.png" alt="boarding.lk" className="h-[60px] w-[140px] object-contain md:h-[105px] md:w-[253px]" />
+    <div className="app-bg flex min-h-screen flex-col text-slate-900">
+      <header className="mx-auto w-full max-w-[1200px] px-6 pb-4 pt-7 md:px-10">
+        <Link to="/" className="inline-flex items-center rounded-2xl bg-[#0A2558] px-4 py-2 shadow-md">
+          <img src="/images/logo.png" alt="boarding.lk" className="h-[42px] w-auto object-contain md:h-[50px]" />
         </Link>
       </header>
 
-      <main className="flex flex-1 items-start justify-center px-6 pb-20 pt-6">
+      <main className="flex flex-1 items-center justify-center px-6 pb-20 pt-4">
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-[560px] bg-linear-to-b from-[#0F5CA6] to-[#1478D8] px-8 py-10 md:px-10"
+          className="glass-panel w-full max-w-[470px] rounded-3xl px-7 py-9 md:px-10 md:py-10"
         >
-          <h1 className="text-3xl font-bold">Welcome Back!</h1>
-          <p className="mt-3 text-lg">Login to your account</p>
+          <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
+            Boarding.lk Portal
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Welcome Back!</h1>
+          <p className="mt-1.5 text-sm text-slate-500">Login to your account to continue</p>
 
-          <div className="mt-12 space-y-6">
+          <div className="mt-8 space-y-4">
             <input
               type="text"
               value={email}
@@ -58,7 +60,7 @@ export default function Login() {
               placeholder="Email or Phone Number"
               aria-label="Email or phone number"
               required
-              className="w-full rounded-lg border border-black bg-[#D9D9D9] px-5 py-3.5 text-lg text-black outline-none placeholder:text-gray-600"
+              className="w-full rounded-xl border border-blue-200/80 bg-white px-4 py-3.5 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25"
             />
             <input
               type="password"
@@ -67,46 +69,53 @@ export default function Login() {
               placeholder="Password"
               aria-label="Password"
               required
-              className="w-full rounded-lg border border-black bg-[#D9D9D9] px-5 py-3.5 text-lg text-black outline-none placeholder:text-gray-600"
+              className="w-full rounded-xl border border-blue-200/80 bg-white px-4 py-3.5 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25"
             />
           </div>
 
-          <div className="mt-5 text-right">
-            <Link to="/reset-password" className="text-sm font-semibold hover:underline">
+          <div className="mt-4 text-right">
+            <Link to="/reset-password" className="text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline">
               Forgot password?
             </Link>
           </div>
 
           {error && (
-            <p role="alert" className="mt-5 rounded-lg bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">
+            <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
               {error}
             </p>
           )}
 
           <button
             disabled={loading}
-            className="mt-6 w-full rounded-lg border border-black bg-white py-3.5 text-lg font-bold text-black hover:bg-gray-100 disabled:cursor-wait disabled:opacity-70"
+            className="mt-6 w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-500/25 transition hover:from-blue-500 hover:to-sky-400 disabled:cursor-wait disabled:opacity-70"
           >
             {loading ? "Logging in..." : "Login"}
           </button>
 
-          <p className="mt-6 text-center text-lg">Or continue with</p>
-          <div className="mt-5 flex justify-center gap-6">
+          <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" />
+            <span>Or continue with</span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <div className="flex justify-center gap-4">
             {socials.map((s) => (
               <button
                 key={s.name}
                 type="button"
                 aria-label={`Continue with ${s.name}`}
-                className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-black bg-white text-2xl text-black hover:bg-gray-100"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-blue-200 bg-white text-lg text-slate-700 shadow-xs transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600"
               >
                 {s.icon}
               </button>
             ))}
           </div>
 
-          <p className="mt-8 text-center">
+          <p className="mt-8 text-center text-sm text-slate-600">
             Don’t have an account?{" "}
-            <Link to="/register" className="font-bold hover:underline">Register</Link>
+            <Link to="/register" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
+              Register
+            </Link>
           </p>
         </form>
       </main>

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Link,
@@ -23,16 +22,9 @@ import {
 import { Footer } from "./App.jsx";
 import { authApi } from "./api.js";
 
-// Change the "to" paths when you build those pages.
-
 const menus = {
   student: [
     { label: "Home", to: "/student-home", icon: FiHome },
-    {
-      label: "Dashboard",
-      to: "/student-dashboard",
-      icon: FiBarChart2,
-    },
     { label: "Favourites", to: "/favourites", icon: FiHeart },
     { label: "Inbox", to: "/inbox", icon: FiInbox },
     { label: "Profile", to: "/student-profile", icon: FiUser },
@@ -77,11 +69,6 @@ const roleLabels = {
   admin: "Admin",
 };
 
-// ====================================
-// GET CURRENT USER
-// ====================================
-
-
 function getUser() {
   try {
     return JSON.parse(localStorage.getItem("user"));
@@ -106,61 +93,27 @@ export default function DashboardLayout({ role, children }) {
   const showAvatar = role === "student" || role === "owner";
   const showTopBar = role !== "admin";
 
-  // DETECT TEMPORARY TESTING PAGES
-  // ====================================
-
   const isTesting = location.pathname.startsWith("/test-");
-
-  // ====================================
-  // NAVIGATION PATHS
-  // ====================================
 
   function getNavigationPath(path) {
     if (!isTesting) return path;
 
     if (role === "student") {
-      if (path === "/student-home") {
-        return "/test-student";
-      }
-
-      if (path === "/student-profile") {
-        return "/test-student-profile";
-      }
-
-      if (path === "/favourites") {
-        return "/test-favourites";
-      }
+      if (path === "/student-home") return "/test-student";
+      if (path === "/student-profile") return "/test-student-profile";
+      if (path === "/favourites") return "/test-favourites";
     }
 
-        if (role === "owner") {
-      if (path === "/owner-home") {
-        return "/test-owner";
-      }
-
-      if (path === "/my-listings") {
-        return "/test-my-listings";
-      }
-
-      if (path === "/owner-profile") {
-        return "/test-owner-profile";
-      }
+    if (role === "owner") {
+      if (path === "/owner-home") return "/test-owner";
+      if (path === "/my-listings") return "/test-my-listings";
+      if (path === "/owner-profile") return "/test-owner-profile";
     }
+
     if (role === "admin") {
-      if (path === "/admin-dashboard") {
-        return "/test-admin-dashboard";
-      }
-
-      if (path === "/listing-approvals") {
-        return "/test-listing-approvals";
-      }
-
-      if (path === "/owner-verification") {
-        return "/test-owner-verification";
-      }
-
-      if (path === "/users") {
-        return "/test-users";
-      }
+      if (path === "/admin-dashboard") return "/test-admin-dashboard";
+      if (path === "/listing-approvals") return "/test-listing-approvals";
+      if (path === "/owner-verification") return "/test-owner-verification";
     }
 
     return path;
@@ -169,17 +122,12 @@ export default function DashboardLayout({ role, children }) {
   function isMenuActive(path) {
     const actualPath = getNavigationPath(path);
 
-    // Highlight profile on summary and edit pages
-
     if (path.endsWith("-profile")) {
       return (
         location.pathname === actualPath ||
         location.pathname.startsWith(actualPath + "/")
       );
     }
-
-
-    // Highlight student Home on boarding details pages
 
     if (path === "/student-home") {
       return (
@@ -190,8 +138,6 @@ export default function DashboardLayout({ role, children }) {
       );
     }
 
-    // Highlight student Favourites
-
     if (path === "/favourites") {
       return (
         location.pathname === "/favourites" ||
@@ -199,7 +145,6 @@ export default function DashboardLayout({ role, children }) {
       );
     }
 
-    // Highlight admin Listing Approvals
     if (path === "/listing-approvals") {
       return (
         location.pathname === "/listing-approvals" ||
@@ -207,17 +152,12 @@ export default function DashboardLayout({ role, children }) {
       );
     }
 
-
-    // Highlight admin Dashboard
     if (path === "/admin-dashboard") {
       return (
         location.pathname === "/admin-dashboard" ||
         location.pathname === "/test-admin-dashboard"
       );
-
     }
-
-    // Highlight admin Owner Verification
 
     if (path === "/owner-verification") {
       return (
@@ -226,23 +166,8 @@ export default function DashboardLayout({ role, children }) {
       );
     }
 
-    // Highlight admin Users
-
-    if (path === "/users") {
-      return (
-        location.pathname === "/users" ||
-        location.pathname === "/test-users"
-      );
-    }
-
     return location.pathname === actualPath;
   }
-
-
-  // ====================================
-  // LOGOUT - EXISTING BACKEND CONNECTION
-  // ====================================
-
 
   async function logout() {
     try {
@@ -254,81 +179,77 @@ export default function DashboardLayout({ role, children }) {
     navigate("/login", { replace: true });
   }
 
-  const itemClass = "flex w-full items-center gap-4 px-6 py-4 text-left text-base font-semibold transition-colors";
+  const itemClass =
+    "flex w-full items-center gap-3.5 px-5 py-3.5 text-left text-sm font-semibold transition-all duration-200";
 
   return (
-    <div className="bg-linear-to-b from-[#0A4682] from-40% to-[#1B73C4] font-['Albert_Sans',sans-serif] text-white">
-      <div className="flex">
-        {/* Sidebar */}
+    <div className="app-bg flex min-h-screen flex-col text-slate-900">
+      <div className="flex flex-1">
+        {/* Deep Blue Sidebar */}
         <aside
-          className={`flex shrink-0 flex-col bg-[#0A3F78] transition-[width] duration-300 ${
-            collapsed ? "w-[72px]" : "w-60 lg:w-72"
+          className={`glass-blue flex shrink-0 flex-col border-y-0 border-l-0 text-white transition-[width] duration-300 ${
+            collapsed ? "w-[74px]" : "w-60 lg:w-68"
           }`}
         >
-
           {/* LOGO */}
-
           <Link
             to="/"
-            className={`block px-5 pb-6 pt-8 ${
+            className={`block px-5 pb-6 pt-7 ${
               collapsed ? "invisible h-24" : ""
             }`}
           >
             <img
               src="/images/logo.png"
               alt="boarding.lk"
-              className="h-auto w-[200px] object-contain"
+              className="h-auto w-[180px] object-contain"
             />
           </Link>
 
-          <nav className="flex flex-col">
+          <nav className="flex flex-col gap-1.5 px-3">
+            {(menus[role] ?? []).map(({ label, to, icon: Icon }) => {
+              const navigationPath = getNavigationPath(to);
+              const active = isMenuActive(to) && to !== "/";
 
-            {(menus[role] ?? []).map(
-              ({ label, to, icon: Icon }) => {
-                const navigationPath = getNavigationPath(to);
-
-                return (
-                  <NavLink
-                    key={label}
-                    to={navigationPath}
-                    end
-                    title={label}
-                    className={() =>
-                      `${itemClass} ${
-                        isMenuActive(to) && to !== "/"
-                          ? "bg-[#1565B8] text-white"
-                          : "text-[#D9D9D9] hover:bg-[#1565B8]/50"
-                      }`
-                    }
-                  >
-                    <Icon className="shrink-0 text-2xl text-[#F5C400]" />
-                    {!collapsed && <span>{label}</span>}
-                  </NavLink>
-                );
-              }
-            )}
+              return (
+                <NavLink
+                  key={label}
+                  to={navigationPath}
+                  end
+                  title={label}
+                  className={() =>
+                    `${itemClass} rounded-xl ${
+                      active
+                        ? "bg-white text-blue-900 shadow-md"
+                        : "text-blue-100 hover:bg-white/12 hover:text-white"
+                    }`
+                  }
+                >
+                  <Icon
+                    className={`shrink-0 text-xl ${
+                      active ? "text-blue-600" : "text-sky-300"
+                    }`}
+                  />
+                  {!collapsed && <span>{label}</span>}
+                </NavLink>
+              );
+            })}
 
             {/* LOGOUT */}
-
             <button
               onClick={logout}
               title="Logout"
-              className={`${itemClass} text-[#D9D9D9] hover:bg-[#1565B8]/50`}
+              className={`${itemClass} mt-2 rounded-xl text-blue-100 hover:bg-rose-500/20 hover:text-white`}
             >
-              <FiPower className="shrink-0 text-2xl text-[#F5C400]" />
+              <FiPower className="shrink-0 text-xl text-sky-300" />
               {!collapsed && <span>Logout</span>}
             </button>
           </nav>
 
-          <div className="mt-auto border-t border-white/30 px-6 py-6 text-right">
+          <div className="mt-auto border-t border-white/15 px-5 py-5 text-right">
             <button
               onClick={() => setCollapsed(!collapsed)}
-              aria-label={
-                collapsed
-                  ? "Expand sidebar"
-                  : "Collapse sidebar"
-              }
-              className="text-3xl text-white/80 hover:text-white"
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="rounded-lg p-1.5 text-2xl text-blue-200 transition hover:bg-white/10 hover:text-white"
             >
               <FiChevronsLeft
                 className={`transition-transform ${
@@ -339,38 +260,33 @@ export default function DashboardLayout({ role, children }) {
           </div>
         </aside>
 
-        {/* Main column */}
+        {/* Main White/Glass Content Column */}
         <div className="min-w-0 flex-1">
           {showTopBar && (
-            <div className="flex items-center justify-end gap-8 px-6 pt-8 md:px-12">
+            <div className="flex items-center justify-end gap-6 px-6 pt-6 md:px-10">
               <div className="relative">
                 <button
                   onClick={() => setMenuOpen(!menuOpen)}
                   aria-expanded={menuOpen}
-                  className={`flex items-center gap-4 ${
-                    showAvatar ? "" : "text-[#F5C400]"
-                  }`}
+                  className="glass-panel flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-4 transition hover:border-blue-300"
                 >
                   {showAvatar && (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F5B800]">
-                      <FiUser className="text-3xl text-white" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 shadow-sm ring-2 ring-blue-100">
+                      <FiUser className="text-xl text-white" />
                     </span>
                   )}
 
-                  <span className="text-xl">
+                  <span className="text-sm font-bold text-slate-800">
                     {roleLabel}
                   </span>
 
-
-                  <FiChevronDown />
+                  <FiChevronDown className="text-blue-600" />
                 </button>
                 {menuOpen && (
-                  <div className="absolute right-0 z-10 mt-2 w-48 overflow-hidden rounded-lg bg-white text-black shadow-lg">
-
-                    <p className="border-b px-4 py-3 text-sm font-semibold">
+                  <div className="glass-panel absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-2xl bg-white/95 text-slate-800 shadow-xl">
+                    <p className="border-b border-blue-100 px-4 py-3 text-sm font-bold text-blue-900">
                       {user?.name || roleLabel}
                     </p>
-
 
                     {(role === "student" || role === "owner") && (
                       <button
@@ -382,7 +298,7 @@ export default function DashboardLayout({ role, children }) {
                             )
                           );
                         }}
-                        className="block w-full px-4 py-2 text-left hover:bg-gray-100"
+                        className="block w-full px-4 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
                       >
                         My Profile
                       </button>
@@ -390,7 +306,7 @@ export default function DashboardLayout({ role, children }) {
 
                     <button
                       onClick={logout}
-                      className="block w-full px-4 py-2 text-left hover:bg-gray-100"
+                      className="block w-full px-4 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
                     >
                       Logout
                     </button>
@@ -400,14 +316,10 @@ export default function DashboardLayout({ role, children }) {
             </div>
           )}
 
-          {/* ====================================
-              PAGE CONTENT
-          ==================================== */}
-
-          <main className="px-6 pb-12 pt-6 md:px-12">
+          {/* PAGE CONTENT */}
+          <main className="px-6 pb-12 pt-6 md:px-10">
             {children}
           </main>
-
         </div>
       </div>
 

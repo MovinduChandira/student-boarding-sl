@@ -1,4 +1,73 @@
 @import "tailwindcss";
-html {
-  scroll-behavior: smooth;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Plus Jakarta Sans", "Albert Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #f3f7ff;
+    color: #0f172a;
+  }
+}
+
+/* Airy white & ice-blue backdrop with soft ambient sky/blue glows */
+.app-bg {
+  background-color: #f3f7ff;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 90% 15%, rgba(37, 99, 235, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+    linear-gradient(160deg, #ffffff 0%, #f1f6ff 50%, #e5effd 100%);
+  background-attachment: fixed;
+}
+
+/* Frosted white glass containers */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(191, 219, 254, 0.85);
+  box-shadow: 0 12px 36px rgba(15, 45, 95, 0.08);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(191, 219, 254, 0.78);
+  box-shadow: 0 8px 24px rgba(15, 45, 95, 0.06);
+}
+
+.glass-subtle {
+  background: rgba(239, 246, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(147, 197, 253, 0.55);
+}
+
+/* Deep royal-ocean blue glass for hero banner, sidebars, headers, and footer */
+.glass-blue {
+  background: linear-gradient(145deg, rgba(10, 38, 92, 0.97), rgba(18, 66, 145, 0.94));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  box-shadow: 0 16px 40px rgba(10, 37, 88, 0.18);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #e8f0fe;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.6);
 }

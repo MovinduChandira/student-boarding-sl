@@ -8,54 +8,63 @@ export default function ResetPassword() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Send reset link to:", email); // TODO: call your backend here
+    console.log("Send reset link to:", email);
     setSent(true);
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-linear-to-b from-[#0A4682] from-60% to-[#1B73C4] font-['Albert_Sans',sans-serif]">
-      {/* Header: logo only, links back to home */}
-      <header className="mx-auto w-full max-w-[1148px] px-6 pb-6 pt-8 md:px-12">
-        <Link to="/">
-          <img src="/images/logo.png" alt="boarding.lk" className="h-[60px] w-[140px] object-contain md:h-[105px] md:w-[253px]" />
+    <div className="app-bg flex min-h-screen flex-col text-slate-900">
+      <header className="mx-auto w-full max-w-[1200px] px-6 pb-4 pt-7 md:px-10">
+        <Link to="/" className="inline-flex items-center rounded-2xl bg-[#0A2558] px-4 py-2 shadow-md">
+          <img src="/images/logo.png" alt="boarding.lk" className="h-[42px] w-auto object-contain md:h-[50px]" />
         </Link>
       </header>
 
-      {/* Reset card */}
-      <main className="flex flex-1 items-start justify-center px-4 pb-24 pt-4">
-        <div className="min-h-[440px] w-full max-w-[500px] bg-linear-to-b from-[#0E5BA8] to-[#1479DC] px-6 py-10 text-white sm:px-8">
-          <h1 className="mt-4 text-3xl font-bold">Reset Password</h1>
-          <p className="mt-5 max-w-[400px] text-base leading-snug text-blue-100">
-            Enter your email and we’ll send you a link to reset your password
+      <main className="flex flex-1 items-center justify-center px-4 pb-24 pt-4">
+        <div className="glass-panel w-full max-w-[460px] rounded-3xl px-7 py-10 sm:px-9">
+          <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
+            Account Recovery
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Reset Password</h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+            Enter your email and we’ll send you a link to reset your password.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-14">
-            <label htmlFor="email" className="block text-base">Email address</label>
+          <form onSubmit={handleSubmit} className="mt-7">
+            <label htmlFor="email" className="block text-sm font-bold text-slate-700">
+              Email address
+            </label>
             <input
               id="email"
               type="email"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); setSent(false); }}
-              className="mt-3 w-full rounded-xl border border-black/70 bg-[#D9D9D9] px-5 py-4 text-lg text-gray-800 outline-none focus:ring-2 focus:ring-white"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setSent(false);
+              }}
+              placeholder="you@example.com"
+              className="mt-2 w-full rounded-xl border border-blue-200/80 bg-white px-4 py-3.5 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25"
               required
             />
 
             <button
               type="submit"
-              className="mt-14 w-full rounded-xl border border-black/70 bg-white py-4 text-lg font-bold text-black hover:bg-gray-100"
+              className="mt-6 w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-500/25 transition hover:from-blue-500 hover:to-sky-400"
             >
               Send Reset Link
             </button>
           </form>
 
           {sent && (
-            <p role="status" className="mt-4 text-center text-sm text-amber-300">
+            <p role="status" className="mt-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-semibold text-blue-800">
               If an account exists for that email, a reset link has been sent.
             </p>
           )}
 
-          <p className="mt-6 text-center">
-            <Link to="/login" className="font-semibold text-blue-100 hover:underline">Back to Login</Link>
+          <p className="mt-6 text-center text-sm">
+            <Link to="/login" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
+              Back to Login
+            </Link>
           </p>
         </div>
       </main>

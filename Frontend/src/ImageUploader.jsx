@@ -1,7 +1,5 @@
 import { useRef } from "react";
 
-// Makes a small copy of the picture for the browser store/thumbnail.
-// The original `file` is kept untouched so the backend gets the full-quality image.
 function shrink(file, maxSize = 800, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -28,13 +26,6 @@ async function readFile(file) {
   return { id: crypto.randomUUID(), name: file.name, url, file };
 }
 
-/**
- * Image picker with thumbnails and a cross to remove each one.
- *
- * images   array of { id, name, url }
- * onChange called with the new array
- * max      most pictures allowed
- */
 export default function ImageUploader({ images, onChange, max = 8 }) {
   const inputRef = useRef(null);
 
@@ -42,7 +33,7 @@ export default function ImageUploader({ images, onChange, max = 8 }) {
     const files = Array.from(e.target.files || [])
       .filter((f) => f.type.startsWith("image/"))
       .slice(0, Math.max(0, max - images.length));
-    e.target.value = ""; // lets the same file be picked again after removing it
+    e.target.value = "";
     if (files.length === 0) return;
     const added = await Promise.all(files.map(readFile));
     onChange([...images, ...added]);
@@ -67,7 +58,7 @@ export default function ImageUploader({ images, onChange, max = 8 }) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={images.length >= max}
-        className="w-full rounded-lg border-2 border-dashed border-white/70 px-4 py-6 text-center text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+        className="glass-subtle w-full rounded-2xl border-2 border-dashed border-blue-300 px-4 py-6 text-center text-sm font-bold text-blue-700 transition hover:border-blue-500 hover:bg-blue-100/70 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {images.length >= max ? `Maximum ${max} images` : "Click to upload images"}
       </button>
@@ -75,13 +66,13 @@ export default function ImageUploader({ images, onChange, max = 8 }) {
       {images.length > 0 && (
         <ul className="mt-4 grid grid-cols-3 gap-3">
           {images.map((img) => (
-            <li key={img.id} className="group relative aspect-square overflow-hidden rounded-lg bg-black/20">
+            <li key={img.id} className="group relative aspect-square overflow-hidden rounded-xl border border-blue-200 bg-blue-50">
               <img src={img.url} alt={img.name || "Listing"} className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => remove(img.id)}
                 aria-label={`Remove ${img.name || "image"}`}
-                className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-sm font-bold leading-none text-white hover:bg-red-600"
+                className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/80 text-sm font-bold leading-none text-white backdrop-blur-sm transition hover:bg-rose-600"
               >
                 ×
               </button>

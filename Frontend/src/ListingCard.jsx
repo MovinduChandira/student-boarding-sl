@@ -13,13 +13,13 @@ import {
 } from "./favouritesStorage.js";
 
 const badgeStyles = {
-  Active: "border-[#4CAF50] bg-[#C8F0C8] text-[#1B7A1B]",
-  Approved: "border-[#4CAF50] bg-[#C8F0C8] text-[#1B7A1B]",
-  Pending: "border-[#E08A00] bg-[#FFF3CD] text-[#856404]",
-  Occupied: "border-[#E08A00] bg-[#F5A524] text-white",
-  Featured: "border-[#C98A4B] bg-[#F7D9B8] text-[#7A4A12]",
-  Inactive: "border-black bg-[#D9D9D9] text-black",
-  Rejected: "border-[#dc3545] bg-[#F8D7DA] text-[#721c24]",
+  Active: "border-emerald-400/50 bg-emerald-600/90 text-white backdrop-blur-md",
+  Approved: "border-emerald-400/50 bg-emerald-600/90 text-white backdrop-blur-md",
+  Pending: "border-sky-300/50 bg-blue-600/90 text-white backdrop-blur-md",
+  Occupied: "border-indigo-300/50 bg-indigo-600/90 text-white backdrop-blur-md",
+  Featured: "border-cyan-300/50 bg-cyan-600/90 text-white backdrop-blur-md",
+  Inactive: "border-slate-300/50 bg-slate-700/90 text-white backdrop-blur-md",
+  Rejected: "border-rose-400/50 bg-rose-600/90 text-white backdrop-blur-md",
 };
 
 export default function ListingCard({
@@ -87,13 +87,13 @@ export default function ListingCard({
 
   return (
     <article
-      className={`relative flex flex-col overflow-hidden rounded-3xl bg-[#D9D9D9] text-black ${
-        mine ? "w-[250px] shrink-0" : "w-full"
+      className={`glass-card group relative flex flex-col overflow-hidden rounded-3xl text-slate-900 transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 ${
+        mine ? "w-[260px] shrink-0" : "w-full"
       }`}
     >
       {mine && (
         <span
-          className={`absolute left-2 top-2 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+          className={`absolute left-3 top-3 z-10 rounded-full border px-3 py-1 text-xs font-bold shadow-md ${
             badgeStyles[item.status] ||
             badgeStyles.Inactive
           }`}
@@ -102,33 +102,35 @@ export default function ListingCard({
         </span>
       )}
 
-      {item.img || item.image ? (
-        <img
-          src={item.img || item.image}
-          alt={item.title || item.type}
-          className="h-[190px] w-full object-cover"
-        />
-      ) : (
-        <div className="flex h-[190px] w-full items-center justify-center bg-gray-300 text-gray-500">
-          No image
-        </div>
-      )}
+      <div className="relative overflow-hidden">
+        {item.img || item.image ? (
+          <img
+            src={item.img || item.image}
+            alt={item.title || item.type}
+            className="h-[190px] w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-[190px] w-full items-center justify-center bg-blue-50 text-sm text-slate-400">
+            No image
+          </div>
+        )}
+      </div>
 
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-3">
+      <div className="flex flex-1 flex-col p-5">
         {mine ? (
           <>
-            <h3 className="text-xl font-bold">
+            <h3 className="text-lg font-bold text-slate-900">
               {item.type}
             </h3>
 
-            <p className="mt-1 text-lg font-semibold">
+            <p className="mt-1 text-base font-extrabold text-blue-600">
               {item.price}
             </p>
 
-            <p className="mt-1 flex items-start gap-1.5 text-sm text-gray-500">
+            <p className="mt-1.5 mb-4 flex items-start gap-1.5 text-sm text-slate-500">
               <FiMapPin
-                className="mt-0.5 shrink-0"
-                size={16}
+                className="mt-0.5 shrink-0 text-blue-600"
+                size={15}
               />
 
               <span>{item.place}</span>
@@ -148,7 +150,7 @@ export default function ListingCard({
                   }
                 )
               }
-              className="mt-auto w-full bg-[#2F7FD0] py-2.5 pt-2.5 text-lg font-semibold text-white hover:bg-[#2569b0]"
+              className="mt-auto w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
             >
               Edit
             </button>
@@ -156,18 +158,18 @@ export default function ListingCard({
         ) : (
           <>
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="text-xl font-bold">
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-bold text-slate-900">
                   {item.type}
                 </h3>
 
-                <p className="mt-1 flex items-start gap-1.5 text-sm text-gray-500">
+                <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-500">
                   <FiMapPin
-                    className="mt-0.5 shrink-0"
-                    size={16}
+                    className="mt-0.5 shrink-0 text-blue-600"
+                    size={15}
                   />
 
-                  <span>{item.place}</span>
+                  <span className="line-clamp-2">{item.place}</span>
                 </p>
               </div>
 
@@ -176,27 +178,27 @@ export default function ListingCard({
                 onClick={handleFavourite}
                 aria-pressed={liked}
                 aria-label="Save listing"
-                className="mt-1 shrink-0"
+                className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50/80 transition hover:scale-110 hover:bg-blue-100"
               >
                 <FiHeart
-                  size={26}
+                  size={18}
                   className={
                     liked
-                      ? "fill-[#e11d48] text-[#e11d48]"
-                      : "text-black"
+                      ? "fill-rose-500 text-rose-500"
+                      : "text-slate-600"
                   }
                 />
               </button>
             </div>
 
-            <p className="mb-4 mt-4 text-xl font-semibold">
+            <p className="mb-4 mt-4 text-lg font-extrabold text-blue-600">
               {item.price}
             </p>
 
             <button
               type="button"
               onClick={handleViewDetails}
-              className="mx-auto mt-auto w-[85%] rounded-full bg-[#3A86D8] py-2.5 text-lg font-semibold text-white hover:bg-[#2f74c0]"
+              className="mt-auto w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-500 hover:to-sky-400"
             >
               View Details
             </button>

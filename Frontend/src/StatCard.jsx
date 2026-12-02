@@ -1,8 +1,10 @@
 export default function StatCard({ label, value }) {
   return (
-    <div className="flex min-h-[150px] flex-col justify-between rounded-2xl border border-[#E5B95C]/50 border-l-2 border-l-[#E5B95C] bg-linear-to-b from-[#2B7BC4] to-[#16406F] px-8 py-6 text-white shadow-lg">
-      <p className="text-xl">{label}</p>
-      <p className="text-5xl font-bold text-[#EFD08A]">{value}</p>
+    <div className="glass-card flex min-h-[144px] flex-col justify-between rounded-2xl border-l-4 border-l-blue-600 px-7 py-6 transition hover:-translate-y-0.5 hover:border-blue-300">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600 bg-clip-text text-4xl font-extrabold text-transparent md:text-5xl">
+        {value}
+      </p>
     </div>
   );
 }
