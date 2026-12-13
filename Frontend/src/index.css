@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Alata&family=Red+Hat+Mono:wght@400;500;600&display=swap");
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -87,4 +89,77 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #7aa5e8;
+}
+
+@theme {
+  /* brand colours */
+  --color-gold-accent: #F7D878;
+  --color-success: #15803D;
+  --color-light-primary: #00152F;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #0F2A4A;
+  --color-light-on-primary-container: #D4E3FF;
+  --color-light-secondary-container: #FDBF35;
+  --color-light-on-secondary-container: #412D00;
+  --color-light-error: #BA1A1A;
+  --color-light-surface: #F7F9FC;
+  --color-light-on-surface: #191C1E;
+  --color-light-on-surface-variant: #43474E;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F4F7;
+  --color-light-surface-container: #ECEEF1;
+  --color-light-outline-variant: #C4C6CF;
+
+  /* fonts (new names, so your existing font stays) */
+  --font-headline: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-body: "Alata", sans-serif;
+  --font-numeric: "Red Hat Mono", monospace;
+
+  /* type scale */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--letter-spacing: 0.1px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
 }

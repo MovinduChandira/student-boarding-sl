@@ -1,5 +1,6 @@
-
-const STORAGE_KEY = "boarding-admin-approvals-v2";
+// Bumped from "-v2" to "-v3" so browsers that already saved the old demo data
+// (4 pending listings only) pick up the new approved and rejected samples.
+const STORAGE_KEY = "boarding-admin-approvals-v3";
 
 export const listingVerificationCriteria = [
   { id: "details", label: "Title, property type & description are accurate" },
@@ -8,6 +9,14 @@ export const listingVerificationCriteria = [
   { id: "facilities", label: "Facilities & gender preference are accurate" },
   { id: "images", label: "Room images are genuine & appropriate" },
 ];
+
+const allChecked = {
+  details: true,
+  location: true,
+  rent: true,
+  facilities: true,
+  images: true,
+};
 
 // Sample listings for frontend testing.
 // Images are taken from Frontend/public/images.
@@ -77,7 +86,69 @@ const sampleListings = [
     submittedAt: "2026-11-21",
     rejectionReason: "",
   },
+
+  // ---- Already reviewed (so the Approved and Rejected tabs are not empty) ----
+  {
+    id: "BL005",
+    title: "Wijerama Study Wing",
+    owner: "Rohan Wickramasinghe",
+    address: "Wijerama Junction",
+    propertyType: "Single Room",
+    rent: 18000,
+    rentPeriod: "Monthly",
+    description: "Quiet single room with a study desk, close to the campus gate.",
+    facilities: ["WiFi", "Attached washroom"],
+    genderPreference: ["Male"],
+    image: "/images/single-room.jpg",
+    status: "approved",
+    checks: allChecked,
+    submittedAt: "2026-11-10",
+    rejectionReason: "",
+  },
+  {
+    id: "BL006",
+    title: "Delkanda Girls Hostel",
+    owner: "Sunethra Silva",
+    address: "Delkanda, Nugegoda",
+    propertyType: "Shared Room",
+    rent: 14500,
+    rentPeriod: "Monthly",
+    description: "Shared hostel rooms for female students, meals available.",
+    facilities: ["WiFi", "Meal provided"],
+    genderPreference: ["Female"],
+    image: "/images/shared-room.jpg",
+    status: "approved",
+    checks: allChecked,
+    submittedAt: "2026-11-12",
+    rejectionReason: "",
+  },
+  {
+    id: "BL007",
+    title: "Gangodawila Annex",
+    owner: "Kasun Jayawardena",
+    address: "Gangodawila, Nugegoda",
+    propertyType: "Twin Room",
+    rent: 16000,
+    rentPeriod: "Monthly",
+    description: "Twin room annex behind the main house.",
+    facilities: ["WiFi", "Parking"],
+    genderPreference: ["Male"],
+    image: "/images/twin-room.jpg",
+    status: "rejected",
+    checks: { details: true, location: true },
+    submittedAt: "2026-11-08",
+    rejectionReason: "Photos do not match the room described. Please upload clear, recent pictures.",
+  },
 ];
+
+function copyListing(listing) {
+  return {
+    ...listing,
+    facilities: [...listing.facilities],
+    genderPreference: [...listing.genderPreference],
+    checks: listing.checks ? { ...listing.checks } : listing.checks,
+  };
+}
 
 // ====================================
 // GET ALL LISTINGS
@@ -111,11 +182,7 @@ export function getApprovalListings() {
     console.error("Error loading listings:", error);
   }
 
-  return sampleListings.map((listing) => ({
-    ...listing,
-    facilities: [...listing.facilities],
-    genderPreference: [...listing.genderPreference],
-  }));
+  return sampleListings.map(copyListing);
 }
 
 // ====================================

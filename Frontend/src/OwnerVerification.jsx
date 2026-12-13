@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import {
   FiUser,
@@ -8,7 +8,10 @@ import {
   FiMapPin,
   FiCreditCard,
   FiCheckCircle,
+  FiXCircle,
   FiSearch,
+  FiArrowLeft,
+  FiShield,
 } from "react-icons/fi";
 
 import DashboardLayout from "./DashboardLayout.jsx";
@@ -23,6 +26,12 @@ import {
   getOwnerVerification,
   saveOwnerVerification,
 } from "./ownerVerificationStorage.js";
+
+const statusBadge = {
+  Verified: { label: "Verified", cls: "bg-[#DCFCE7] text-[#14532D]" },
+  Rejected: { label: "Not Verified", cls: "bg-[#FFDAD6] text-[#93000A]" },
+  Pending: { label: "Pending", cls: "bg-[#FEF3C7] text-[#78350F]" },
+};
 
 export default function OwnerVerification() {
   const location = useLocation();
@@ -194,267 +203,303 @@ export default function OwnerVerification() {
     return matchesStatus && matchesSearch;
   });
 
+  const outlineBtn =
+    "rounded-[10px] border border-[#C4C6CF] px-4 py-2 text-sm font-bold text-[#00152F] transition hover:bg-[#F2F4F7] disabled:cursor-not-allowed disabled:opacity-40";
+
+  const pageHeader = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold text-[#191C1E]">Owner Verification</h1>
+        <p className="text-sm text-[#43474E]">
+          Review owner NIC scans, utility bills, and property deeds before granting verified status
+        </p>
+      </div>
+      <Link
+        to={isTesting ? "/test-admin-dashboard" : "/admin-dashboard"}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#C4C6CF] px-4 py-2 text-sm font-bold text-[#191C1E] transition hover:bg-[#F2F4F7]"
+      >
+        <FiArrowLeft aria-hidden="true" />
+        Back to Overview
+      </Link>
+    </div>
+  );
+
   return (
-    <DashboardLayout role="admin">
-      <div className="mb-5">
-        <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          Owner Verification
-        </h1>
-      </div>
-
-      {isTesting && (
-        <div className="glass-subtle mb-4 rounded-xl p-3.5">
-          <p className="text-xs font-bold text-[#4C75B5]">Frontend Demonstration</p>
-          <p className="mt-0.5 text-xs text-[#5B7A9F]">
-            These are sample owner records. Verification changes are saved only in
-            this browser and do not update the database.
+    <DashboardLayout role="admin" header={pageHeader}>
+      <div className="w-full max-w-6xl text-[#191C1E]">
+        {isTesting && (
+          <p className="mb-4 inline-block rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]">
+            Frontend demonstration: sample owner records. Changes are saved only in this browser and do not update the database.
           </p>
-        </div>
-      )}
+        )}
 
-      {/* STATUS SUMMARY */}
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        {tabs.map((tab) => {
-          const count = ownerList.filter(
-            (owner) => (records[owner.id]?.status || owner.status || "Pending") === tab
-          ).length;
-          const active = activeTab === tab;
-
-          return (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => {
-                setActiveTab(tab);
-                setMessage("");
-              }}
-              className={`rounded-2xl p-4 text-left transition-all ${active
-                  ? "pastel-blue-surface border-0 text-white shadow-sm"
-                  : "glass-card text-[#1E3A5F] hover:border-[#8AB0E6]"
-                }`}
-            >
-              <p className={`text-xs font-bold ${active ? "text-white/90" : "text-[#5B7A9F]"}`}>
-                {tab === "Rejected" ? "Not Verified" : tab} Owners
-              </p>
-              <p className={`mt-1 text-2xl font-extrabold ${active ? "text-white" : "text-[#5B86C9]"}`}>
-                {count}
-              </p>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* SEARCH BAR */}
-      <label className="glass-panel mb-5 flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-[#1E3A5F]">
-        <FiSearch size={16} className="text-[#5B86C9]" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by owner name, NIC, or ID..."
-          className="w-full bg-transparent text-sm text-[#1E3A5F] outline-none placeholder:text-[#7E99B8]"
-        />
-      </label>
-
-      {message && (
+        {/* STATUS SUMMARY */}
         <div
-          role="status"
-          className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#CFE0F5] bg-[#EAF3FC] p-3 text-xs font-semibold text-[#1E3A5F]"
+          className="mb-5 grid gap-4 sm:grid-cols-3"
+          role="tablist"
+          aria-label="Owner verification status"
         >
-          {message}
-        </div>
-      )}
-
-      <h2 className="mb-4 text-lg font-bold text-[#1E3A5F]">
-        {activeTab === "Rejected" ? "Not Verified" : activeTab} Owners ({visibleOwners.length})
-      </h2>
-
-      {/* OWNER LIST */}
-      <div className="space-y-4">
-        {loading && (
-          <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">
-            Loading owner verification requests...
-          </div>
-        )}
-
-        {!loading && visibleOwners.length === 0 && (
-          <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">
-            No {activeTab.toLowerCase()} owners found.
-          </div>
-        )}
-
-        {!loading &&
-          visibleOwners.map((owner) => {
-            const record = records[owner.id] || {
-              status: owner.status || "Pending",
-              checks: owner.checks || {},
-              remarks: owner.remarks || "",
-            };
-
-            const completed = verificationCriteria.filter(
-              (criterion) => record.checks?.[criterion.id] === true
+          {tabs.map((tab) => {
+            const count = ownerList.filter(
+              (owner) => (records[owner.id]?.status || owner.status || "Pending") === tab
             ).length;
-
-            const allChecked = completed === verificationCriteria.length;
-            const pending = record.status === "Pending";
-            const busy = savingId === owner.id;
+            const active = activeTab === tab;
 
             return (
-              <article
-                key={owner.id}
-                className="glass-panel rounded-2xl p-4 md:p-5"
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setMessage("");
+                }}
+                className={`flex flex-col gap-2 rounded-xl p-5 text-left transition-colors ${
+                  active
+                    ? "bg-[#00152F] text-white shadow-sm"
+                    : "border border-[#C4C6CF]/60 bg-white text-[#191C1E] hover:bg-[#F2F4F7]"
+                }`}
               >
-                {/* OWNER INFORMATION */}
-                <div className="flex flex-wrap items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#5B86C9] shadow-xs ring-4 ring-[#DCE8F8]">
-                    <FiUser size={20} className="text-white" />
+                <span className={`text-sm font-semibold ${active ? "text-white/90" : "text-[#43474E]"}`}>
+                  {tab === "Rejected" ? "Not Verified" : tab} Owners
+                </span>
+                <span
+                  className={`text-3xl font-bold tabular-nums ${active ? "text-white" : "text-[#00152F]"}`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* SEARCH BAR */}
+        <label className="relative mb-5 block w-full">
+          <FiSearch
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474E]"
+          />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by owner name, NIC, or ID..."
+            aria-label="Search owners"
+            className="w-full rounded-xl border border-[#C4C6CF]/60 bg-white py-2.5 pl-10 pr-4 text-sm text-[#191C1E] outline-none placeholder:text-[#43474E]/70 focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
+          />
+        </label>
+
+        {message && (
+          <p
+            role="status"
+            className="mb-4 rounded-[10px] border border-[#C4C6CF]/60 bg-[#F2F4F7] px-4 py-2.5 text-sm font-semibold text-[#191C1E]"
+          >
+            {message}
+          </p>
+        )}
+
+        <h2 className="mb-4 text-xl font-bold text-[#191C1E]">
+          {activeTab === "Rejected" ? "Not Verified" : activeTab} Owners ({visibleOwners.length})
+        </h2>
+
+        {/* OWNER LIST */}
+        <div className="space-y-5">
+          {loading && (
+            <div className="rounded-xl border border-[#C4C6CF]/60 bg-white p-6 text-center text-sm text-[#43474E]">
+              Loading owner verification requests...
+            </div>
+          )}
+
+          {!loading && visibleOwners.length === 0 && (
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-[#C4C6CF]/60 bg-white px-6 py-10 text-center">
+              <FiShield className="text-3xl text-[#43474E]" />
+              <p className="text-base font-bold text-[#191C1E]">
+                No {(activeTab === "Rejected" ? "not verified" : activeTab.toLowerCase())} owners found
+              </p>
+              <p className="text-sm text-[#43474E]">
+                Switch status cards or clear your search to view other records.
+              </p>
+            </div>
+          )}
+
+          {!loading &&
+            visibleOwners.map((owner) => {
+              const record = records[owner.id] || {
+                status: owner.status || "Pending",
+                checks: owner.checks || {},
+                remarks: owner.remarks || "",
+              };
+
+              const completed = verificationCriteria.filter(
+                (criterion) => record.checks?.[criterion.id] === true
+              ).length;
+
+              const allChecked = completed === verificationCriteria.length;
+              const pending = record.status === "Pending";
+              const busy = savingId === owner.id;
+              const badge = statusBadge[record.status] || statusBadge.Pending;
+
+              return (
+                <article
+                  key={owner.id}
+                  className="rounded-xl border border-[#C4C6CF]/60 bg-white p-5 shadow-sm"
+                >
+                  {/* OWNER INFORMATION */}
+                  <div className="flex flex-wrap items-start gap-4">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#C4C6CF]/60 bg-[#0F2A4A]">
+                      <FiUser size={24} className="text-[#F7D878]" aria-hidden="true" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-bold text-[#191C1E]">{owner.name}</h3>
+                      <p className="text-xs font-semibold tabular-nums text-[#00152F]/80">
+                        Owner ID: #{owner.id}
+                      </p>
+
+                      <div className="mt-3 grid gap-x-6 gap-y-1.5 text-sm text-[#43474E] sm:grid-cols-2">
+                        <p className="flex items-center gap-1.5">
+                          <FiMail className="shrink-0 text-[#00152F]" />
+                          {owner.email}
+                        </p>
+                        <p className="flex items-center gap-1.5 tabular-nums">
+                          <FiPhone className="shrink-0 text-[#00152F]" />
+                          {owner.phone}
+                        </p>
+                        {owner.nic && (
+                          <p className="flex items-center gap-1.5 tabular-nums">
+                            <FiCreditCard className="shrink-0 text-[#00152F]" />
+                            NIC: {owner.nic}
+                          </p>
+                        )}
+                        <p className="flex items-center gap-1.5">
+                          <FiMapPin className="shrink-0 text-[#00152F]" />
+                          {owner.location}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${badge.cls}`}
+                    >
+                      {badge.label}
+                    </span>
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-bold text-[#1E3A5F]">{owner.name}</h3>
-                    <p className="mt-0.5 text-[11px] font-semibold text-[#5B86C9]">
-                      Owner ID: #{owner.id}
+                  {/* VERIFICATION CHECKLIST */}
+                  <div className="mt-4 border-t border-[#C4C6CF]/40 pt-4">
+                    <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#43474E]">
+                      Verification Criteria
+                    </h4>
+
+                    <div className="grid gap-2.5 lg:grid-cols-2">
+                      {verificationCriteria.map((criterion) => {
+                        const checked = !!record.checks?.[criterion.id];
+                        return (
+                          <label
+                            key={criterion.id}
+                            className={`flex cursor-pointer items-center gap-3 rounded-[10px] border px-3.5 py-2.5 text-sm text-[#191C1E] transition-colors hover:bg-[#F2F4F7] ${
+                              checked
+                                ? "border-[#00152F]/30 bg-[#F2F4F7]"
+                                : "border-[#C4C6CF]/60 bg-white"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={!pending || busy}
+                              onChange={(e) =>
+                                updateCheckbox(owner.id, criterion.id, e.target.checked)
+                              }
+                              className="h-4 w-4 rounded accent-[#00152F]"
+                            />
+                            <span>{criterion.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    {/* PROGRESS BAR */}
+                    <p className="mb-1.5 mt-4 text-xs font-bold tabular-nums text-[#00152F]">
+                      {completed} of {verificationCriteria.length} criteria completed
                     </p>
 
-                    <div className="mt-3 grid gap-1.5 text-xs text-[#4B6B94] sm:grid-cols-2">
-                      <p className="flex items-center gap-1.5">
-                        <FiMail className="text-[#5B86C9]" />
-                        {owner.email}
-                      </p>
-                      <p className="flex items-center gap-1.5">
-                        <FiPhone className="text-[#5B86C9]" />
-                        {owner.phone}
-                      </p>
-                      {owner.nic && (
-                        <p className="flex items-center gap-1.5">
-                          <FiCreditCard className="text-[#5B86C9]" />
-                          NIC: {owner.nic}
-                        </p>
-                      )}
-                      <p className="flex items-center gap-1.5">
-                        <FiMapPin className="text-[#5B86C9]" />
-                        {owner.location}
-                      </p>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[#ECEEF1]">
+                      <div
+                        className="h-full rounded-full bg-[#00152F] transition-all"
+                        style={{
+                          width: `${(completed / verificationCriteria.length) * 100}%`,
+                        }}
+                      />
                     </div>
-                  </div>
 
-                  <span
-                    className={`rounded-full border px-3 py-1 text-[11px] font-bold ${record.status === "Verified"
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                        : record.status === "Rejected"
-                          ? "border-rose-200 bg-rose-50 text-rose-700"
-                          : "border-[#CFE0F5] bg-[#EAF3FC] text-[#4C75B5]"
-                      }`}
-                  >
-                    {record.status === "Rejected" ? "Not Verified" : record.status}
-                  </span>
-                </div>
+                    {/* ADMIN REMARKS */}
+                    <label className="mt-4 block text-sm font-semibold text-[#191C1E]">
+                      Admin Remarks
+                      <textarea
+                        value={record.remarks || ""}
+                        disabled={!pending || busy}
+                        onChange={(e) =>
+                          updateRecord(owner.id, { remarks: e.target.value })
+                        }
+                        placeholder="Enter verification remarks..."
+                        rows={2}
+                        className="mt-1.5 w-full rounded-[10px] border border-[#C4C6CF] bg-white p-2.5 text-sm font-normal text-[#191C1E] outline-none placeholder:text-[#74777F] focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F] disabled:bg-[#F2F4F7]"
+                      />
+                    </label>
 
-                {/* VERIFICATION CHECKLIST */}
-                <div className="mt-4 border-t border-[#DCE8F8] pt-4">
-                  <h4 className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-[#5B86C9]">
-                    Verification Criteria
-                  </h4>
+                    {/* ACTION BUTTONS */}
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                      {pending ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={!allChecked || busy}
+                            onClick={() => changeStatus(owner.id, "Verified")}
+                            className="flex items-center gap-1.5 rounded-[10px] bg-[#15803D] px-4 py-2 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <FiCheckCircle />
+                            {busy ? "Saving..." : "Verify Owner"}
+                          </button>
 
-                  <div className="grid gap-2.5 lg:grid-cols-2">
-                    {verificationCriteria.map((criterion) => (
-                      <label
-                        key={criterion.id}
-                        className="glass-subtle flex cursor-pointer items-center gap-2.5 rounded-xl p-2.5 text-xs font-medium text-[#1E3A5F] transition hover:border-[#8AB0E6]"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={!!record.checks?.[criterion.id]}
-                          disabled={!pending || busy}
-                          onChange={(e) =>
-                            updateCheckbox(owner.id, criterion.id, e.target.checked)
-                          }
-                          className="h-3.5 w-3.5 rounded accent-[#5B86C9]"
-                        />
-                        <span>{criterion.label}</span>
-                      </label>
-                    ))}
-                  </div>
-
-                  {/* PROGRESS BAR */}
-                  <p className="mb-1.5 mt-4 text-[11px] font-bold text-[#4C75B5]">
-                    {completed} of {verificationCriteria.length} criteria completed
-                  </p>
-
-                  <div className="h-1.5 overflow-hidden rounded-full bg-[#DCE8F8]">
-                    <div
-                      className="h-full rounded-full bg-[#5B86C9] transition-all"
-                      style={{
-                        width: `${(completed / verificationCriteria.length) * 100}%`,
-                      }}
-                    />
-                  </div>
-
-                  {/* ADMIN REMARKS */}
-                  <label className="mt-4 block text-xs font-bold text-[#4B6B94]">
-                    Admin Remarks
-                    <textarea
-                      value={record.remarks || ""}
-                      disabled={!pending || busy}
-                      onChange={(e) =>
-                        updateRecord(owner.id, { remarks: e.target.value })
-                      }
-                      placeholder="Enter verification remarks..."
-                      rows={2}
-                      className="mt-1.5 w-full rounded-xl border border-[#CFE0F5] bg-white p-2.5 text-xs font-normal text-[#1E3A5F] shadow-xs outline-none placeholder:text-[#7E99B8] focus:ring-2 focus:ring-[#5B86C9]/20 disabled:bg-[#F2F7FD]"
-                    />
-                  </label>
-
-                  {/* ACTION BUTTONS */}
-                  <div className="mt-4 flex flex-wrap gap-2.5">
-                    {pending ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={!allChecked || busy}
-                          onClick={() => changeStatus(owner.id, "Verified")}
-                          className="flex items-center gap-1.5 rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4C75B5] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          <FiCheckCircle />
-                          {busy ? "Saving..." : "Verify Owner"}
-                        </button>
-
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => changeStatus(owner.id, "Rejected")}
+                            className="flex items-center gap-1.5 rounded-[10px] border border-[#BA1A1A] px-4 py-2 text-sm font-bold text-[#BA1A1A] transition hover:bg-[#FFDAD6]/40 disabled:opacity-40"
+                          >
+                            <FiXCircle />
+                            Mark Not Verified
+                          </button>
+                        </>
+                      ) : (
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => changeStatus(owner.id, "Rejected")}
-                          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-40"
+                          onClick={() => changeStatus(owner.id, "Pending")}
+                          className={outlineBtn}
                         >
-                          Not Verified
+                          {busy ? "Saving..." : "Reopen Verification"}
                         </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => changeStatus(owner.id, "Pending")}
-                        className="glass-subtle rounded-xl px-4 py-2 text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC] disabled:opacity-40"
-                      >
-                        {busy ? "Saving..." : "Reopen Verification"}
-                      </button>
+                      )}
+                    </div>
+
+                    {pending && !allChecked && (
+                      <p className="mt-2.5 text-xs text-[#43474E]">
+                        Complete all verification criteria before verifying this owner.
+                      </p>
                     )}
                   </div>
+                </article>
+              );
+            })}
+        </div>
 
-                  {pending && !allChecked && (
-                    <p className="mt-2.5 text-[11px] text-[#6E8AB0]">
-                      Complete all verification criteria before approving this owner.
-                    </p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+        {isTesting && (
+          <p className="mt-6 text-xs text-[#74777F]">
+            Frontend demonstration using sample owner records.
+          </p>
+        )}
       </div>
-
-      {isTesting && (
-        <p className="mt-6 text-[11px] text-[#7E99B8]">
-          Frontend demonstration using sample owner records.
-        </p>
-      )}
     </DashboardLayout>
   );
 }

@@ -6,11 +6,38 @@ import {
   Route,
 } from "react-router-dom";
 
+//updated
+
 import "./index.css";
+import SearchBoardings from "./SearchBoardings";
+import AllListings from "./AllListings";
+import PublicBoardingDetails from "./PublicBoardingDetails";
+import AboutContact from "./AboutContact";
+import InquiriesOccupancy from "./InquiriesOccupancy.jsx";
+import OwnerReviews from "./OwnerReviews.jsx";
+import OwnerListingPlans from "./OwnerListingPlans.jsx";
+import StudentMessagesReviews from "./StudentMessagesReviews.jsx";
+import StudentReports from "./StudentReports.jsx";
+import ListingPlans from "./ListingPlans";
+import PaymentDetails from "./PaymentDetails";
+import OwnerPayment from "./OwnerPayment.jsx";
+import ChoosePlan from "./ChoosePlan.jsx";
+
+
+
+
+
+
+
+
+
 
 // ====================================
 // SALHA'S EXISTING PROJECT PAGES
 // ====================================
+
+
+
 
 import { Home } from "./App.jsx";
 import Login from "./Login.jsx";
@@ -39,6 +66,13 @@ import AdminUsers from "./AdminUsers.jsx";
 import StudentFavourites from "./StudentFavourites.jsx";
 import BoardingDetails from "./BoardingDetails.jsx";
 import OwnerVerification from "./OwnerVerification.jsx";
+import OwnerMessages from "./OwnerMessages.jsx";
+import StudentAllListings from "./StudentAllListings.jsx";
+import AdminReport from "./AdminReport.jsx";
+
+
+
+
 
 // ====================================
 // APPLICATION ROUTES
@@ -70,6 +104,25 @@ createRoot(document.getElementById("root")).render(
           path="/register"
           element={<Register />}
         />
+         
+        <Route path="/find-boardings" element={<SearchBoardings />} />
+        <Route path="/all-listings" element={<AllListings />} />
+        <Route path="/boarding/:id" element={<PublicBoardingDetails />} />
+        <Route path="/about" element={<AboutContact />} />
+
+        
+
+<Route path="/test-owner-listing-plans" element={<OwnerListingPlans />} />
+
+
+        <Route path="/test-owner-messages" element={<OwnerMessages />} />
+        <Route path="/test-owner-reviews" element={<OwnerReviews />} />
+        <Route path="/test-student-listings" element={<StudentAllListings />} />
+        <Route path="/test-inbox" element={<StudentMessagesReviews />} />
+        <Route path="/test-student-reports" element={<StudentReports />} />
+        <Route path="/owner-payment" element={<RequireRole role="owner"><OwnerPayment /></RequireRole>} />
+<Route path="/test-owner-payment" element={<OwnerPayment />} />
+<Route path="/test-admin-report" element={<AdminReport />} />
 
         {/* STUDENT ROUTES */}
 
@@ -91,6 +144,108 @@ createRoot(document.getElementById("root")).render(
           path="/student-filters"
           element={<StudentFilters />}
         />
+
+        <Route
+  path="/owner-plans"
+  element={
+    <RequireRole role="owner">
+      <ListingPlans freeListingAvailable />
+    </RequireRole>
+  }
+/>
+<Route
+  path="/owner-payment"
+  element={
+    <RequireRole role="owner">
+      <PaymentDetails />
+    </RequireRole>
+  }
+/>
+
+<Route path="/admin-report" element={<RequireRole role="admin"><AdminReport /></RequireRole>} />
+
+{/* real route: owners only */}
+<Route
+  path="/choose-plan"
+  element={
+    <RequireRole role="owner">
+      <ChoosePlan />
+    </RequireRole>
+  }
+/>
+
+{/* test route: no login needed, remove before final submission */}
+<Route path="/test-choose-plan" element={<ChoosePlan />} />
+{/* Unguarded: for looking at the design only */}
+<Route path="/test-owner-plans" element={<ListingPlans freeListingAvailable />} />
+<Route path="/test-owner-payment" element={<PaymentDetails />} />
+
+       <Route
+  path="/owner-inquiries"
+  element={
+    <RequireRole role="owner">
+      <InquiriesOccupancy />
+    </RequireRole>
+  }
+/>
+
+<Route
+  path="/owner-messages"
+  element={
+    <RequireRole role="owner">
+      <OwnerMessages />
+    </RequireRole>
+  }
+/>
+
+<Route
+  path="/owner-reviews"
+  element={
+    <RequireRole role="owner">
+      <OwnerReviews />
+    </RequireRole>
+  }
+/>
+
+<Route
+  path="/owner-listing-plans"
+  element={
+    <RequireRole role="owner">
+      <OwnerListingPlans />
+    </RequireRole>
+  }
+/>
+<Route
+  path="/student-listings"
+  element={
+    <RequireRole role="student">
+      <StudentAllListings />
+    </RequireRole>
+  }
+/>
+<Route
+  path="/inbox"
+  element={
+    <RequireRole role="student">
+      <StudentMessagesReviews />
+    </RequireRole>
+  }
+/>
+
+<Route
+  path="/student-reports"
+  element={
+    <RequireRole role="student">
+      <StudentReports />
+    </RequireRole>
+  }
+/>
+
+
+
+
+
+
 
         <Route
           path="/student-profile"
@@ -163,7 +318,8 @@ createRoot(document.getElementById("root")).render(
           path="/test-owner"
           element={<OwnerHome />}
         />
-
+ 
+        <Route path="/test-owner-inquiries" element={<InquiriesOccupancy />} />
         <Route
           path="/owner-profile"
           element={

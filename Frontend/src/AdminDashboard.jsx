@@ -3,27 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import {
   FiCheckSquare,
   FiUsers,
-  FiArrowRight,
+  FiChevronRight,
   FiShield,
+  FiFileText,
 } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
-import StatCard from "./StatCard.jsx";
 import { adminDashboardApi } from "./api.js";
-
-const BAR_COLORS = [
-  "#5B86C9",
-  "#739BD6",
-  "#8BB0E3",
-  "#668FCF",
-  "#7DA3DB",
-  "#96B9EA",
-  "#5B86C9",
-  "#739BD6",
-  "#8BB0E3",
-  "#668FCF",
-  "#7DA3DB",
-  "#96B9EA",
-];
 
 const DEMO_DASHBOARD = {
   stats: {
@@ -82,6 +67,19 @@ function niceCeiling(maxVal) {
   return Math.ceil(maxVal / step) * step;
 }
 
+function formatDate(value) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+const card = "rounded-xl border border-[#C4C6CF]/60 bg-white shadow-sm";
+const th = "px-4 py-3 text-xs font-semibold text-[#43474E]";
+const td = "px-4 py-3.5 text-sm text-[#43474E]";
+const reviewBtn =
+  "inline-block rounded-[10px] border border-[#C4C6CF] px-3 py-1 text-xs font-bold text-[#00152F] transition hover:bg-[#F2F4F7]";
+
 function UserGrowthChart({ data }) {
   const [mode, setMode] = useState("totalUsers");
   const series = Array.isArray(data) && data.length > 0 ? data : [];
@@ -89,36 +87,51 @@ function UserGrowthChart({ data }) {
   const maxTick = niceCeiling(rawMax);
   const yTicks = [5, 4, 3, 2, 1, 0].map((step) => Math.round((maxTick * step) / 5));
 
-  return (
-    <section className="glass-panel flex h-full flex-col justify-between rounded-2xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-extrabold text-[#1E3A5F]">
-          User Growth
-        </h2>
+  // Subtitle numbers worked out from the same data
+  const last = series[series.length - 1];
+  const base = series[series.length - 7];
+  const growthPct =
+    last && base && Number(base.totalUsers) > 0
+      ? Math.round(((Number(last.totalUsers) - Number(base.totalUsers)) / Number(base.totalUsers)) * 100)
+      : null;
+  const recentSignups = series.slice(-6).reduce((sum, g) => sum + Number(g.newUsers || 0), 0);
+  const subtitle =
+    mode === "totalUsers"
+      ? `${Number(last?.totalUsers || 0).toLocaleString()} total users (Students & Owners)${
+          growthPct !== null ? ` • ${growthPct >= 0 ? "+" : ""}${growthPct}% over 6 months` : ""
+        }`
+      : `${recentSignups.toLocaleString()} new signups over the last 6 months`;
 
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            onClick={() => setMode("totalUsers")}
-            className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-              mode === "totalUsers"
-                ? "bg-[#5B86C9] text-white shadow-xs"
-                : "glass-subtle text-[#4B6B94] hover:bg-[#EAF3FC]"
-            }`}
-          >
-            Total Users
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("newUsers")}
-            className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-              mode === "newUsers"
-                ? "bg-[#5B86C9] text-white shadow-xs"
-                : "glass-subtle text-[#4B6B94] hover:bg-[#EAF3FC]"
-            }`}
-          >
-            Monthly Signups
-          </button>
+  const toggleBtn = (value, label) => (
+    <button
+      type="button"
+      onClick={() => setMode(value)}
+      aria-pressed={mode === value}
+      className={`rounded px-3 py-1.5 text-xs font-bold transition-colors ${
+        mode === value
+          ? "bg-[#00152F] text-white"
+          : "text-[#43474E] hover:text-[#191C1E]"
+      }`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <section className={`${card} flex h-full flex-col justify-between p-5`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-[#191C1E]">User Growth</h2>
+          <p className="text-sm tabular-nums text-[#43474E]">{subtitle}</p>
+        </div>
+
+        <div
+          className="inline-flex items-center gap-1.5 rounded bg-[#F2F4F7] p-1"
+          role="group"
+          aria-label="User growth view"
+        >
+          {toggleBtn("totalUsers", "Total Users")}
+          {toggleBtn("newUsers", "Monthly Signups")}
         </div>
       </div>
 
@@ -127,7 +140,7 @@ function UserGrowthChart({ data }) {
         role="img"
         aria-label="Bar chart of user growth over the last 12 months"
       >
-        <p className="mr-2 hidden -rotate-180 text-[10px] font-bold uppercase tracking-wider text-[#6E8AB0] [writing-mode:vertical-rl] sm:block">
+        <p className="mr-2 hidden -rotate-180 text-[10px] font-bold uppercase tracking-wider text-[#74777F] [writing-mode:vertical-rl] sm:block">
           {mode === "totalUsers" ? "Cumulative Users" : "New Registrations"}
         </p>
 
@@ -137,7 +150,7 @@ function UserGrowthChart({ data }) {
               {yTicks.map((t, i) => (
                 <span
                   key={`${t}-${i}`}
-                  className="absolute right-2 -translate-y-1/2 text-[10px] font-semibold text-[#5B7A9F]"
+                  className="absolute right-2 -translate-y-1/2 text-[10px] font-semibold tabular-nums text-[#43474E]"
                   style={{ top: `${i * 20}%` }}
                 >
                   {t}
@@ -148,7 +161,7 @@ function UserGrowthChart({ data }) {
               {yTicks.map((t, i) => (
                 <div
                   key={`line-${t}-${i}`}
-                  className="absolute inset-x-0 border-t border-[#DCE8F8]"
+                  className="absolute inset-x-0 border-t border-[#C4C6CF]/40"
                   style={{ top: `${i * 20}%` }}
                 />
               ))}
@@ -156,18 +169,17 @@ function UserGrowthChart({ data }) {
                 {series.map((g, idx) => {
                   const val = Number(g[mode] || 0);
                   const heightPct = maxTick > 0 ? Math.max(val > 0 ? 4 : 0, (val / maxTick) * 100) : 0;
-                  const barColor = BAR_COLORS[idx % BAR_COLORS.length];
+                  const isLast = idx === series.length - 1;
                   return (
                     <div
                       key={g.monthKey || g.month}
                       className="flex h-full flex-1 items-end justify-center"
                     >
                       <div
-                        className="w-full max-w-[18px] rounded-t-md shadow-xs transition-all"
-                        style={{
-                          height: `${heightPct}%`,
-                          backgroundColor: barColor,
-                        }}
+                        className={`w-full max-w-[18px] rounded-t transition-all ${
+                          isLast ? "bg-[#FDBF35]" : "bg-[#00152F]"
+                        }`}
+                        style={{ height: `${heightPct}%` }}
                         title={`${g.month}: ${val} (${g.students} students, ${g.owners} owners)`}
                       />
                     </div>
@@ -176,7 +188,7 @@ function UserGrowthChart({ data }) {
               </div>
             </div>
           </div>
-          <div className="ml-9 mt-2 flex gap-1 px-1 text-center text-[10px] font-semibold text-[#5B7A9F] sm:gap-1.5">
+          <div className="ml-9 mt-2 flex gap-1 px-1 text-center text-[10px] font-semibold text-[#43474E] sm:gap-1.5">
             {series.map((g) => (
               <span key={`lbl-${g.monthKey || g.month}`} className="flex-1">
                 {g.month}
@@ -242,205 +254,211 @@ export default function AdminDashboard() {
   };
 
   const statCards = [
-    { label: "Total Users", value: statsData.totalUsers.toLocaleString() },
-    { label: "Active Listings", value: statsData.activeListings.toLocaleString() },
-    { label: "Pending Requests", value: statsData.pendingRequests.toLocaleString() },
-    {
-      label: "Revenue (This Month)",
-      value: `Rs. ${Number(statsData.monthlyRevenue || 0).toLocaleString()}`,
-    },
+    { label: "Students", value: Number(statsData.students || 0).toLocaleString(), color: "text-[#00152F]" },
+    { label: "Owners", value: Number(statsData.owners || 0).toLocaleString(), color: "text-[#00152F]" },
+    { label: "Total Listings", value: Number(statsData.totalListings || 0).toLocaleString(), color: "text-[#00152F]" },
+    { label: "Pending", value: Number(statsData.pendingListings || 0).toLocaleString(), color: "text-[#B45309]" },
+    { label: "Verified", value: Number(statsData.activeListings || 0).toLocaleString(), color: "text-[#15803D]" },
   ];
 
   const approvalsPath = isTesting ? "/test-listing-approvals" : "/listing-approvals";
   const verificationPath = isTesting ? "/test-owner-verification" : "/owner-verification";
   const usersPath = isTesting ? "/test-users" : "/users";
+  const reportPath = isTesting ? "/test-admin-report" : "/admin-report";
 
   const recentListings = dashboard?.recentPendingListings || [];
   const recentOwners = dashboard?.recentPendingOwners || [];
 
+  const quickActions = [
+    {
+      to: approvalsPath,
+      Icon: FiCheckSquare,
+      tint: "bg-[#00152F]/10 text-[#00152F]",
+      title: "Listing Approvals",
+      text: `${statsData.pendingListings} pending · ${statsData.totalListings} total`,
+    },
+    {
+      to: verificationPath,
+      Icon: FiShield,
+      tint: "bg-[#FDBF35]/40 text-[#412D00]",
+      title: "Owner Verification",
+      text: `${statsData.pendingOwners} pending · ${statsData.owners} registered owners`,
+    },
+    {
+      to: usersPath,
+      Icon: FiUsers,
+      tint: "bg-[#00152F]/10 text-[#00152F]",
+      title: "User Management",
+      text: `${statsData.suspendedUsers} suspended · ${statsData.totalUsers} total accounts`,
+    },
+  ];
+
   return (
     <DashboardLayout role="admin">
-      <div className="mx-auto max-w-[1160px]">
-        <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          Platform Overview
-        </h1>
-
-        {isTesting && (
-          <div className="glass-subtle mt-4 rounded-xl p-3.5">
-            <p className="text-xs font-bold text-[#4C75B5]">Frontend Demonstration</p>
-            <p className="mt-0.5 text-xs text-[#5B7A9F]">
-              Showing sample dashboard metrics for frontend testing.
+      <div className="max-w-6xl">
+        {/* Page header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-[#191C1E]">
+              Admin Moderation &amp; Analytics
+            </h1>
+            <p className="text-sm text-[#43474E]">
+              University of Sri Jayewardenepura District
             </p>
           </div>
+          <Link
+            to={reportPath}
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#00152F] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0F2A4A]"
+          >
+            <FiFileText aria-hidden="true" />
+            Generate Report
+          </Link>
+        </div>
+
+        {isTesting && (
+          <p className="mt-4 inline-block rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]">
+            Showing sample dashboard metrics for frontend testing.
+          </p>
         )}
 
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700"
+            className="mt-4 rounded border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
           >
             {error}
           </p>
         )}
 
         {loading ? (
-          <p className="mt-5 text-sm text-[#5B7A9F]">Loading dashboard overview...</p>
+          <p className="mt-5 text-sm text-[#43474E]">Loading dashboard overview...</p>
         ) : (
-          <div className="mt-5 space-y-5">
-            {/* TOP KPI ROW (4 COLUMNS) */}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-6 space-y-6">
+            {/* Stats */}
+            <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
               {statCards.map((s) => (
-                <StatCard key={s.label} {...s} />
+                <div
+                  key={s.label}
+                  className="flex flex-col gap-1 rounded-xl border border-[#C4C6CF]/60 bg-white p-4"
+                >
+                  <span className="text-xs font-semibold text-[#43474E]">{s.label}</span>
+                  <span className={`text-2xl font-bold tabular-nums ${s.color}`}>{s.value}</span>
+                </div>
               ))}
-            </div>
+            </section>
 
-            {/* ANALYTICS + MANAGEMENT ACTIONS ROW */}
-            <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-              <UserGrowthChart data={dashboard?.userGrowth} />
+            {/* Chart + quick actions */}
+            <div className="grid items-stretch gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <UserGrowthChart data={dashboard?.userGrowth} />
+              </div>
 
-              <section className="glass-panel flex flex-col justify-between rounded-2xl p-5">
-                <h2 className="mb-3 text-base font-extrabold text-[#1E3A5F]">
-                  Quick Actions
-                </h2>
-
-                <div className="flex flex-1 flex-col justify-between gap-3">
-                  <Link
-                    to={approvalsPath}
-                    className="glass-card flex items-center justify-between rounded-xl px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#8AB0E6]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#5B86C9]">
-                        <FiCheckSquare size={16} />
-                      </span>
-                      <div>
-                        <p className="text-xs font-extrabold text-[#1E3A5F]">
-                          Listing Approvals
-                        </p>
-                        <p className="text-[11px] text-[#5B7A9F]">
-                          {statsData.pendingListings} pending · {statsData.totalListings} total
-                        </p>
-                      </div>
-                    </div>
-                    <FiArrowRight className="shrink-0 text-base text-[#5B86C9]" />
-                  </Link>
-
-                  <Link
-                    to={verificationPath}
-                    className="glass-card flex items-center justify-between rounded-xl px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#8AB0E6]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#5B86C9]">
-                        <FiShield size={16} />
-                      </span>
-                      <div>
-                        <p className="text-xs font-extrabold text-[#1E3A5F]">
-                          Owner Verification
-                        </p>
-                        <p className="text-[11px] text-[#5B7A9F]">
-                          {statsData.pendingOwners} pending · {statsData.owners} registered owners
-                        </p>
-                      </div>
-                    </div>
-                    <FiArrowRight className="shrink-0 text-base text-[#5B86C9]" />
-                  </Link>
-
-                  <Link
-                    to={usersPath}
-                    className="glass-card flex items-center justify-between rounded-xl px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#8AB0E6]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#5B86C9]">
-                        <FiUsers size={16} />
-                      </span>
-                      <div>
-                        <p className="text-xs font-extrabold text-[#1E3A5F]">
-                          User Management
-                        </p>
-                        <p className="text-[11px] text-[#5B7A9F]">
-                          {statsData.suspendedUsers} suspended · {statsData.totalUsers} total accounts
-                        </p>
-                      </div>
-                    </div>
-                    <FiArrowRight className="shrink-0 text-base text-[#5B86C9]" />
-                  </Link>
-                </div>
-              </section>
-            </div>
-
-            {/* PENDING QUEUES PREVIEW */}
-            <div className="grid gap-5 md:grid-cols-2">
-              <section className="glass-panel rounded-2xl p-5">
-                <div className="mb-3.5 flex items-center justify-between border-b border-[#DCE8F8] pb-2.5">
-                  <h2 className="text-sm font-extrabold text-[#1E3A5F]">
-                    Pending Listing Approvals
-                  </h2>
-                  <Link
-                    to={approvalsPath}
-                    className="text-[11px] font-bold uppercase tracking-wider text-[#5B86C9] hover:text-[#4C75B5] hover:underline"
-                  >
-                    View all
-                  </Link>
-                </div>
-                {recentListings.length === 0 ? (
-                  <p className="py-3 text-xs text-[#6E8AB0]">No pending listing approvals.</p>
-                ) : (
-                  <ul className="space-y-2.5">
-                    {recentListings.map((item) => (
-                      <li
-                        key={item.id}
-                        className="glass-subtle flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-bold text-[#1E3A5F]">{item.title}</p>
-                          <p className="mt-0.5 truncate text-[11px] text-[#5B7A9F]">
-                            {item.owner} · {item.address}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#4C75B5]">
-                          Rs. {Number(item.rent || 0).toLocaleString()}
+              <section className={`${card} flex flex-col gap-4 p-5 shadow-none lg:col-span-4`}>
+                <h2 className="text-lg font-bold text-[#191C1E]">Quick Actions</h2>
+                <div className="flex flex-col gap-3">
+                  {quickActions.map(({ to, Icon, tint, title, text }) => (
+                    <Link
+                      key={title}
+                      to={to}
+                      className="flex items-center justify-between gap-3 rounded-[10px] border border-[#C4C6CF]/60 p-3 transition-colors hover:bg-[#F2F4F7]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${tint}`}>
+                          <Icon size={16} aria-hidden="true" />
                         </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="glass-panel rounded-2xl p-5">
-                <div className="mb-3.5 flex items-center justify-between border-b border-[#DCE8F8] pb-2.5">
-                  <h2 className="text-sm font-extrabold text-[#1E3A5F]">
-                    Pending Owner Verifications
-                  </h2>
-                  <Link
-                    to={verificationPath}
-                    className="text-[11px] font-bold uppercase tracking-wider text-[#5B86C9] hover:text-[#4C75B5] hover:underline"
-                  >
-                    View all
-                  </Link>
-                </div>
-                {recentOwners.length === 0 ? (
-                  <p className="py-3 text-xs text-[#6E8AB0]">No pending owner verifications.</p>
-                ) : (
-                  <ul className="space-y-2.5">
-                    {recentOwners.map((owner) => (
-                      <li
-                        key={owner.id}
-                        className="glass-subtle flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs"
-                      >
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-[#1E3A5F]">{owner.name}</p>
-                          <p className="mt-0.5 truncate text-[11px] text-[#5B7A9F]">
-                            NIC: {owner.nic} · {owner.location}
-                          </p>
+                          <p className="text-sm font-bold text-[#191C1E]">{title}</p>
+                          <p className="text-xs text-[#43474E]">{text}</p>
                         </div>
-                        <span className="shrink-0 rounded-lg bg-[#EAF3FC] px-2.5 py-1 text-[10px] font-bold text-[#4C75B5]">
-                          Pending
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                      </div>
+                      <FiChevronRight className="shrink-0 text-lg text-[#43474E]" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
               </section>
             </div>
+
+            {/* Pending boarding approvals */}
+            <section id="approvals" className={`${card} overflow-hidden`}>
+              <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-5">
+                <h2 className="text-lg font-bold text-[#191C1E]">Pending Boarding Approvals</h2>
+                <Link to={approvalsPath} className="shrink-0 text-xs font-bold text-[#00152F] hover:underline">
+                  View All
+                </Link>
+              </div>
+              {recentListings.length === 0 ? (
+                <p className="p-5 text-sm text-[#43474E]">No pending listing approvals.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-[#C4C6CF]/60 bg-[#F2F4F7]">
+                        <th className={th}>Listing</th>
+                        <th className={th}>Owner</th>
+                        <th className={th}>Location</th>
+                        <th className={th}>Rent</th>
+                        <th className={`${th} text-right`}>Moderation</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#C4C6CF]/40">
+                      {recentListings.map((item) => (
+                        <tr key={item.id}>
+                          <td className={`${td} font-bold text-[#191C1E]`}>{item.title}</td>
+                          <td className={td}>{item.owner}</td>
+                          <td className={td}>{item.address}</td>
+                          <td className={`${td} font-bold tabular-nums text-[#00152F]`}>
+                            Rs. {Number(item.rent || 0).toLocaleString()}
+                          </td>
+                          <td className={`${td} text-right`}>
+                            <Link to={approvalsPath} className={reviewBtn}>Review</Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            {/* Pending owner verification */}
+            <section id="owner-verifications" className={`${card} overflow-hidden`}>
+              <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-5">
+                <h2 className="text-lg font-bold text-[#191C1E]">Pending Owner Verification</h2>
+                <Link to={verificationPath} className="shrink-0 text-xs font-bold text-[#00152F] hover:underline">
+                  View All
+                </Link>
+              </div>
+              {recentOwners.length === 0 ? (
+                <p className="p-5 text-sm text-[#43474E]">No pending owner verifications.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-[#C4C6CF]/60 bg-[#F2F4F7]">
+                        <th className={th}>Owner</th>
+                        <th className={th}>NIC</th>
+                        <th className={th}>Area</th>
+                        <th className={th}>Submitted</th>
+                        <th className={`${th} text-right`}>Verification</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#C4C6CF]/40">
+                      {recentOwners.map((owner) => (
+                        <tr key={owner.id}>
+                          <td className={`${td} font-bold text-[#191C1E]`}>{owner.name}</td>
+                          <td className={`${td} tabular-nums`}>{owner.nic}</td>
+                          <td className={td}>{owner.location}</td>
+                          <td className={td}>{formatDate(owner.submittedAt)}</td>
+                          <td className={`${td} text-right`}>
+                            <Link to={verificationPath} className={reviewBtn}>Review</Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </div>
         )}
       </div>

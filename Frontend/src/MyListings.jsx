@@ -6,13 +6,13 @@ import { listingsApi } from "./api.js";
 import { getOwnerListings, saveListing, deleteListing } from "./listingsStore.js";
 
 const badgeStyles = {
-  Active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  Approved: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  Pending: "border-[#CFE0F5] bg-[#EAF3FC] text-[#4C75B5]",
-  Occupied: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  Featured: "border-[#CFE0F5] bg-[#F2F7FD] text-[#5B86C9]",
-  Inactive: "border-slate-200 bg-slate-100 text-slate-600",
-  Rejected: "border-rose-200 bg-rose-50 text-rose-700",
+  Active: "bg-[#15803D] text-white",
+  Approved: "bg-[#15803D] text-white",
+  Pending: "bg-[#B45309] text-white",
+  Occupied: "bg-[#0F2A4A] text-[#D4E3FF]",
+  Featured: "bg-[#FDBF35] text-[#412D00]",
+  Inactive: "bg-[#E0E3E6] text-[#43474E]",
+  Rejected: "bg-[#BA1A1A] text-white",
 };
 
 const plainPrice = (price = "") => price.replace(/Rs\.?\s*/i, "").replace(/\/.*$/, "").trim();
@@ -110,52 +110,56 @@ export default function MyListings() {
 
   return (
     <DashboardLayout role="owner">
-      <div>
-        <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          My Listings
-        </h1>
+      <div className="flex items-center gap-2.5">
+        <h1 className="text-2xl font-bold text-[#191C1E]">My Listings</h1>
+        <span className="rounded-full bg-[#ECEEF1] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#43474E]">
+          {list.length}
+        </span>
       </div>
+      <p className="text-sm text-[#43474E]">
+        Manage your active and pending boarding rooms
+      </p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           to={isTesting ? "/test-create-listing" : "/create-listing"}
-          className="inline-block rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
+          className="inline-block rounded-full bg-[#00152F] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0F2A4A]"
         >
-          + Add New Listings
+          + Add New Listing
         </Link>
 
-        <label className="glass-panel flex w-full max-w-[320px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-[#1E3A5F]">
-          <FiSearch className="shrink-0 text-sm text-[#5B86C9]" />
+        <label className="relative flex w-full max-w-[340px] items-center">
+          <FiSearch className="pointer-events-none absolute left-4 text-base text-[#43474E]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search"
+            placeholder="Search my listings"
             aria-label="Search my listings"
-            className="w-full bg-transparent text-sm text-[#1E3A5F] outline-none placeholder:text-[#7E99B8]"
+            className="w-full rounded-full border border-[#C4C6CF]/60 bg-[#F2F4F7] py-2.5 pl-11 pr-4 text-sm text-[#191C1E] outline-none transition-colors placeholder:text-[#43474E] focus:border-[#00152F] focus:bg-white focus:ring-1 focus:ring-[#00152F]"
           />
         </label>
       </div>
 
       {usingDemoData && (
-        <p className="glass-subtle mt-3 inline-block rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#4C75B5]">
+        <p className="mt-3 inline-block rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]">
           Showing sample listings for frontend testing.
         </p>
       )}
-      {loading && <p className="mt-3 text-xs text-[#5B7A9F]">Loading your listings...</p>}
+      {loading && <p className="mt-3 text-sm text-[#43474E]">Loading your listings...</p>}
       {error && (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
+          className="mt-3 rounded border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-700"
         >
           {error}
         </p>
       )}
 
-      <div className="glass-panel mt-5 overflow-hidden rounded-2xl">
+      <div className="mt-5 overflow-hidden rounded-xl border border-[#C4C6CF]/60 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[740px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#DCE8F8] bg-[#EAF3FC]/80 text-[11px] font-extrabold uppercase tracking-wider text-[#4C75B5]">
+              <tr className="border-b border-[#C4C6CF]/60 bg-[#F2F4F7] text-[11px] font-bold uppercase tracking-wider text-[#43474E]">
                 <th className="px-4 py-3">Property ID</th>
                 <th className="px-3 py-3">Listing Title</th>
                 <th className="px-3 py-3">Status</th>
@@ -164,39 +168,39 @@ export default function MyListings() {
                 <th className="px-4 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCE8F8]/70">
+            <tbody className="divide-y divide-[#C4C6CF]/40">
               {rows.map((l) => {
                 const picture = l.img || l.image;
                 return (
-                  <tr key={l.id} className="text-xs text-[#4B6B94] transition hover:bg-[#EAF3FC]/55">
-                    <td className="px-4 py-3 font-bold text-[#4C75B5]">
+                  <tr key={l.id} className="text-sm text-[#43474E] transition hover:bg-[#F7F9FC]">
+                    <td className="px-4 py-3 font-bold text-[#00152F]">
                       {l.code ?? (typeof l.id === "number" ? `#R${l.id}` : `#R${101 + list.indexOf(l)}`)}
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-3">
                         {picture ? (
-                          <img src={picture} alt={l.type} className="h-12 w-16 shrink-0 rounded-lg object-cover ring-1 ring-[#DCE8F8]" />
+                          <img src={picture} alt={l.type} className="h-12 w-16 shrink-0 rounded-lg object-cover ring-1 ring-[#C4C6CF]/60" />
                         ) : (
-                          <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-[#EAF3FC] text-[10px] text-[#7E99B8]">
+                          <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-[#ECEEF1] text-[10px] text-[#74777F]">
                             No image
                           </div>
                         )}
-                        <span className="max-w-[160px] font-bold text-[#1E3A5F]">{l.title || l.type}</span>
+                        <span className="max-w-[160px] font-bold text-[#191C1E]">{l.title || l.type}</span>
                       </div>
                     </td>
                     <td className="px-3 py-3">
-                      <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeStyles[l.status] ?? badgeStyles.Inactive}`}>
+                      <span className={`inline-block rounded px-2.5 py-0.5 text-[11px] font-bold ${badgeStyles[l.status] ?? badgeStyles.Inactive}`}>
                         {l.status}
                       </span>
                     </td>
-                    <td className="px-3 py-3 font-bold text-[#1E3A5F]">{plainPrice(l.price)}</td>
-                    <td className="px-3 py-3 text-[#6E8AB0]">{formatDate(l.createdAt)}</td>
+                    <td className="px-3 py-3 font-bold tabular-nums text-[#00152F]">{plainPrice(l.price)}</td>
+                    <td className="px-3 py-3 text-[#43474E]">{formatDate(l.createdAt)}</td>
                     <td className="px-4 py-3">
                       <select
                         aria-label={`Actions for ${l.title || l.type}`}
                         value=""
                         onChange={(e) => handleAction(l, e.target.value)}
-                        className="w-32 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E3A5F] shadow-xs outline-none focus:ring-2 focus:ring-[#5B86C9]/25"
+                        className="w-32 rounded-full border border-[#C4C6CF] bg-white px-3 py-1.5 text-xs font-bold text-[#00152F] outline-none transition hover:border-[#00152F] focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
                       >
                         <option value="" disabled>Actions</option>
                         <option value="edit">Edit</option>
@@ -214,7 +218,7 @@ export default function MyListings() {
         </div>
 
         {!loading && rows.length === 0 && (
-          <p className="p-6 text-center text-sm text-[#5B7A9F]">
+          <p className="p-6 text-center text-sm text-[#43474E]">
             {list.length === 0 ? "You have no listings yet." : "No listings match your search."}
           </p>
         )}

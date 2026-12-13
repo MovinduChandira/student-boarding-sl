@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   FiUser,
   FiMail,
@@ -13,6 +13,7 @@ import {
   FiAlertTriangle,
   FiTrash2,
   FiBookOpen,
+  FiArrowLeft,
 } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
 import { adminUsersApi } from "./api.js";
@@ -213,19 +214,36 @@ export default function AdminUsers() {
     { id: "suspended", label: "Suspended", count: suspendedCount },
   ];
 
+  const adminHome = isTesting ? "/test-admin-dashboard" : "/admin-dashboard";
+  const iconCls = "shrink-0 text-[#00152F]/70";
+  const pill = "rounded-full px-2.5 py-0.5 text-xs font-semibold";
+  const actionBtn =
+    "inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
     <DashboardLayout role="admin">
-      <div className="mx-auto w-full max-w-5xl text-[#1E3A5F]">
-        <div className="mb-5">
-          <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-            User Management
-          </h1>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 text-[#191C1E]">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-[#191C1E]">User Management</h1>
+            <p className="text-sm text-[#43474E]">
+              Manage student and boarding owner accounts, strikes, and account status
+            </p>
+          </div>
+          <Link
+            to={adminHome}
+            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] border border-[#C4C6CF] bg-white px-4 py-2 text-sm font-semibold text-[#191C1E] hover:bg-[#F2F4F7]"
+          >
+            <FiArrowLeft aria-hidden="true" />
+            Back to Overview
+          </Link>
         </div>
 
         {isTesting && (
-          <div className="glass-subtle mb-4 rounded-xl p-3.5">
-            <p className="text-xs font-bold text-[#4C75B5]">Frontend Demonstration</p>
-            <p className="mt-0.5 text-xs text-[#5B7A9F]">
+          <div className="rounded-xl border border-[#C4C6CF]/60 bg-[#F2F4F7] p-3.5">
+            <p className="text-xs font-bold text-[#00152F]">Frontend Demonstration</p>
+            <p className="mt-0.5 text-xs text-[#43474E]">
               Showing sample owner and student accounts. Changes are saved only
               in this browser session.
             </p>
@@ -233,45 +251,47 @@ export default function AdminUsers() {
         )}
 
         {/* SUMMARY TABS */}
-        <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" role="tablist" aria-label="User account categories">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
                   setActiveTab(tab.id);
                   setMessage("");
                   setError("");
                 }}
-                className={`rounded-2xl p-4 text-left transition-all ${
+                className={`flex flex-col gap-2 rounded-lg p-5 text-left transition-colors ${
                   active
-                    ? "pastel-blue-surface border-0 text-white shadow-sm"
-                    : "glass-card text-[#1E3A5F] hover:border-[#8AB0E6]"
+                    ? "bg-[#00152F] text-white shadow-sm"
+                    : "border border-[#C4C6CF]/60 bg-white text-[#191C1E] hover:bg-[#F2F4F7]"
                 }`}
               >
-                <p className={`text-xs font-bold ${active ? "text-white/90" : "text-[#5B7A9F]"}`}>
+                <span className={`text-sm font-semibold ${active ? "text-white/90" : "text-[#43474E]"}`}>
                   {tab.label}
-                </p>
-                <p className={`mt-1 text-2xl font-extrabold ${active ? "text-white" : "text-[#5B86C9]"}`}>
+                </span>
+                <span className={`text-3xl font-bold tabular-nums ${active ? "text-white" : "text-[#00152F]"}`}>
                   {tab.count}
-                </p>
+                </span>
               </button>
             );
           })}
         </div>
 
         {/* SEARCH & STATUS FILTER */}
-        <div className="mb-5 flex flex-wrap gap-3">
-          <label className="glass-panel flex min-w-[220px] flex-1 items-center gap-2.5 rounded-xl px-3.5 py-2 text-[#1E3A5F]">
-            <FiSearch size={16} className="text-[#5B86C9]" />
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <label className="relative flex-1">
+            <FiSearch size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474E]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, email, phone, NIC, university, or ID..."
               aria-label="Search users"
-              className="w-full bg-transparent text-sm text-[#1E3A5F] outline-none placeholder:text-[#7E99B8]"
+              className="w-full rounded-lg border border-[#C4C6CF]/60 bg-white py-2.5 pl-10 pr-4 text-sm text-[#191C1E] outline-none placeholder:text-[#74777F] focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
             />
           </label>
 
@@ -280,7 +300,7 @@ export default function AdminUsers() {
               aria-label="Filter by account status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-xs font-bold text-[#1E3A5F] shadow-xs outline-none focus:ring-2 focus:ring-[#5B86C9]/20"
+              className="rounded-lg border border-[#C4C6CF]/60 bg-white px-3.5 py-2.5 text-sm text-[#191C1E] outline-none focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F] sm:w-48"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active Only</option>
@@ -290,37 +310,34 @@ export default function AdminUsers() {
         </div>
 
         {message && (
-          <div
-            role="status"
-            className="mb-4 rounded-xl border border-[#CFE0F5] bg-[#EAF3FC] p-3 text-xs font-semibold text-[#1E3A5F]"
-          >
+          <div role="status" className="rounded-[10px] border border-[#86EFAC] bg-[#DCFCE7] p-3 text-sm font-semibold text-[#14532D]">
             {message}
           </div>
         )}
         {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700"
-          >
+          <div role="alert" className="rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-700">
             {error}
           </div>
         )}
 
-        <h2 className="mb-4 text-lg font-bold text-[#1E3A5F]">
+        <h2 className="text-lg font-bold text-[#191C1E]">
           {tabs.find((t) => t.id === activeTab)?.label} ({visibleUsers.length})
         </h2>
 
         {/* USERS LIST */}
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {loading && (
-            <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">
+            <div className="rounded-lg border border-[#C4C6CF]/60 bg-white p-6 text-center text-sm text-[#43474E]">
               Loading user accounts...
             </div>
           )}
 
           {!loading && visibleUsers.length === 0 && (
-            <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">
-              No matching user accounts found.
+            <div className="rounded-lg border border-[#C4C6CF]/60 bg-white p-8 text-center">
+              <p className="text-base font-bold text-[#191C1E]">No matching accounts</p>
+              <p className="text-sm text-[#43474E]">
+                Try clearing your search query or switching status filters.
+              </p>
             </div>
           )}
 
@@ -333,118 +350,118 @@ export default function AdminUsers() {
               return (
                 <article
                   key={user.id}
-                  className="glass-panel rounded-2xl p-4 md:p-5"
+                  className="flex flex-col gap-4 rounded-lg border border-[#C4C6CF]/60 bg-white p-5 shadow-sm"
                 >
-                  <div className="flex flex-wrap items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5B86C9] shadow-xs ring-4 ring-[#DCE8F8]">
-                      <FiUser size={19} className="text-white" />
-                    </div>
+                  <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
+                    <div className="flex min-w-0 flex-1 items-start gap-4">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#00152F] text-white">
+                        <FiUser size={24} aria-hidden="true" />
+                      </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold text-[#1E3A5F] md:text-lg">{user.name}</h3>
-                        <span className="rounded-full border border-[#CFE0F5] bg-[#EAF3FC] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#4C75B5]">
-                          {isOwner ? "Boarding Owner" : "Student"}
-                        </span>
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
-                            isSuspended
-                              ? "border-rose-200 bg-rose-50 text-rose-700"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-700"
-                          }`}
-                        >
-                          {isSuspended ? "Suspended" : "Active"}
-                        </span>
-                        {isOwner && user.verificationStatus && (
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-lg font-bold text-[#191C1E]">{user.name}</h3>
+                          <span className={`${pill} bg-[#FDBF35]/40 text-[11px] uppercase tracking-wider text-[#412D00]`}>
+                            {isOwner ? "Boarding Owner" : "Student"}
+                          </span>
                           <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
-                              user.verificationStatus === "Verified"
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                : user.verificationStatus === "Rejected"
-                                ? "border-rose-200 bg-rose-50 text-rose-700"
-                                : "border-[#CFE0F5] bg-[#EAF3FC] text-[#4C75B5]"
+                            className={`${pill} ${
+                              isSuspended ? "bg-[#FEE2E2] text-[#991B1B]" : "bg-[#DCFCE7] text-[#14532D]"
                             }`}
                           >
-                            {user.verificationStatus === "Rejected"
-                              ? "Not Verified"
-                              : user.verificationStatus}
+                            {isSuspended ? "Suspended" : "Active"}
                           </span>
-                        )}
-                      </div>
+                          {isOwner && user.verificationStatus && (
+                            <span
+                              className={`${pill} ${
+                                user.verificationStatus === "Verified"
+                                  ? "bg-[#DCFCE7] text-[#14532D]"
+                                  : user.verificationStatus === "Rejected"
+                                  ? "bg-[#FEE2E2] text-[#991B1B]"
+                                  : "bg-[#FEF3C7] text-[#78350F]"
+                              }`}
+                            >
+                              {user.verificationStatus === "Rejected"
+                                ? "Not Verified"
+                                : user.verificationStatus}
+                            </span>
+                          )}
+                        </div>
 
-                      <p className="mt-1 text-[11px] font-medium text-[#6E8AB0]">
-                        User ID: #U{user.id} · Joined {formatDate(user.createdAt)} · Last login: {formatDate(user.lastLoginAt)}
-                      </p>
-
-                      <div className="mt-3 grid gap-1.5 text-xs text-[#4B6B94] sm:grid-cols-2">
-                        <p className="flex items-center gap-1.5">
-                          <FiMail className="shrink-0 text-[#5B86C9]" />
-                          <span className="truncate">{user.email}</span>
+                        <p className="text-xs tabular-nums text-[#43474E]">
+                          User ID: #U{user.id} • Joined {formatDate(user.createdAt)} • Last login: {formatDate(user.lastLoginAt)}
                         </p>
-                        <p className="flex items-center gap-1.5">
-                          <FiPhone className="shrink-0 text-[#5B86C9]" />
-                          <span>{user.phone || "Not provided"}</span>
-                        </p>
 
-                        {isOwner ? (
-                          <>
-                            <p className="flex items-center gap-1.5">
-                              <FiCreditCard className="shrink-0 text-[#5B86C9]" />
-                              <span>NIC: {user.nic || "Not provided"}</span>
-                            </p>
-                            <p className="flex items-center gap-1.5">
-                              <FiMapPin className="shrink-0 text-[#5B86C9]" />
-                              <span>
-                                {user.location || "Not provided"} ·{" "}
-                                {user.listingCount ?? 0}{" "}
-                                {user.listingCount === 1 ? "listing" : "listings"}
-                              </span>
-                            </p>
-                          </>
-                        ) : (
-                          <>
-                            <p className="flex items-center gap-1.5">
-                              <FiBookOpen className="shrink-0 text-[#5B86C9]" />
-                              <span>
-                                {user.university || "University not set"}
-                                {user.faculty ? ` (${user.faculty})` : ""}
-                              </span>
-                            </p>
-                            <p className="flex items-center gap-1.5">
-                              <FiShield className="shrink-0 text-[#5B86C9]" />
-                              <span>
-                                Reg No: {user.studentRegNo || "Not provided"}
-                                {user.year ? ` · ${user.year}` : ""}
-                              </span>
-                            </p>
-                          </>
-                        )}
+                        <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 pt-1 text-sm text-[#43474E] md:grid-cols-2">
+                          <p className="flex min-w-0 items-center gap-2">
+                            <FiMail className={iconCls} />
+                            <span className="truncate">{user.email}</span>
+                          </p>
+                          <p className="flex items-center gap-2">
+                            <FiPhone className={iconCls} />
+                            <span className="tabular-nums">{user.phone || "Not provided"}</span>
+                          </p>
+
+                          {isOwner ? (
+                            <>
+                              <p className="flex items-center gap-2">
+                                <FiCreditCard className={iconCls} />
+                                <span>NIC: {user.nic || "Not provided"}</span>
+                              </p>
+                              <p className="flex items-center gap-2">
+                                <FiMapPin className={iconCls} />
+                                <span>
+                                  {user.location || "Not provided"} ·{" "}
+                                  {user.listingCount ?? 0}{" "}
+                                  {user.listingCount === 1 ? "listing" : "listings"}
+                                </span>
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <p className="flex items-center gap-2">
+                                <FiBookOpen className={iconCls} />
+                                <span>
+                                  {user.university || "University not set"}
+                                  {user.faculty ? ` (${user.faculty})` : ""}
+                                </span>
+                              </p>
+                              <p className="flex items-center gap-2">
+                                <FiShield className={iconCls} />
+                                <span>
+                                  Reg No: {user.studentRegNo || "Not provided"}
+                                  {user.year ? ` · ${user.year}` : ""}
+                                </span>
+                              </p>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-2">
-                      <span
-                        className={`rounded-lg border px-3 py-1 text-[11px] font-bold ${
-                          user.strikeCount >= 3
-                            ? "border-rose-200 bg-rose-50 text-rose-700"
-                            : user.strikeCount > 0
-                            ? "border-indigo-200 bg-indigo-50 text-indigo-700"
-                            : "border-[#DCE8F8] bg-[#F2F7FD] text-[#5B7A9F]"
-                        }`}
-                      >
-                        Strikes: {user.strikeCount}/3
-                      </span>
-                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-semibold tabular-nums ${
+                        user.strikeCount >= 3
+                          ? "border-rose-200 bg-[#FEE2E2] text-[#991B1B]"
+                          : user.strikeCount > 0
+                          ? "border-[#FDE68A] bg-[#FEF3C7] text-[#78350F]"
+                          : "border-[#C4C6CF]/60 bg-[#F2F4F7] text-[#43474E]"
+                      }`}
+                    >
+                      Strikes: {user.strikeCount}/3
+                    </span>
                   </div>
 
+                  <div className="border-t border-[#C4C6CF]/40" />
+
                   {/* ACCOUNT MANAGEMENT ACTIONS */}
-                  <div className="mt-4 flex flex-wrap gap-2.5 border-t border-[#DCE8F8] pt-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {isSuspended ? (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleAction(user, "activate")}
-                        className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-40"
+                        className={`${actionBtn} border-[#15803D] text-[#15803D] hover:bg-[#DCFCE7]`}
                       >
                         <FiCheckCircle />
                         {busy ? "Saving..." : "Activate Account"}
@@ -454,7 +471,7 @@ export default function AdminUsers() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleAction(user, "suspend")}
-                        className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-40"
+                        className={`${actionBtn} border-[#C4C6CF] text-[#00152F] hover:bg-[#F2F4F7]`}
                       >
                         <FiSlash />
                         {busy ? "Saving..." : "Suspend Account"}
@@ -465,9 +482,9 @@ export default function AdminUsers() {
                       type="button"
                       disabled={busy || user.strikeCount >= 3}
                       onClick={() => handleAction(user, "add_strike")}
-                      className="glass-subtle flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-[#4B6B94] transition hover:bg-[#EAF3FC] disabled:cursor-not-allowed disabled:opacity-40"
+                      className={`${actionBtn} border-[#C4C6CF] text-[#00152F] hover:bg-[#F2F4F7]`}
                     >
-                      <FiAlertTriangle className="text-[#5B86C9]" />
+                      <FiAlertTriangle />
                       Add Strike (+1)
                     </button>
 
@@ -476,7 +493,7 @@ export default function AdminUsers() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleAction(user, "reset_strikes")}
-                        className="rounded-xl bg-[#5B86C9] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:bg-[#4C75B5] disabled:opacity-40"
+                        className="rounded-md bg-[#00152F] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0F2A4A] disabled:opacity-40"
                       >
                         Reset Strikes
                       </button>
@@ -486,7 +503,7 @@ export default function AdminUsers() {
                       type="button"
                       disabled={busy}
                       onClick={() => handleAction(user, "delete")}
-                      className="ml-auto flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-40"
+                      className={`${actionBtn} ml-auto border-[#BA1A1A]/40 text-[#BA1A1A] hover:bg-[#FEE2E2]`}
                     >
                       <FiTrash2 />
                       Delete Account

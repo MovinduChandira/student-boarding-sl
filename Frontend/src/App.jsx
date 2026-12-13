@@ -2,6 +2,8 @@ import { useState } from "react";
 import { FaTwitter, FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import { FiArrowRightCircle } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import HomeRedesign from "./HomeRedesign";
+
 
 /* ---------- Data ---------- */
 const stats = [
@@ -397,16 +399,5 @@ export function Footer() {
 
 /* ---------- Page ---------- */
 export function Home() {
-  return (
-    <div className="app-bg min-h-screen text-[#1E3A5F]">
-      <Navbar />
-      <main>
-        <Hero />
-        <WhyChooseUs />
-        <RecentListings />
-        <Testimonials />
-      </main>
-      <Footer />
-    </div>
-  );
+  return <HomeRedesign />;
 }

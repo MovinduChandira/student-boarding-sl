@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import {
   FiHome,
@@ -9,6 +10,9 @@ import {
   FiMapPin,
   FiUser,
   FiCalendar,
+  FiSearch,
+  FiArrowLeft,
+  FiX,
 } from "react-icons/fi";
 
 import DashboardLayout from "./DashboardLayout.jsx";
@@ -24,7 +28,7 @@ function ListingImage({ src, title }) {
   const [imageError, setImageError] = useState(false);
 
   return (
-    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DCE8F8] bg-[#EAF3FC] sm:h-24 sm:w-24">
+    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#C4C6CF]/60 bg-[#ECEEF1]">
       {src && !imageError ? (
         <img
           src={src}
@@ -34,7 +38,7 @@ function ListingImage({ src, title }) {
         />
       ) : (
         <FiImage
-          className="text-2xl text-[#9ABBE8]"
+          className="text-2xl text-[#74777F]"
           aria-label="Room image unavailable"
         />
       )}
@@ -52,6 +56,17 @@ function formatGenderPreference(value) {
   if (s === "any") return "Male, Female";
   return value ? String(value) : "Any";
 }
+
+function galleryOf(listing) {
+  if (Array.isArray(listing.images) && listing.images.length > 0) return listing.images;
+  return listing.image ? [listing.image] : [];
+}
+
+const statusBadge = {
+  approved: { label: "Approved", cls: "bg-[#DCFCE7] text-[#14532D]" },
+  rejected: { label: "Rejected", cls: "bg-[#FFDAD6] text-[#93000A]" },
+  pending: { label: "Pending", cls: "bg-[#FEF3C7] text-[#78350F]" },
+};
 
 export default function ListingApprovals() {
   const location = useLocation();
@@ -80,6 +95,8 @@ export default function ListingApprovals() {
   const [savingId, setSavingId] = useState(null);
   const [filter, setFilter] = useState("pending");
   const [message, setMessage] = useState("");
+  const [query, setQuery] = useState("");
+  const [inspected, setInspected] = useState(null);
 
   useEffect(() => {
     if (isTesting) return;
@@ -118,6 +135,15 @@ export default function ListingApprovals() {
     };
   }, [isTesting]);
 
+  useEffect(() => {
+    if (!inspected) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setInspected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [inspected]);
+
   function updateRecord(id, changes) {
     setRecords((prev) => ({
       ...prev,
@@ -145,7 +171,16 @@ export default function ListingApprovals() {
   const pendingCount = listings.filter((listing) => listing.status === "pending").length;
   const approvedCount = listings.filter((listing) => listing.status === "approved").length;
   const rejectedCount = listings.filter((listing) => listing.status === "rejected").length;
-  const visibleListings = listings.filter((listing) => listing.status === filter);
+
+  const q = query.trim().toLowerCase();
+  const visibleListings = listings.filter(
+    (listing) =>
+      listing.status === filter &&
+      (!q ||
+        `${listing.title ?? ""} ${listing.owner ?? ""} ${listing.address ?? ""} ${listing.id ?? ""}`
+          .toLowerCase()
+          .includes(q))
+  );
 
   async function handleStatusChange(listing, status) {
     const record = records[listing.id] || {
@@ -235,69 +270,95 @@ export default function ListingApprovals() {
     }
   }
 
-  const heading =
-    filter === "pending"
-      ? `Pending Approval (${pendingCount})`
-      : filter === "approved"
-      ? `Approved Listings (${approvedCount})`
-      : `Rejected Listings (${rejectedCount})`;
+  const filterWord =
+    filter === "pending" ? "Pending" : filter === "approved" ? "Approved" : "Rejected";
+  const heading = `${filterWord} Listings (${visibleListings.length})`;
+
+  const outlineBtn =
+    "rounded-[10px] border border-[#C4C6CF] px-4 py-2 text-sm font-bold text-[#00152F] transition hover:bg-[#F2F4F7] disabled:cursor-not-allowed disabled:opacity-40";
+
+  const pageHeader = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold text-[#191C1E]">Listing Approvals</h1>
+        <p className="text-sm text-[#43474E]">
+          Review pending boarding property submissions, photos, and pricing before publishing
+        </p>
+      </div>
+      <Link
+        to={isTesting ? "/test-admin-dashboard" : "/admin-dashboard"}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#C4C6CF] px-4 py-2 text-sm font-bold text-[#191C1E] transition hover:bg-[#F2F4F7]"
+      >
+        <FiArrowLeft aria-hidden="true" />
+        Back to Overview
+      </Link>
+    </div>
+  );
 
   return (
-    <DashboardLayout role="admin">
-      <div className="mx-auto w-full max-w-5xl text-[#1E3A5F]">
-        <h1 className="mb-5 text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          Listing Approvals
-        </h1>
-
+    <DashboardLayout role="admin" header={pageHeader}>
+      <div className="w-full max-w-6xl text-[#191C1E]">
         {isTesting && (
-          <div className="glass-subtle mb-4 rounded-xl p-3.5">
-            <p className="text-xs font-bold text-[#4C75B5]">Frontend Demonstration</p>
-            <p className="mt-0.5 text-xs text-[#5B7A9F]">
-              These are sample listing approvals saved only in this browser.
-            </p>
-          </div>
+          <p className="mb-4 inline-block rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]">
+            Frontend demonstration: sample listing approvals saved only in this browser.
+          </p>
         )}
 
-        {/* STATUS FILTER BUTTONS */}
-        <div className="mb-5 flex flex-wrap gap-2.5">
-          {[
-            { value: "pending", label: "Pending", count: pendingCount },
-            { value: "approved", label: "Approved", count: approvedCount },
-            { value: "rejected", label: "Rejected", count: rejectedCount },
-          ].map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => {
-                setFilter(item.value);
-                setMessage("");
-              }}
-              className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                filter === item.value
-                  ? "bg-[#5B86C9] text-white shadow-xs"
-                  : "glass-card text-[#4B6B94] hover:border-[#8AB0E6] hover:text-[#1E3A5F]"
-              }`}
-            >
-              {item.label} ({item.count})
-            </button>
-          ))}
+        {/* STATUS FILTERS + SEARCH */}
+        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Listing approval status">
+            {[
+              { value: "pending", label: "Pending", count: pendingCount },
+              { value: "approved", label: "Approved", count: approvedCount },
+              { value: "rejected", label: "Rejected", count: rejectedCount },
+            ].map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="tab"
+                aria-selected={filter === item.value}
+                onClick={() => {
+                  setFilter(item.value);
+                  setMessage("");
+                }}
+                className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+                  filter === item.value
+                    ? "bg-[#00152F] text-white"
+                    : "border border-[#C4C6CF] bg-white text-[#43474E] hover:bg-[#F2F4F7]"
+                }`}
+              >
+                {item.label} ({item.count})
+              </button>
+            ))}
+          </div>
+
+          <label className="relative w-full sm:w-72">
+            <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-[#43474E]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search listing, owner, or area..."
+              aria-label="Search listing approvals"
+              className="w-full rounded-[10px] border border-[#C4C6CF] bg-white py-2 pl-9 pr-3 text-sm text-[#191C1E] outline-none placeholder:text-[#43474E]/70 focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
+            />
+          </label>
         </div>
 
-        <h2 className="mb-4 text-lg font-bold text-[#1E3A5F]">{heading}</h2>
+        <h2 className="mb-4 text-xl font-bold text-[#191C1E]">{heading}</h2>
 
         {message && (
           <p
             role="status"
-            className="mb-4 rounded-xl border border-[#CFE0F5] bg-[#EAF3FC] px-4 py-2.5 text-xs font-semibold text-[#1E3A5F]"
+            className="mb-4 rounded-[10px] border border-[#C4C6CF]/60 bg-[#F2F4F7] px-4 py-2.5 text-sm font-semibold text-[#191C1E]"
           >
             {message}
           </p>
         )}
 
         {/* LISTING CARDS */}
-        <div className="space-y-4">
+        <div className="space-y-5">
           {loading && (
-            <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">
+            <div className="rounded-xl border border-[#C4C6CF]/60 bg-white p-6 text-center text-sm text-[#43474E]">
               Loading listing approval requests...
             </div>
           )}
@@ -325,11 +386,12 @@ export default function ListingApprovals() {
                   : listing.image
                   ? [listing.image]
                   : [];
+              const badge = statusBadge[listing.status] || statusBadge.pending;
 
               return (
                 <article
                   key={listing.id}
-                  className="glass-panel rounded-2xl p-4 md:p-5"
+                  className="rounded-xl border border-[#C4C6CF]/60 bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <ListingImage src={listing.image} title={listing.title} />
@@ -337,43 +399,33 @@ export default function ListingApprovals() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2.5">
                         <div>
-                          <h3 className="text-lg font-bold text-[#1E3A5F]">
+                          <h3 className="text-lg font-bold text-[#191C1E]">
                             {listing.title}
                           </h3>
-                          <p className="mt-0.5 text-[11px] font-semibold text-[#5B86C9]">
-                            Listing ID: #{listing.id} · {listing.propertyType || "Room"}
+                          <p className="text-xs font-semibold tabular-nums text-[#00152F]/80">
+                            Listing ID: #{listing.id} • {listing.propertyType || "Room"}
                           </p>
                         </div>
 
                         <span
-                          className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
-                            listing.status === "approved"
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                              : listing.status === "rejected"
-                              ? "border-rose-200 bg-rose-50 text-rose-700"
-                              : "border-[#CFE0F5] bg-[#EAF3FC] text-[#4C75B5]"
-                          }`}
+                          className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${badge.cls}`}
                         >
-                          {listing.status === "approved"
-                            ? "Approved"
-                            : listing.status === "rejected"
-                            ? "Rejected"
-                            : "Pending"}
+                          {badge.label}
                         </span>
                       </div>
 
-                      <div className="mt-3 grid gap-2 text-xs text-[#4B6B94] sm:grid-cols-2">
+                      <div className="mt-3 grid gap-x-6 gap-y-1.5 text-sm text-[#43474E] md:grid-cols-2">
                         <p className="flex items-center gap-1.5">
-                          <FiUser className="shrink-0 text-[#5B86C9]" />
-                          <span>Owner: <strong className="text-[#1E3A5F]">{listing.owner}</strong></span>
+                          <FiUser className="shrink-0 text-[#00152F]" />
+                          <span>Owner: <strong className="text-[#191C1E]">{listing.owner}</strong></span>
                         </p>
                         <p className="flex items-center gap-1.5">
-                          <FiMapPin className="shrink-0 text-[#5B86C9]" />
+                          <FiMapPin className="shrink-0 text-[#00152F]" />
                           <span>Location: {listing.address}</span>
                         </p>
                         <p>
                           Rent:{" "}
-                          <span className="font-extrabold text-[#4C75B5]">
+                          <span className="font-bold tabular-nums text-[#00152F]">
                             Rs. {Number(listing.rent).toLocaleString()} / {listing.rentPeriod || "Monthly"}
                           </span>
                         </p>
@@ -383,7 +435,7 @@ export default function ListingApprovals() {
                         </p>
                         {listing.submittedAt && (
                           <p className="flex items-center gap-1.5">
-                            <FiCalendar className="shrink-0 text-[#5B86C9]" />
+                            <FiCalendar className="shrink-0 text-[#00152F]" />
                             <span>Submitted: {listing.submittedAt}</span>
                           </p>
                         )}
@@ -396,19 +448,19 @@ export default function ListingApprovals() {
                       </div>
 
                       {listing.description && (
-                        <p className="mt-2.5 text-xs leading-relaxed text-[#5B7A9F]">
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#43474E]">
                           Description: {listing.description}
                         </p>
                       )}
 
                       {gallery.length > 1 && (
-                        <div className="mt-2.5 flex flex-wrap gap-2">
+                        <div className="mt-3 flex flex-wrap gap-2">
                           {gallery.map((imgUrl, index) => (
                             <img
                               key={`${listing.id}-img-${index}`}
                               src={imgUrl}
                               alt={`${listing.title} preview ${index + 1}`}
-                              className="h-12 w-16 rounded-lg border border-[#DCE8F8] object-cover"
+                              className="h-12 w-16 rounded-lg border border-[#C4C6CF]/60 object-cover"
                             />
                           ))}
                         </div>
@@ -417,43 +469,50 @@ export default function ListingApprovals() {
                   </div>
 
                   {/* VERIFICATION CHECKLIST */}
-                  <div className="mt-4 border-t border-[#DCE8F8] pt-4">
-                    <h4 className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-[#5B86C9]">
+                  <div className="mt-4 border-t border-[#C4C6CF]/40 pt-4">
+                    <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#43474E]">
                       Verification Criteria
                     </h4>
 
                     <div className="grid gap-2.5 lg:grid-cols-2">
-                      {listingVerificationCriteria.map((criterion) => (
-                        <label
-                          key={criterion.id}
-                          className="glass-subtle flex cursor-pointer items-center gap-2.5 rounded-xl p-2.5 text-xs font-medium text-[#1E3A5F] transition hover:border-[#8AB0E6]"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={!!record.checks?.[criterion.id]}
-                            disabled={!pending || busy}
-                            onChange={(e) =>
-                              updateCheckbox(
-                                listing.id,
-                                criterion.id,
-                                e.target.checked
-                              )
-                            }
-                            className="h-3.5 w-3.5 rounded accent-[#5B86C9]"
-                          />
-                          <span>{criterion.label}</span>
-                        </label>
-                      ))}
+                      {listingVerificationCriteria.map((criterion) => {
+                        const checked = !!record.checks?.[criterion.id];
+                        return (
+                          <label
+                            key={criterion.id}
+                            className={`flex cursor-pointer items-center gap-3 rounded-[10px] border px-3.5 py-2.5 text-sm text-[#191C1E] transition-colors hover:bg-[#F2F4F7] ${
+                              checked
+                                ? "border-[#00152F]/30 bg-[#F2F4F7]"
+                                : "border-[#C4C6CF]/60 bg-white"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={!pending || busy}
+                              onChange={(e) =>
+                                updateCheckbox(
+                                  listing.id,
+                                  criterion.id,
+                                  e.target.checked
+                                )
+                              }
+                              className="h-4 w-4 rounded accent-[#00152F]"
+                            />
+                            <span>{criterion.label}</span>
+                          </label>
+                        );
+                      })}
                     </div>
 
                     {/* PROGRESS BAR */}
-                    <p className="mb-1.5 mt-4 text-[11px] font-bold text-[#4C75B5]">
+                    <p className="mb-1.5 mt-4 text-xs font-bold tabular-nums text-[#00152F]">
                       {completed} of {listingVerificationCriteria.length} criteria completed
                     </p>
 
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[#DCE8F8]">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[#ECEEF1]">
                       <div
-                        className="h-full rounded-full bg-[#5B86C9] transition-all"
+                        className="h-full rounded-full bg-[#00152F] transition-all"
                         style={{
                           width: `${(completed / listingVerificationCriteria.length) * 100}%`,
                         }}
@@ -461,7 +520,7 @@ export default function ListingApprovals() {
                     </div>
 
                     {/* ADMIN REMARKS */}
-                    <label className="mt-4 block text-xs font-bold text-[#4B6B94]">
+                    <label className="mt-4 block text-sm font-semibold text-[#191C1E]">
                       Admin Remarks {pending ? "(required for rejection)" : ""}
                       <textarea
                         value={record.remarks || ""}
@@ -471,7 +530,7 @@ export default function ListingApprovals() {
                         }
                         placeholder="Enter verification remarks or rejection reason..."
                         rows={2}
-                        className="mt-1.5 w-full rounded-xl border border-[#CFE0F5] bg-white p-2.5 text-xs font-normal text-[#1E3A5F] shadow-xs outline-none placeholder:text-[#7E99B8] focus:ring-2 focus:ring-[#5B86C9]/20 disabled:bg-[#F2F7FD]"
+                        className="mt-1.5 w-full rounded-[10px] border border-[#C4C6CF] bg-white p-2.5 text-sm font-normal text-[#191C1E] outline-none placeholder:text-[#74777F] focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F] disabled:bg-[#F2F4F7]"
                       />
                     </label>
 
@@ -483,7 +542,7 @@ export default function ListingApprovals() {
                             type="button"
                             disabled={!allChecked || busy}
                             onClick={() => handleStatusChange(listing, "approved")}
-                            className="flex items-center gap-1.5 rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4C75B5] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex items-center gap-1.5 rounded-[10px] bg-[#15803D] px-4 py-2 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <FiCheckCircle />
                             {busy ? "Saving..." : "Approve Listing"}
@@ -493,26 +552,44 @@ export default function ListingApprovals() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleStatusChange(listing, "rejected")}
-                            className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-40"
+                            className="flex items-center gap-1.5 rounded-[10px] border border-[#BA1A1A] px-4 py-2 text-sm font-bold text-[#BA1A1A] transition hover:bg-[#FFDAD6]/40 disabled:opacity-40"
                           >
                             <FiXCircle />
                             Reject Listing
                           </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setInspected(listing)}
+                            className={outlineBtn}
+                          >
+                            Inspect Photos
+                          </button>
                         </>
                       ) : (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => handleStatusChange(listing, "pending")}
-                          className="glass-subtle rounded-xl px-4 py-2 text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC] disabled:opacity-40"
-                        >
-                          {busy ? "Saving..." : "Reopen Verification"}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => handleStatusChange(listing, "pending")}
+                            className={outlineBtn}
+                          >
+                            {busy ? "Saving..." : "Reopen Verification"}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setInspected(listing)}
+                            className={`${outlineBtn} text-[#43474E]`}
+                          >
+                            View Photos
+                          </button>
+                        </>
                       )}
                     </div>
 
                     {pending && !allChecked && (
-                      <p className="mt-2.5 text-[11px] text-[#6E8AB0]">
+                      <p className="mt-2.5 text-xs text-[#43474E]">
                         Complete all verification criteria before approving this listing.
                       </p>
                     )}
@@ -522,19 +599,75 @@ export default function ListingApprovals() {
             })}
 
           {!loading && visibleListings.length === 0 && (
-            <div className="glass-panel flex flex-col items-center gap-2.5 rounded-2xl px-6 py-9 text-center">
-              <FiHome className="text-3xl text-[#5B86C9]" />
-              <p className="text-sm font-semibold text-[#5B7A9F]">
-                {filter === "pending"
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-[#C4C6CF]/60 bg-white px-6 py-10 text-center">
+              <FiHome className="text-3xl text-[#43474E]" />
+              <p className="text-base font-bold text-[#191C1E]">
+                {q
+                  ? "No listings match your search"
+                  : filter === "pending"
                   ? "No pending listings."
                   : filter === "approved"
                   ? "No approved listings yet."
                   : "No rejected listings yet."}
               </p>
+              <p className="text-sm text-[#43474E]">
+                Switch tabs or clear your search to see other submissions.
+              </p>
             </div>
           )}
         </div>
       </div>
+
+      {inspected &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#00152F]/60 p-4"
+            onClick={() => setInspected(null)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${inspected.title} photos`}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-5 shadow-lg"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-[#C4C6CF]/40 pb-3">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold text-[#191C1E]">{inspected.title}</h2>
+                  <p className="text-xs text-[#43474E]">
+                    {inspected.owner} • {inspected.address}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspected(null)}
+                  aria-label="Close photos"
+                  className="shrink-0 rounded-full p-1.5 text-xl text-[#43474E] transition hover:bg-[#F2F4F7]"
+                >
+                  <FiX />
+                </button>
+              </div>
+
+              {galleryOf(inspected).length === 0 ? (
+                <p className="py-8 text-center text-sm text-[#43474E]">
+                  No photos were uploaded for this listing.
+                </p>
+              ) : (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {galleryOf(inspected).map((imgUrl, index) => (
+                    <img
+                      key={`${inspected.id}-photo-${index}`}
+                      src={imgUrl}
+                      alt={`${inspected.title} photo ${index + 1}`}
+                      className="h-52 w-full rounded-[10px] border border-[#C4C6CF]/60 object-cover"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </DashboardLayout>
   );
 }

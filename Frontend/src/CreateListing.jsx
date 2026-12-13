@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
-import { FiCheck, FiChevronDown, FiUser } from "react-icons/fi";
-import { Footer } from "./App.jsx";
+import { FiCheck, FiArrowLeft } from "react-icons/fi";
+import DashboardLayout from "./DashboardLayout.jsx";
 import { listingsApi } from "./api.js";
 import ImageUploader from "./ImageUploader.jsx";
 import { getListing, saveListing, newId } from "./listingsStore.js";
+import { publishGate, consumePublish } from "./ownerPlan.js";
 
 const propertyTypes = ["Single Room", "Twin Room", "Shared Room", "Shared Dorm"];
 const rentPeriods = ["Monthly", "Weekly", "Daily"];
@@ -90,18 +91,24 @@ const emptyForm = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm text-[#1E3A5F] shadow-xs outline-none placeholder:text-[#7E99B8] focus:border-[#5B86C9] focus:ring-2 focus:ring-[#5B86C9]/20";
-const labelClass = "mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-[#4C75B5]";
+  "w-full rounded-[10px] border border-[#C4C6CF] bg-white px-3.5 py-2.5 text-sm text-[#191C1E] outline-none transition-colors placeholder:text-[#74777F] focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]";
+const labelClass = "mb-1.5 block text-xs font-semibold text-[#191C1E]";
+const sectionClass =
+  "flex flex-col gap-4 rounded-xl border border-[#C4C6CF]/60 bg-white p-6 shadow-sm";
+const sectionTitle =
+  "border-b border-[#C4C6CF]/40 pb-2 text-lg font-bold text-[#00152F]";
+const outlineBtn =
+  "inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#C4C6CF] bg-white px-5 py-2.5 text-sm font-bold text-[#191C1E] transition hover:bg-[#F2F4F7]";
 
 function Checkbox({ label, checked, onChange }) {
   return (
-    <label className="glass-subtle flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#8AB0E6] hover:bg-[#EAF3FC]">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#C4C6CF]/60 bg-[#F2F4F7]/40 p-3 text-xs font-semibold text-[#191C1E] transition hover:border-[#00152F]/40">
       <span className="relative h-4 w-4 shrink-0">
         <input
           type="checkbox"
           checked={checked}
           onChange={onChange}
-          className="peer h-full w-full cursor-pointer appearance-none rounded border border-[#A4C4EE] bg-white checked:border-[#5B86C9] checked:bg-[#5B86C9]"
+          className="peer h-full w-full cursor-pointer appearance-none rounded border border-[#74777F] bg-white checked:border-[#00152F] checked:bg-[#00152F]"
         />
         <FiCheck className="pointer-events-none absolute inset-0 m-auto hidden text-[10px] text-white peer-checked:block" />
       </span>
@@ -124,8 +131,9 @@ export default function CreateListing() {
   const initialListing = location.state?.listing ?? (isTesting && id ? getListing(id) : null);
   const isEditing = Boolean(id || initialListing);
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(location.state?.notice ?? "");
+  // Is the listing being edited still a draft? (unknown status => treated as already live, never gated)
+  const [isDraft, setIsDraft] = useState(Boolean(initialListing && /draft|inactive/i.test(String(initialListing.status ?? ""))));
   const [loadingExisting, setLoadingExisting] = useState(!isTesting && Boolean(id) && !location.state?.listing);
   const [images, setImages] = useState(initialListing ? toImages(initialListing) : []);
   const [form, setForm] = useState(initialListing ? toFormValues(initialListing) : emptyForm);
@@ -140,6 +148,7 @@ export default function CreateListing() {
         if (!active) return;
         setForm(toFormValues(item));
         setImages(toImages(item));
+        setIsDraft(/draft|inactive/i.test(String(item.status ?? "")));
       })
       .catch((err) => {
         if (!active) return;
@@ -161,13 +170,16 @@ export default function CreateListing() {
       [field]: f[field].includes(value) ? f[field].filter((v) => v !== value) : [...f[field], value],
     }));
 
-  function logout() {
-    localStorage.removeItem("user");
-    navigate("/login");
-  }
-
   async function save(status) {
     setMessage("");
+
+    // Plan rules (frontend only): first listing is free, otherwise a plan must cover it.
+    const needsCheck = status === "published" && (!isEditing || isDraft);
+    const gate = needsCheck ? publishGate() : null;
+    const payFirst = gate === "payment";
+    const effStatus = payFirst ? "draft" : status; // save as a draft, then go pay
+    const payPath = (listingId) =>
+      `${isTesting ? "/test-owner-payment" : "/owner-payment"}?plan=basic${listingId ? `&listing=${listingId}` : ""}`;
 
     if (isTesting) {
       const savedLocally = saveListing({
@@ -177,7 +189,7 @@ export default function CreateListing() {
         place: form.address,
         price: `Rs. ${Number(form.rent || 0).toLocaleString()}/ ${periodWord[form.rentPeriod] ?? "month"}`,
         status:
-          status === "draft"
+          effStatus === "draft"
             ? "Inactive"
             : ["Occupied", "Featured"].includes(initialListing?.status) ? initialListing.status : "Active",
         createdAt: initialListing?.createdAt ?? new Date().toISOString(),
@@ -186,6 +198,11 @@ export default function CreateListing() {
       });
       if (!savedLocally) {
         setMessage("Could not save. Try fewer or smaller pictures.");
+        return;
+      }
+      if (gate) consumePublish(gate);
+      if (payFirst) {
+        navigate(payPath(initialListing?.id ?? id ?? null));
         return;
       }
       setMessage(
@@ -203,7 +220,7 @@ export default function CreateListing() {
     Object.entries(form).forEach(([key, value]) =>
       data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
     );
-    data.append("status", status);
+    data.append("status", effStatus);
     if (isEditing) {
       const existingImages = images.filter((img) => !img.file && img.url).map((img) => img.url);
       data.append("existingImages", JSON.stringify(existingImages));
@@ -214,6 +231,11 @@ export default function CreateListing() {
       const targetId = id ?? initialListing?.id;
       if (isEditing && targetId) {
         await listingsApi.update(targetId, data);
+        if (payFirst) {
+          navigate(payPath(targetId));
+          return;
+        }
+        if (gate) consumePublish(gate);
         setMessage(
           status === "draft"
             ? "Draft saved successfully."
@@ -221,7 +243,12 @@ export default function CreateListing() {
         );
         if (status === "published") setTimeout(() => navigate(home), 1500);
       } else {
-        await listingsApi.create(data);
+        const created = await listingsApi.create(data);
+        if (payFirst) {
+          navigate(payPath(created?.id ?? created?._id ?? created?.listing?.id ?? created?.data?.id ?? null));
+          return;
+        }
+        if (gate) consumePublish(gate);
         setMessage(
           status === "published"
             ? "Listing published! Delivered to Admin for approval."
@@ -235,152 +262,165 @@ export default function CreateListing() {
   }
 
   return (
-    <div className="app-bg flex min-h-screen flex-col text-[#1E3A5F]">
-      {/* Top bar */}
-      <header className="pastel-blue-surface border-x-0 border-t-0 text-white">
-        <div className="mx-auto flex w-full max-w-[1140px] flex-wrap items-center justify-between gap-3 px-5 py-3 md:px-8">
-          <div className="flex flex-wrap items-center gap-5 md:gap-8">
-            <Link to={home}>
-              <img src="/images/logo.png" alt="boarding.lk" className="h-[40px] w-auto object-contain md:h-[44px]" />
-            </Link>
-            <h1 className="text-xl font-extrabold text-white md:text-2xl">
-              {isEditing ? "Edit Listing" : "Create New Listing"}
+    <DashboardLayout role="owner">
+      <div className="max-w-5xl">
+        {/* Page header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-[#191C1E]">
+              {isEditing ? "Edit Listing" : "Add New Listing"}
             </h1>
+            <p className="text-sm text-[#43474E]">
+              Publish verified room details, photos, facilities, and location
+            </p>
           </div>
-
-          <div className="relative">
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-expanded={menuOpen}
-              className="flex items-center gap-2.5 rounded-full border border-white/25 bg-white/15 py-1 pl-1 pr-3"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#4C75B5] shadow-xs">
-                <FiUser className="text-sm" />
-              </span>
-              <span className="text-xs font-bold text-white">Owner</span>
-              <FiChevronDown className="text-xs text-white/90" />
-            </button>
-            {menuOpen && (
-              <div className="glass-panel absolute right-0 z-10 mt-2 w-40 overflow-hidden rounded-xl bg-white/95 text-[#1E3A5F] shadow-lg">
-                <Link to={home} className="block px-3.5 py-2 text-xs font-medium hover:bg-[#EAF3FC]">My Home</Link>
-                <button onClick={logout} className="block w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50">Logout</button>
-              </div>
-            )}
-          </div>
+          <Link to={home} className={`${outlineBtn} text-[#00152F]`}>
+            <FiArrowLeft aria-hidden="true" />
+            Back to Overview
+          </Link>
         </div>
-      </header>
 
-      {/* Form */}
-      <main className="mx-auto w-full max-w-[1140px] flex-1 px-5 py-6 md:px-8">
-        {loadingExisting ? (
-          <div className="glass-panel rounded-2xl p-6 text-center text-sm text-[#5B7A9F]">Loading listing...</div>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              save("published");
-            }}
-            className="glass-panel grid gap-x-8 gap-y-5 rounded-2xl p-5 md:grid-cols-2 md:p-7"
-          >
-            {/* Left column */}
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="title" className={labelClass}>Title</label>
-                <input id="title" value={form.title} onChange={update("title")} required className={inputClass} />
-              </div>
-              <div>
-                <label htmlFor="address" className={labelClass}>Boarding Map Location</label>
-                <input id="address" value={form.address} onChange={update("address")} placeholder="Address" required className={inputClass} />
-              </div>
-              <div>
-                <label htmlFor="description" className={labelClass}>Description</label>
-                <textarea id="description" rows={3} value={form.description} onChange={update("description")} className={inputClass} />
-              </div>
-
-              <fieldset className="pt-1">
-                <legend className={labelClass}>Facilities</legend>
-                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {facilityOptions.map((f) => (
-                    <Checkbox key={f} label={f} checked={form.facilities.includes(f)} onChange={() => toggle("facilities", f)} />
-                  ))}
-                </div>
-              </fieldset>
-
-              <Link
-                to={home}
-                className="glass-subtle mt-2 inline-block rounded-xl px-6 py-2 text-center text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC]"
-              >
-                Back
-              </Link>
+        <div className="mt-6">
+          {loadingExisting ? (
+            <div className="rounded-xl border border-[#C4C6CF]/60 bg-white p-6 text-center text-sm text-[#43474E]">
+              Loading listing...
             </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                save("published");
+              }}
+              className="flex flex-col gap-6"
+            >
+              {/* 1. Property details */}
+              <section className={sectionClass}>
+                <h2 className={sectionTitle}>1. Property Details &amp; Description</h2>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="md:col-span-2">
+                    <label htmlFor="title" className={labelClass}>Boarding Name</label>
+                    <input
+                      id="title"
+                      value={form.title}
+                      onChange={update("title")}
+                      placeholder="e.g., Wijerama Heights Residence"
+                      required
+                      className={inputClass}
+                    />
+                  </div>
 
-            {/* Right column */}
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="type" className={labelClass}>Property Type</label>
-                <select id="type" value={form.propertyType} onChange={update("propertyType")} className={inputClass}>
-                  {propertyTypes.map((t) => <option key={t}>{t}</option>)}
-                </select>
-              </div>
+                  <fieldset className="md:col-span-2">
+                    <legend className={labelClass}>Gender preference</legend>
+                    <div className="flex flex-wrap gap-3">
+                      {genderOptions.map((g) => (
+                        <Checkbox key={g} label={g} checked={form.genderPreference.includes(g)} onChange={() => toggle("genderPreference", g)} />
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-xs text-[#43474E]">Leave both unticked, or tick both, if anyone can apply.</p>
+                  </fieldset>
 
-              <div>
-                <label htmlFor="rent" className={labelClass}>Rent (Rs.)</label>
-                <div className="flex gap-2.5">
+                  <div className="md:col-span-2">
+                    <label htmlFor="description" className={labelClass}>Property Description</label>
+                    <textarea
+                      id="description"
+                      rows={3}
+                      value={form.description}
+                      onChange={update("description")}
+                      placeholder="Describe room size, study furniture, security, and walking distance to campus..."
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* 2. Room type, pricing */}
+              <section className={sectionClass}>
+                <h2 className={sectionTitle}>2. Room Types, Pricing &amp; Availability</h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div>
+                    <label htmlFor="type" className={labelClass}>Room Type</label>
+                    <select id="type" value={form.propertyType} onChange={update("propertyType")} className={inputClass}>
+                      {propertyTypes.map((t) => <option key={t}>{t}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="rent" className={labelClass}>Rent (Rs.)</label>
+                    <input
+                      id="rent"
+                      type="number"
+                      min="0"
+                      value={form.rent}
+                      onChange={update("rent")}
+                      placeholder="15000"
+                      required
+                      className={`${inputClass} tabular-nums`}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="period" className={labelClass}>Rent Period</label>
+                    <select id="period" value={form.rentPeriod} onChange={update("rentPeriod")} className={inputClass}>
+                      {rentPeriods.map((p) => <option key={p}>{p}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+              {/* 3. Facilities */}
+              <section className={sectionClass}>
+                <h2 className={sectionTitle}>3. Available Facilities</h2>
+                <fieldset>
+                  <legend className="sr-only">Facilities</legend>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {facilityOptions.map((f) => (
+                      <Checkbox key={f} label={f} checked={form.facilities.includes(f)} onChange={() => toggle("facilities", f)} />
+                    ))}
+                  </div>
+                </fieldset>
+              </section>
+
+              {/* 4. Photos & location */}
+              <section className={sectionClass}>
+                <h2 className={sectionTitle}>4. Boarding Photographs &amp; Location</h2>
+                <div>
+                  <p className={labelClass}>Upload images</p>
+                  <ImageUploader images={images} onChange={setImages} />
+                </div>
+                <div>
+                  <label htmlFor="address" className={labelClass}>Street Address</label>
                   <input
-                    id="rent"
-                    type="number"
-                    min="0"
-                    value={form.rent}
-                    onChange={update("rent")}
-                    placeholder="Amount"
+                    id="address"
+                    value={form.address}
+                    onChange={update("address")}
+                    placeholder="e.g., 18/A Soratha Mawatha, Gangodawila, Nugegoda"
                     required
                     className={inputClass}
                   />
-                  <select aria-label="Rent period" value={form.rentPeriod} onChange={update("rentPeriod")} className={`${inputClass} max-w-[140px]`}>
-                    {rentPeriods.map((p) => <option key={p}>{p}</option>)}
-                  </select>
+                </div>
+              </section>
+
+              {/* Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {message ? (
+                  <p role="status" className="rounded-[10px] border border-[#86EFAC] bg-[#DCFCE7] px-4 py-2 text-sm font-semibold text-[#14532D]">
+                    {message}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <Link to={home} className={outlineBtn}>Cancel</Link>
+                  <button type="button" onClick={() => save("draft")} className={outlineBtn}>
+                    Save as Draft
+                  </button>
+                  <button className="rounded-[10px] bg-[#00152F] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#0F2A4A]">
+                    {isEditing ? "Save Changes" : "Add & Publish Listing"}
+                  </button>
                 </div>
               </div>
-
-              <fieldset className="pt-1">
-                <legend className={labelClass}>Gender preference</legend>
-                <div className="mt-2 flex flex-wrap gap-3">
-                  {genderOptions.map((g) => (
-                    <Checkbox key={g} label={g} checked={form.genderPreference.includes(g)} onChange={() => toggle("genderPreference", g)} />
-                  ))}
-                </div>
-                <p className="mt-1.5 text-[11px] text-[#6E8AB0]">Leave both unticked, or tick both, if anyone can apply.</p>
-              </fieldset>
-
-              <div>
-                <p className={labelClass}>Upload images</p>
-                <ImageUploader images={images} onChange={setImages} />
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => save("draft")}
-                  className="glass-subtle flex-1 rounded-xl px-5 py-2.5 text-xs font-bold text-[#4C75B5] transition hover:bg-[#EAF3FC]"
-                >
-                  Save as Draft
-                </button>
-                <button className="flex-1 rounded-xl bg-[#5B86C9] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]">
-                  {isEditing ? "Save Changes" : "Publish"}
-                </button>
-              </div>
-
-              {message && (
-                <p role="status" className="rounded-xl border border-[#CFE0F5] bg-[#EAF3FC] px-3.5 py-2.5 text-xs font-semibold text-[#1E3A5F]">
-                  {message}
-                </p>
-              )}
-            </div>
-          </form>
-        )}
-      </main>
-
-      <Footer />
-    </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </DashboardLayout>
   );
 }

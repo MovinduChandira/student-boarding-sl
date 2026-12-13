@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FiHeart, FiMapPin } from "react-icons/fi";
+import { MdFavoriteBorder } from "react-icons/md";
+import { FiHome } from "react-icons/fi";
 
 import DashboardLayout from "./DashboardLayout.jsx";
 import { allListings } from "./listingsData.js";
 import { listingsApi } from "./api.js";
+import { genderOf, distanceTextOf, priceOf } from "./AllListingsContent.jsx";
 
 import {
   useFavourites,
@@ -81,9 +83,9 @@ export default function StudentFavourites() {
     )
   );
 
-  const homePath = isTesting
-    ? "/test-student"
-    : "/student-home";
+  const listingsPath = isTesting
+    ? "/test-student-listings"
+    : "/student-listings";
 
   const detailsPath = isTesting
     ? "/test-boarding-details"
@@ -101,109 +103,134 @@ export default function StudentFavourites() {
 
   return (
     <DashboardLayout role="student">
-      <section className="mx-auto min-h-[500px] max-w-[920px]">
-        <h1 className="mb-5 text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          My Favourites ({favourites.length})
-        </h1>
+      {/* TOP BAR */}
+      <div className="-mx-5 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
+        <div className="min-w-0">
+          <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
+            Saved Wishlist
+          </h1>
+          <p className="truncate text-xs text-[#43474E]">
+            Compare shortlisted boarding places near USJ
+          </p>
+        </div>
 
+        <Link
+          to={listingsPath}
+          className="flex shrink-0 items-center gap-2 rounded bg-[#00152F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A] sm:text-sm"
+        >
+          <FiHome size={15} />
+          All Listings
+        </Link>
+      </div>
+
+      <section className="max-w-6xl">
         {usingDemoData && (
-          <p className="glass-subtle mb-4 inline-block rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#3D608C]">
+          <p className="mb-4 inline-block rounded-full bg-[#F2F4F7] px-3.5 py-1.5 text-xs font-semibold text-[#43474E]">
             Showing sample listings for frontend testing.
           </p>
         )}
 
         {loading && (
-          <div className="glass-card mb-4 rounded-2xl p-5 text-sm text-[#4A6587]">
+          <div className="mb-4 rounded-md border border-[#C4C6CF]/60 bg-white p-5 text-sm text-[#43474E]">
             Loading favourites...
           </div>
         )}
 
         {error && (
-          <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700">
+          <div className="mb-4 rounded-md border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
             {error}
           </div>
         )}
 
         {!loading && !error && favourites.length === 0 && (
-          <div className="glass-panel rounded-2xl p-8 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F1FD]">
-              <FiHeart size={22} className="text-[#5B86C9]" />
-            </div>
-
-            <h2 className="text-lg font-bold text-[#1E3A5F]">No favourites yet</h2>
-
-            <p className="mt-1.5 text-xs text-[#4A6587]">
-              Click the heart icon on a boarding to add it to your favourites.
+          <div className="flex flex-col items-center gap-2 rounded-md border border-[#C4C6CF]/60 bg-white p-12 text-center">
+            <MdFavoriteBorder className="text-5xl text-[#74777F]" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-[#191C1E]">
+              Your wishlist is empty
+            </h2>
+            <p className="text-sm text-[#43474E]">
+              Save boarding places while browsing to compare prices and
+              facilities here.
             </p>
-
             <Link
-              to={homePath}
-              className="mt-5 inline-block rounded-xl bg-[#5B86C9] px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
+              to={listingsPath}
+              className="mt-2 rounded bg-[#00152F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
             >
-              Browse Listings
+              Browse All Listings
             </Link>
           </div>
         )}
 
         {/* FAVOURITE LISTINGS */}
-        <div className="space-y-4">
-          {favourites.map((listing) => (
-            <article
-              key={listing.id}
-              className="glass-card relative flex flex-col gap-4 rounded-2xl p-4 transition hover:border-[#93C5FD] sm:flex-row sm:items-center"
-            >
-              <Link
-                to={`${detailsPath}/${encodeURIComponent(listing.id)}`}
-                state={{
-                  listing,
-                  from: location.pathname,
-                }}
-                className="shrink-0 overflow-hidden rounded-xl"
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {favourites.map((listing) => {
+            const name = listing.title || listing.type;
+            const gender = genderOf(listing);
+            const distance = distanceTextOf(listing);
+            const to = `${detailsPath}/${encodeURIComponent(listing.id)}`;
+
+            return (
+              <article
+                key={listing.id}
+                className="flex h-full flex-col overflow-hidden rounded-md border border-[#C4C6CF]/60 bg-white shadow-sm"
               >
-                <img
-                  src={listing.img}
-                  alt={listing.title || listing.type}
-                  className="h-32 w-full rounded-xl object-cover transition duration-300 hover:scale-105 sm:w-36"
-                />
-              </Link>
-
-              <div className="flex-1 pr-9">
-                <h2 className="text-base font-bold text-[#1E3A5F] md:text-lg">
-                  {listing.type}
-                </h2>
-
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#4A6587]">
-                  <FiMapPin className="shrink-0 text-[#5B86C9]" />
-                  {listing.place}
-                </p>
-
-                <p className="mt-2 text-sm font-extrabold text-[#4B75BA]">
-                  {listing.price}
-                </p>
-
                 <Link
-                  to={`${detailsPath}/${encodeURIComponent(listing.id)}`}
-                  state={{
-                    listing,
-                    from: location.pathname,
-                  }}
-                  className="mt-3 inline-block rounded-xl bg-[#5B86C9] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
+                  to={to}
+                  state={{ listing, from: location.pathname }}
+                  className="relative block aspect-[4/3] bg-[#ECEEF1]"
                 >
-                  View details
+                  <img
+                    src={listing.img}
+                    alt={name}
+                    className="h-full w-full object-cover"
+                  />
+                  {gender && (
+                    <span className="absolute right-3 top-3 rounded-full bg-[#00152F] px-2.5 py-1 text-xs font-semibold text-white">
+                      {gender}
+                    </span>
+                  )}
                 </Link>
-              </div>
 
-              <button
-                type="button"
-                onClick={() => removeFavourite(listing.id)}
-                title="Remove from favourites"
-                aria-label={`Remove ${listing.title || listing.type} from favourites`}
-                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500 transition hover:scale-110"
-              >
-                <FiHeart size={15} className="fill-rose-500 text-rose-500" />
-              </button>
-            </article>
-          ))}
+                <div className="flex flex-1 flex-col gap-2 p-6">
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#191C1E]">
+                      {name}
+                    </h2>
+                    <p className="text-xs text-[#43474E]">{listing.place}</p>
+                  </div>
+
+                  <div className="flex items-baseline justify-between pt-1">
+                    <span className="text-lg font-semibold tabular-nums text-[#00152F]">
+                      LKR {priceOf(listing).toLocaleString()}/mo
+                    </span>
+                    {distance && (
+                      <span className="text-xs tabular-nums text-[#43474E]">
+                        {distance}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-auto flex items-center gap-2 border-t border-[#C4C6CF]/40 pt-4">
+                    <Link
+                      to={to}
+                      state={{ listing, from: location.pathname }}
+                      className="flex-1 rounded bg-[#00152F] py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
+                    >
+                      View Details
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => removeFavourite(listing.id)}
+                      aria-label={`Remove ${name} from wishlist`}
+                      className="rounded border border-[#BA1A1A]/40 px-3 py-2 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
     </DashboardLayout>

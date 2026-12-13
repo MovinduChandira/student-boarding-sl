@@ -104,77 +104,93 @@ export default function OwnerHome() {
       behavior: "smooth",
     });
 
-  return (
-    <DashboardLayout role="owner">
-      <form
-        onSubmit={(event) => event.preventDefault()}
-        className="flex max-w-[760px] flex-wrap gap-2.5"
-      >
-        <label className="glass-panel flex min-w-[200px] flex-1 items-center gap-2.5 rounded-xl px-3.5 py-2 text-[#1E3A5F]">
-          <FiSearch className="shrink-0 text-base text-[#5B86C9]" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search my listing or general listings..."
-            aria-label="Search listings"
-            className="w-full bg-transparent text-sm text-[#1E3A5F] outline-none placeholder:text-[#7E99B8]"
-          />
-        </label>
-        <button
-          type="submit"
-          className="rounded-xl bg-[#5B86C9] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
-        >
-          Search Listings
-        </button>
-      </form>
+  const emptyBox =
+    "rounded-lg border border-[#C4C6CF]/60 bg-white p-5 text-sm text-[#43474E]";
+  const errorBox =
+    "mb-3 rounded border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700";
+  const noteClass =
+    "mb-3 inline-block rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]";
+  const circleBtn =
+    "flex h-9 w-9 items-center justify-center rounded-full border border-[#C4C6CF]/60 bg-white text-[#43474E] shadow-sm transition hover:border-[#00152F]/40 hover:text-[#00152F]";
 
-      <div className="mb-4 mt-7 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          My Listings
-        </h2>
+  // Search bar shown in the top band of the page, as in the design
+  const searchBar = (
+    <form
+      onSubmit={(event) => event.preventDefault()}
+      className="flex items-center gap-2.5"
+    >
+      <label className="relative flex-1">
+        <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-[#43474E]" />
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search my listings or general listings..."
+          aria-label="Search listings"
+          className="w-full rounded-full border border-[#C4C6CF]/60 bg-[#F2F4F7] py-2 pl-10 pr-4 text-base text-[#191C1E] outline-none transition-colors placeholder:text-[#43474E] focus:border-[#00152F] focus:bg-white focus:ring-1 focus:ring-[#00152F]"
+        />
+      </label>
+      <button
+        type="submit"
+        className="shrink-0 rounded-full bg-[#00152F] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#0F2A4A]"
+      >
+        Search Listings
+      </button>
+    </form>
+  );
+
+  return (
+    <DashboardLayout role="owner" header={searchBar}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-2xl font-bold text-[#191C1E]">My Listings</h2>
+            <span className="rounded-full bg-[#ECEEF1] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#43474E]">
+              {mine.length}
+            </span>
+          </div>
+          <p className="text-sm text-[#43474E]">
+            Manage your active and pending boarding rooms
+          </p>
+        </div>
 
         <div className="flex items-center gap-2.5">
           <Link
             to={isTesting ? "/test-create-listing" : "/create-listing"}
-            className="rounded-xl bg-[#5B86C9] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4C75B5]"
+            className="rounded-full bg-[#00152F] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0F2A4A]"
           >
-            + Add New Listings
+            + Add New Listing
           </Link>
           <button
             type="button"
             onClick={() => scrollBy(-1)}
             aria-label="Previous listings"
-            className="glass-card flex h-8 w-8 items-center justify-center rounded-full text-[#5B86C9] transition hover:bg-[#5B86C9] hover:text-white"
+            className={circleBtn}
           >
-            <FiChevronLeft size={17} />
+            <FiChevronLeft size={18} />
           </button>
           <button
             type="button"
             onClick={() => scrollBy(1)}
             aria-label="Next listings"
-            className="glass-card flex h-8 w-8 items-center justify-center rounded-full text-[#5B86C9] transition hover:bg-[#5B86C9] hover:text-white"
+            className={circleBtn}
           >
-            <FiChevronRight size={17} />
+            <FiChevronRight size={18} />
           </button>
         </div>
       </div>
 
       {mineDemo && (
-        <p className="glass-subtle mb-3 inline-block rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#4C75B5]">
+        <p className={noteClass}>
           Showing sample listings for frontend testing.
         </p>
       )}
-      {mineLoading && <p className="mb-3 text-xs text-[#5B7A9F]">Loading listings...</p>}
-      {mineError && (
-        <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
-          {mineError}
-        </p>
-      )}
+      {mineLoading && <p className="mb-3 text-sm text-[#43474E]">Loading listings...</p>}
+      {mineError && <p className={errorBox}>{mineError}</p>}
 
       {visibleMine.length === 0 ? (
         !mineLoading &&
         !mineError && (
-          <div className="glass-card rounded-2xl p-5 text-sm text-[#5B7A9F]">
+          <div className={emptyBox}>
             You have no listings matching this search.
           </div>
         )
@@ -191,28 +207,33 @@ export default function OwnerHome() {
         </div>
       )}
 
-      <div className="mb-4 mt-8">
-        <h2 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-          All Listings
-        </h2>
+      <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-[#191C1E]">All Listings</h2>
+          <p className="text-sm text-[#43474E]">
+            Verified student boardings available near campus
+          </p>
+        </div>
+        <Link
+          to="/all-listings"
+          className="inline-flex items-center gap-1 text-sm font-bold text-[#00152F] hover:underline"
+        >
+          View All <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       {allDemo && (
-        <p className="glass-subtle mb-3 inline-block rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#4C75B5]">
+        <p className={noteClass}>
           Showing sample listings for frontend testing.
         </p>
       )}
-      {allLoading && <p className="mb-3 text-xs text-[#5B7A9F]">Loading listings...</p>}
-      {allError && (
-        <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
-          {allError}
-        </p>
-      )}
+      {allLoading && <p className="mb-3 text-sm text-[#43474E]">Loading listings...</p>}
+      {allError && <p className={errorBox}>{allError}</p>}
 
       {visibleAll.length === 0 ? (
         !allLoading &&
         !allError && (
-          <div className="glass-card rounded-2xl p-5 text-sm text-[#5B7A9F]">
+          <div className={emptyBox}>
             No listings match your search. Try a different location or room type.
           </div>
         )
