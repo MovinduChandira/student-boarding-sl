@@ -1,5 +1,6 @@
 import { query, withTransaction } from "../db.js";
 import { ROLES, isEmail, normaliseEmail, normalisePhone } from "../utils/validators.js";
+import { buildOwnerPlanSummary } from "./ownerPlan.controller.js";
 
 const YEAR_MAP_TO_STRING = {
   1: "1st Year",
@@ -86,6 +87,8 @@ export async function getProfile(req, res) {
         ? "rejected"
         : "pending";
 
+    const planSummary = await withTransaction((client) => buildOwnerPlanSummary(client, userId));
+
     return res.json({
       role: "owner",
       name: user.full_name || "",
@@ -96,7 +99,13 @@ export async function getProfile(req, res) {
       verified: verificationStatus === "verified",
       verificationStatus,
       verificationRemarks: op.verification_remarks || "",
-      plan: "Basic Plan",
+      plan: planSummary.planLabel,
+      selectedPlan: planSummary.selectedPlan,
+      freeListingUsed: planSummary.freeListingUsed,
+      autoRenew: planSummary.autoRenew,
+      planEndsAt: planSummary.activeSubscription?.endDate || null,
+      plans: planSummary.plans,
+      billing: planSummary.billing,
     });
   }
 
@@ -195,6 +204,7 @@ export async function updateProfile(req, res) {
     } else if (userRole === ROLES.OWNER) {
       const nic = req.body.nic ? String(req.body.nic).trim() : null;
       const location = req.body.location ? String(req.body.location).trim() : null;
+      const requestedPlanRaw = req.body.plan ? String(req.body.plan).trim().toLowerCase() : "";
 
       // Ensure owner_profile exists
       const profExists = await client.query(
@@ -213,6 +223,20 @@ export async function updateProfile(req, res) {
           `INSERT INTO owner_profile (user_id, nic_number, business_address, free_listing_used, created_at)
            VALUES ($1, COALESCE($2, 'UNKNOWN'), $3, false, now())`,
           [userId, nic, location]
+        );
+      }
+
+      if (requestedPlanRaw.includes("basic")) {
+        await client.query(
+          `UPDATE owner_profile SET selected_plan = 'basic', auto_renew = false WHERE user_id = $1`,
+          [userId]
+        );
+        await client.query(
+          `UPDATE owner_plan op
+           SET auto_renew = false
+           FROM owner_profile p
+           WHERE op.owner_id = p.owner_id AND p.user_id = $1 AND lower(coalesce(op.status, '')) = 'active'`,
+          [userId]
         );
       }
     }

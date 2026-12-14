@@ -98,3 +98,54 @@ export const adminUsersApi = {
 export const adminDashboardApi = {
   get: () => api("/admin/dashboard"),
 };
+
+export const ownerPlanApi = {
+  getPlans: () => api("/owner/plans"),
+  selectPlan: (plan) =>
+    api("/owner/plans/select", {
+      method: "POST",
+      body: { plan },
+    }),
+  getBilling: () => api("/owner/billing"),
+  updateBilling: (data) =>
+    api("/owner/billing", {
+      method: "PUT",
+      body: data,
+    }),
+  checkout: (payload) =>
+    api("/owner/payments/checkout", {
+      method: "POST",
+      body: payload,
+    }),
+};
+
+export const adminPaymentsApi = {
+  getAll: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status && params.status !== "all") qs.set("status", params.status);
+    if (params.planType && params.planType !== "all") qs.set("planType", params.planType);
+    if (params.q) qs.set("q", params.q);
+    const query = qs.toString();
+    return api(`/admin/payments${query ? `?${query}` : ""}`);
+  },
+  updatePayment: (paymentId, action) =>
+    api(`/admin/payments/${encodeURIComponent(paymentId)}`, {
+      method: "PATCH",
+      body: { action },
+    }),
+  refund: (paymentId, amount, reason) =>
+    api(`/admin/payments/${encodeURIComponent(paymentId)}/refund`, {
+      method: "POST",
+      body: { amount, reason },
+    }),
+  updatePlan: (planId, data) =>
+    api(`/admin/payments/plans/${encodeURIComponent(planId)}`, {
+      method: "PATCH",
+      body: data,
+    }),
+  updateSubscription: (ownerPlanId, data) =>
+    api(`/admin/payments/subscriptions/${encodeURIComponent(ownerPlanId)}`, {
+      method: "PATCH",
+      body: data,
+    }),
+};

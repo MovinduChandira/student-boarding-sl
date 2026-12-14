@@ -16,12 +16,13 @@ import AboutContact from "./AboutContact";
 import InquiriesOccupancy from "./InquiriesOccupancy.jsx";
 import OwnerReviews from "./OwnerReviews.jsx";
 import OwnerListingPlans from "./OwnerListingPlans.jsx";
+import OwnerBilling from "./OwnerBilling.jsx";
 import StudentMessagesReviews from "./StudentMessagesReviews.jsx";
 import StudentReports from "./StudentReports.jsx";
 import ListingPlans from "./ListingPlans";
-import PaymentDetails from "./PaymentDetails";
 import OwnerPayment from "./OwnerPayment.jsx";
 import ChoosePlan from "./ChoosePlan.jsx";
+import AdminPayments from "./AdminPayments.jsx";
 
 
 
@@ -153,14 +154,6 @@ createRoot(document.getElementById("root")).render(
     </RequireRole>
   }
 />
-<Route
-  path="/owner-payment"
-  element={
-    <RequireRole role="owner">
-      <PaymentDetails />
-    </RequireRole>
-  }
-/>
 
 <Route path="/admin-report" element={<RequireRole role="admin"><AdminReport /></RequireRole>} />
 
@@ -178,7 +171,6 @@ createRoot(document.getElementById("root")).render(
 <Route path="/test-choose-plan" element={<ChoosePlan />} />
 {/* Unguarded: for looking at the design only */}
 <Route path="/test-owner-plans" element={<ListingPlans freeListingAvailable />} />
-<Route path="/test-owner-payment" element={<PaymentDetails />} />
 
        <Route
   path="/owner-inquiries"
@@ -215,6 +207,15 @@ createRoot(document.getElementById("root")).render(
     </RequireRole>
   }
 />
+<Route
+  path="/owner-billing"
+  element={
+    <RequireRole role="owner">
+      <OwnerBilling />
+    </RequireRole>
+  }
+/>
+<Route path="/test-owner-billing" element={<OwnerBilling />} />
 <Route
   path="/student-listings"
   element={
@@ -423,6 +424,20 @@ createRoot(document.getElementById("root")).render(
         <Route
           path="/test-users"
           element={<AdminUsers />}
+        />
+
+        <Route
+          path="/admin-payments"
+          element={
+            <RequireRole role="admin">
+              <AdminPayments />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/test-admin-payments"
+          element={<AdminPayments />}
         />
 
         {/* SALHA'S CREATE LISTING */}

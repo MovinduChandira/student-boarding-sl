@@ -173,15 +173,16 @@ export default function CreateListing() {
   async function save(status) {
     setMessage("");
 
-    // Plan rules (frontend only): first listing is free, otherwise a plan must cover it.
-    const needsCheck = status === "published" && (!isEditing || isDraft);
-    const gate = needsCheck ? publishGate() : null;
-    const payFirst = gate === "payment";
-    const effStatus = payFirst ? "draft" : status; // save as a draft, then go pay
     const payPath = (listingId) =>
       `${isTesting ? "/test-owner-payment" : "/owner-payment"}?plan=basic${listingId ? `&listing=${listingId}` : ""}`;
 
     if (isTesting) {
+      // Demo-only plan gating on /test- routes
+      const needsCheck = status === "published" && (!isEditing || isDraft);
+      const gate = needsCheck ? publishGate() : null;
+      const payFirst = gate === "payment";
+      const effStatus = payFirst ? "draft" : status;
+
       const savedLocally = saveListing({
         ...form,
         id: initialListing?.id ?? id ?? newId(),
@@ -220,7 +221,7 @@ export default function CreateListing() {
     Object.entries(form).forEach(([key, value]) =>
       data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
     );
-    data.append("status", effStatus);
+    data.append("status", status);
     if (isEditing) {
       const existingImages = images.filter((img) => !img.file && img.url).map((img) => img.url);
       data.append("existingImages", JSON.stringify(existingImages));
@@ -230,29 +231,30 @@ export default function CreateListing() {
     try {
       const targetId = id ?? initialListing?.id;
       if (isEditing && targetId) {
-        await listingsApi.update(targetId, data);
-        if (payFirst) {
-          navigate(payPath(targetId));
+        const res = await listingsApi.update(targetId, data);
+        if (res?.requiresPayment) {
+          navigate(payPath(res.listing?.listing_id ?? targetId));
           return;
         }
-        if (gate) consumePublish(gate);
         setMessage(
-          status === "draft"
-            ? "Draft saved successfully."
-            : "Changes saved! Listing sent to Admin for verification."
+          res?.message ||
+            (status === "draft"
+              ? "Draft saved successfully."
+              : "Changes saved! Listing sent to Admin for verification.")
         );
         if (status === "published") setTimeout(() => navigate(home), 1500);
       } else {
-        const created = await listingsApi.create(data);
-        if (payFirst) {
-          navigate(payPath(created?.id ?? created?._id ?? created?.listing?.id ?? created?.data?.id ?? null));
+        const res = await listingsApi.create(data);
+        const createdId = res?.listing?.listing_id ?? res?.id ?? null;
+        if (res?.requiresPayment) {
+          navigate(payPath(createdId));
           return;
         }
-        if (gate) consumePublish(gate);
         setMessage(
-          status === "published"
-            ? "Listing published! Delivered to Admin for approval."
-            : "Draft saved successfully."
+          res?.message ||
+            (status === "published"
+              ? "Listing published! Delivered to Admin for approval."
+              : "Draft saved successfully.")
         );
         if (status === "published") setTimeout(() => navigate(home), 1500);
       }

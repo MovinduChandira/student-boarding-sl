@@ -1,43 +1,108 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MdArrowBack, MdInfo, MdCreditCard, MdCheck, MdCheckCircle } from "react-icons/md";
 import PublicLayout from "./PublicLayout";
-import { plans } from "./plansData";
-
-/* ------------------------------------------------------------------
-   Display-only "Payment Details" page. It makes no server calls and
-   does not read or store card numbers. Real card payments must go
-   through a payment gateway, not your own form.
-
-   Props
-   - planKey: "basic" or "monthly" (the plan chosen on the plans page)
-   - onSubmit({ planKey, email, city }): called when the form is
-     submitted. Put your existing "pay / activate plan" logic here.
-   - plansPath / dashboardPath: where the back link and button go.
-------------------------------------------------------------------- */
-const payable = [plans.basic, plans.monthly];
+import { plans as defaultPlans } from "./plansData";
 
 const inputCls =
   "w-full rounded-[10px] border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none";
 
+function detectCardBrand(digits) {
+  if (digits.startsWith("4")) return "Visa";
+  if (digits.startsWith("5") || digits.startsWith("2")) return "Mastercard";
+  if (digits.startsWith("3")) return "Amex";
+  return "Card";
+}
+
 export default function PaymentDetails({
   planKey = "basic",
+  listingId = null,
+  planConfigs = null,
+  initialBilling = null,
+  submitting = false,
+  errorMessage = "",
+  isDemo = false,
   onSubmit,
-  plansPath = "/",
-  dashboardPath = "/",
+  plansPath = "/owner-listing-plans",
+  dashboardPath = "/owner-home",
 }) {
   const [selected, setSelected] = useState(planKey === "monthly" ? "monthly" : "basic");
-  const [email, setEmail] = useState("");
-  const [city, setCity] = useState("");
+  const [cardholderName, setCardholderName] = useState(initialBilling?.name || "");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState(initialBilling?.cardExpiry || "");
+  const [email, setEmail] = useState(initialBilling?.email || "");
+  const [city, setCity] = useState(initialBilling?.city || "");
   const [done, setDone] = useState(false);
 
-  const plan = plans[selected];
-  const total = `Rs. ${plan.price.toLocaleString()}`;
+  useEffect(() => {
+    setSelected(planKey === "monthly" ? "monthly" : "basic");
+  }, [planKey]);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (!initialBilling) return;
+    if (initialBilling.name && !cardholderName) setCardholderName(initialBilling.name);
+    if (initialBilling.email && !email) setEmail(initialBilling.email);
+    if (initialBilling.city && !city) setCity(initialBilling.city);
+    if (initialBilling.cardExpiry && !cardExpiry) setCardExpiry(initialBilling.cardExpiry);
+  }, [initialBilling]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const basicPlan = planConfigs?.basic
+    ? {
+        key: "basic",
+        name: planConfigs.basic.name || "Basic Plan",
+        price: Number(planConfigs.basic.price || 1500),
+        unit: planConfigs.basic.unit || "Ad",
+        features: planConfigs.basic.features || defaultPlans.basic.features,
+      }
+    : {
+        key: "basic",
+        name: "Basic Plan",
+        price: defaultPlans.basic.price,
+        unit: defaultPlans.basic.unit,
+        features: defaultPlans.basic.features,
+      };
+
+  const monthlyPlan = planConfigs?.monthly
+    ? {
+        key: "monthly",
+        name: planConfigs.monthly.name || "Monthly Plan",
+        price: Number(planConfigs.monthly.price || 5000),
+        unit: planConfigs.monthly.unit || "month",
+        features: planConfigs.monthly.features || defaultPlans.monthly.features,
+      }
+    : {
+        key: "monthly",
+        name: "Monthly Plan",
+        price: defaultPlans.monthly.price,
+        unit: defaultPlans.monthly.unit,
+        features: defaultPlans.monthly.features,
+      };
+
+  // Without a listingId, checkout is for upgrading to Monthly Plan.
+  // With a listingId, owners can pay per listing (Basic) or upgrade to Monthly.
+  const payable = listingId ? [basicPlan, monthlyPlan] : [monthlyPlan];
+  const activeKey = listingId ? selected : "monthly";
+  const plan = activeKey === "monthly" ? monthlyPlan : basicPlan;
+  const total = `Rs. ${Number(plan.price).toLocaleString()}`;
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (onSubmit) onSubmit({ planKey: selected, email, city });
-    setDone(true);
+    const digits = cardNumber.replace(/\D/g, "");
+    const cardLast4 = digits.slice(-4) || initialBilling?.cardLast4 || "";
+    const cardBrand = digits ? detectCardBrand(digits) : (initialBilling?.cardBrand || "Visa");
+
+    if (onSubmit) {
+      await onSubmit({
+        planKey: activeKey,
+        email,
+        city,
+        cardholderName,
+        cardBrand,
+        cardLast4,
+        cardExpiry,
+      });
+    }
+    if (isDemo) setDone(true);
   };
 
   return (
@@ -50,13 +115,21 @@ export default function PaymentDetails({
               <MdArrowBack className="text-title-md" aria-hidden="true" />
               <span>Back to Listing Plans</span>
             </Link>
-            <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Payment Details</h1>
-            <p className="text-body-md text-light-on-surface-variant">Complete your billing details to activate your listing plan.</p>
+            <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Payment Details
+            </h1>
+            <p className="text-body-md text-light-on-surface-variant">
+              {activeKey === "monthly"
+                ? "Activate your Monthly Plan subscription (renews automatically every month)."
+                : "Complete per-listing payment to submit your listing to Admin for approval."}
+            </p>
           </div>
-          <span className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FEF3C7] text-[#78350F] font-label text-label-md">
-            <MdInfo className="text-title-md" aria-hidden="true" />
-            <span>Demo Checkout — Not Live</span>
-          </span>
+          {isDemo && (
+            <span className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FEF3C7] text-[#78350F] font-label text-label-md">
+              <MdInfo className="text-title-md" aria-hidden="true" />
+              <span>Demo Checkout — Not Live</span>
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -70,23 +143,66 @@ export default function PaymentDetails({
               <span className="font-numeric text-body-sm text-light-on-surface-variant">LKR Currency</span>
             </div>
 
+            {errorMessage && (
+              <p role="alert" className="rounded-[10px] bg-red-50 border border-red-200 px-4 py-3 text-body-sm text-red-700 font-semibold">
+                {errorMessage}
+              </p>
+            )}
+
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="font-label text-label-md text-light-on-surface">Cardholder Name</span>
-                <input type="text" autoComplete="off" placeholder="Name on card" className={inputCls} />
+                <input
+                  type="text"
+                  required
+                  value={cardholderName}
+                  onChange={(e) => setCardholderName(e.target.value)}
+                  autoComplete="off"
+                  placeholder="Name on card"
+                  className={inputCls}
+                />
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="font-label text-label-md text-light-on-surface">Card Number</span>
-                <input type="text" inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" className={`${inputCls} font-numeric tabular-nums`} />
+                <input
+                  type="text"
+                  required={!initialBilling?.cardLast4}
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(e.target.value)}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={
+                    initialBilling?.cardLast4
+                      ? `•••• •••• •••• ${initialBilling.cardLast4}`
+                      : "0000 0000 0000 0000"
+                  }
+                  className={`${inputCls} font-numeric tabular-nums`}
+                />
               </label>
               <div className="grid grid-cols-2 gap-4">
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-light-on-surface">Expiry Date</span>
-                  <input type="text" inputMode="numeric" autoComplete="off" placeholder="MM / YY" className={`${inputCls} font-numeric tabular-nums`} />
+                  <input
+                    type="text"
+                    required
+                    value={cardExpiry}
+                    onChange={(e) => setCardExpiry(e.target.value)}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="MM / YY"
+                    className={`${inputCls} font-numeric tabular-nums`}
+                  />
                 </label>
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-light-on-surface">Security Code (CVV)</span>
-                  <input type="password" inputMode="numeric" autoComplete="off" placeholder="123" className={`${inputCls} font-numeric tabular-nums`} />
+                  <input
+                    type="password"
+                    required
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="123"
+                    className={`${inputCls} font-numeric tabular-nums`}
+                  />
                 </label>
               </div>
 
@@ -95,20 +211,35 @@ export default function PaymentDetails({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="flex flex-col gap-1.5">
                     <span className="font-label text-label-md text-light-on-surface">Receipt Email</span>
-                    <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className={inputCls}
+                    />
                   </label>
                   <label className="flex flex-col gap-1.5">
                     <span className="font-label text-label-md text-light-on-surface">City / Area</span>
-                    <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Nugegoda" className={inputCls} />
+                    <input
+                      type="text"
+                      required
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Nugegoda"
+                      className={inputCls}
+                    />
                   </label>
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="mt-2 w-full py-3 rounded-[10px] bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:bg-gold-accent transition-colors duration-150"
+                disabled={submitting}
+                className="mt-2 w-full py-3 rounded-[10px] bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:bg-gold-accent transition-colors duration-150 disabled:opacity-60"
               >
-                Confirm &amp; Pay — {total}
+                {submitting ? "Processing Payment..." : `Confirm & Pay — ${total}`}
               </button>
 
               {done && (
@@ -116,7 +247,7 @@ export default function PaymentDetails({
                   <MdCheckCircle className="text-title-md shrink-0" aria-hidden="true" />
                   <div>
                     <p className="font-label text-label-md">Demo checkout complete</p>
-                    <p className="mt-0.5">No payment was processed.</p>
+                    <p className="mt-0.5">No real payment was processed.</p>
                   </div>
                 </div>
               )}
@@ -128,15 +259,31 @@ export default function PaymentDetails({
             <div className="bg-light-surface-container-lowest rounded-[16px] border border-light-outline-variant/60 shadow-sm p-8 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-headline text-headline-sm text-light-on-surface">Order Summary</h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Owner Plan</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+                  Owner Plan
+                </span>
               </div>
+
+              {listingId && (
+                <p className="text-body-sm text-light-on-surface-variant">
+                  Paying to publish listing #{listingId}
+                </p>
+              )}
 
               <label className="flex flex-col gap-1.5">
                 <span className="font-label text-label-md text-light-on-surface-variant">Selected Plan</span>
-                <select value={selected} onChange={(e) => { setSelected(e.target.value); setDone(false); }} className={inputCls}>
+                <select
+                  value={activeKey}
+                  disabled={!listingId}
+                  onChange={(e) => {
+                    setSelected(e.target.value);
+                    setDone(false);
+                  }}
+                  className={inputCls}
+                >
                   {payable.map((p) => (
                     <option key={p.key} value={p.key}>
-                      {p.name} — {p.priceLabel} / {p.unit}
+                      {p.name} — Rs. {Number(p.price).toLocaleString()} / {p.unit}
                     </option>
                   ))}
                 </select>

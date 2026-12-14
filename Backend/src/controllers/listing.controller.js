@@ -1,5 +1,5 @@
 import { query, withTransaction } from "../db.js";
-import { ROLES } from "../utils/validators.js";
+import { checkListingPublishEligibility, ensureOwnerProfile } from "./ownerPlan.controller.js";
 
 const DEFAULT_IMAGES_BY_TYPE = {
   "Single Room": "/images/single-room.jpg",
@@ -165,26 +165,30 @@ export async function createListing(req, res) {
     return res.status(400).json({ message: "Rent must be a positive number." });
   }
 
-  // When owner clicks publish, listing goes to pending admin approval.
-  const status = statusInput === "draft" ? "draft" : "pending";
+  const { createdListing, requiresPayment, publishReason } = await withTransaction(async (client) => {
+    const owner = await ensureOwnerProfile(client, req.user.sub);
+    const ownerId = owner.owner_id;
 
-  const listing = await withTransaction(async (client) => {
-    // 1. Resolve owner profile
-    let ownerRes = await client.query(
-      `SELECT owner_id FROM owner_profile WHERE user_id = $1`,
-      [req.user.sub]
-    );
-    let ownerId;
-    if (ownerRes.rowCount > 0) {
-      ownerId = ownerRes.rows[0].owner_id;
-    } else {
-      const ins = await client.query(
-        `INSERT INTO owner_profile (user_id, nic_number, free_listing_used, created_at)
-         VALUES ($1, 'UNKNOWN', false, now())
-         RETURNING owner_id`,
-        [req.user.sub]
-      );
-      ownerId = ins.rows[0].owner_id;
+    let status = "draft";
+    let needsPayment = false;
+    let reason = "draft";
+
+    if (statusInput !== "draft") {
+      const eligibility = await checkListingPublishEligibility(client, req.user.sub);
+      if (!eligibility.allowed) {
+        status = "draft";
+        needsPayment = true;
+        reason = "payment_required";
+      } else {
+        status = "pending";
+        reason = eligibility.reason;
+        if (eligibility.reason === "free") {
+          await client.query(
+            `UPDATE owner_profile SET free_listing_used = true WHERE owner_id = $1`,
+            [ownerId]
+          );
+        }
+      }
     }
 
     // 2. Insert into listing
@@ -195,8 +199,8 @@ export async function createListing(req, res) {
        RETURNING *`,
       [ownerId, title, description, propertyType, genderPreference, rent, address, status]
     );
-    const createdListing = listingRes.rows[0];
-    const listingId = createdListing.listing_id;
+    const inserted = listingRes.rows[0];
+    const listingId = inserted.listing_id;
 
     // 3. Insert facilities
     await syncListingFacilities(client, listingId, facilities);
@@ -224,15 +228,20 @@ export async function createListing(req, res) {
       );
     }
 
-    return createdListing;
+    return { createdListing: inserted, requiresPayment: needsPayment, publishReason: reason };
   });
 
   return res.status(201).json({
-    message:
-      status === "pending"
-        ? "Listing submitted successfully and delivered for admin approval."
-        : "Listing saved as draft.",
-    listing,
+    message: requiresPayment
+      ? "Listing saved as draft. Complete Basic Plan payment to submit it to Admin."
+      : createdListing.status === "pending"
+      ? publishReason === "free"
+        ? "First free listing submitted successfully for admin approval."
+        : "Listing submitted successfully and delivered for admin approval."
+      : "Listing saved as draft.",
+    requiresPayment,
+    plan: requiresPayment ? "basic" : null,
+    listing: createdListing,
   });
 }
 
@@ -380,9 +389,9 @@ export async function updateMyListing(req, res) {
     return res.status(400).json({ message: "Rent must be a positive number." });
   }
 
-  const updated = await withTransaction(async (client) => {
+  const result = await withTransaction(async (client) => {
     const ownRes = await client.query(
-      `SELECT l.listing_id, l.status
+      `SELECT l.listing_id, l.status, l.owner_id
        FROM listing l
        JOIN owner_profile op ON op.owner_id = l.owner_id
        WHERE l.listing_id = $1 AND op.user_id = $2 AND l.status <> 'deleted'`,
@@ -391,8 +400,29 @@ export async function updateMyListing(req, res) {
     if (ownRes.rowCount === 0) return null;
 
     const currentStatus = String(ownRes.rows[0].status || "").toLowerCase();
-    // Any edit to a listing (even if previously approved) must be verified again by an admin.
-    const nextStatus = statusInput === "draft" ? "draft" : "pending";
+    let nextStatus = "draft";
+    let requiresPayment = false;
+
+    if (statusInput !== "draft") {
+      if (currentStatus === "draft") {
+        const eligibility = await checkListingPublishEligibility(client, req.user.sub, listingId);
+        if (!eligibility.allowed) {
+          nextStatus = "draft";
+          requiresPayment = true;
+        } else {
+          nextStatus = "pending";
+          if (eligibility.reason === "free") {
+            await client.query(
+              `UPDATE owner_profile SET free_listing_used = true WHERE owner_id = $1`,
+              [ownRes.rows[0].owner_id]
+            );
+          }
+        }
+      } else {
+        // Any edit to a previously published/approved listing returns to admin for re-verification.
+        nextStatus = "pending";
+      }
+    }
 
     const updRes = await client.query(
       `UPDATE listing
@@ -440,19 +470,22 @@ export async function updateMyListing(req, res) {
       );
     }
 
-    return updRes.rows[0];
+    return { updated: updRes.rows[0], requiresPayment };
   });
 
-  if (!updated) {
+  if (!result) {
     return res.status(404).json({ message: "Listing not found." });
   }
 
   return res.json({
-    message:
-      updated.status === "pending"
-        ? "Changes saved! Listing sent to Admin for verification."
-        : "Draft saved successfully.",
-    listing: updated,
+    message: result.requiresPayment
+      ? "Listing saved as draft. Complete Basic Plan payment to submit it to Admin."
+      : result.updated.status === "pending"
+      ? "Changes saved! Listing sent to Admin for verification."
+      : "Draft saved successfully.",
+    requiresPayment: result.requiresPayment,
+    plan: result.requiresPayment ? "basic" : null,
+    listing: result.updated,
   });
 }
 

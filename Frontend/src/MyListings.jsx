@@ -36,6 +36,7 @@ export default function MyListings() {
   const [usingDemoData, setUsingDemoData] = useState(isTesting);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
+  const notice = location.state?.notice || "";
 
   const loadListings = useCallback(async () => {
     setLoading(true);
@@ -146,6 +147,14 @@ export default function MyListings() {
         </p>
       )}
       {loading && <p className="mt-3 text-sm text-[#43474E]">Loading your listings...</p>}
+      {notice && (
+        <p
+          role="status"
+          className="mt-3 rounded border border-[#86EFAC] bg-[#DCFCE7] px-3.5 py-2.5 text-sm font-semibold text-[#14532D]"
+        >
+          {notice}
+        </p>
+      )}
       {error && (
         <p
           role="alert"

@@ -15,7 +15,8 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
-import { profileApi } from "./api.js";
+import { ownerPlanApi, profileApi } from "./api.js";
+import { getPlanState, selectDemoPlan } from "./ownerPlan.js";
 import {
   getAvatar,
   saveAvatar,
@@ -194,7 +195,26 @@ export default function UserProfile({
     ? "/test-owner-listing-plans"
     : "/owner-listing-plans";
 
+  const billingPath = isTesting
+    ? "/test-owner-billing"
+    : "/owner-billing";
+
+  const paymentPath = isTesting
+    ? "/test-owner-payment"
+    : "/owner-payment";
+
   useEffect(() => {
+    if (isTesting && !isStudent) {
+      const demo = getPlanState();
+      setProfile((prev) => ({
+        ...prev,
+        plan: demo.plan === "monthly" ? "Monthly Plan" : "Basic Plan",
+        autoRenew: Boolean(demo.autoRenew),
+        planEndsAt: demo.endsAt || null,
+      }));
+      return;
+    }
+
     let mounted = true;
     profileApi
       .get()
@@ -213,7 +233,7 @@ export default function UserProfile({
     return () => {
       mounted = false;
     };
-  }, [role]);
+  }, [role, isTesting, isStudent]);
 
   function updateField(field, value) {
     setProfile((previous) => ({
@@ -246,8 +266,19 @@ export default function UserProfile({
     if (planName === (profile.plan || "Basic Plan")) return;
     setPlanNotice(null);
 
-    // Test pages are demo only: change on screen, nothing is saved
+    const planKey = planName.toLowerCase().includes("month") ? "monthly" : "basic";
+
     if (isTesting) {
+      if (planKey === "monthly") {
+        const cur = getPlanState();
+        const hasPaidMonthly =
+          cur.endsAt && new Date(cur.endsAt).getTime() > Date.now() && cur.credits >= 10;
+        if (!hasPaidMonthly) {
+          navigate(`${paymentPath}?plan=monthly`);
+          return;
+        }
+      }
+      selectDemoPlan(planKey);
       updateField("plan", planName);
       setPlanNotice({ type: "ok", text: `Plan changed to ${planName} (demo).` });
       return;
@@ -255,9 +286,20 @@ export default function UserProfile({
 
     setPlanSaving(true);
     try {
-      const updated = await profileApi.update({ ...profile, plan: planName });
-      setProfile((prev) => ({ ...prev, ...(updated || {}), plan: planName }));
-      setPlanNotice({ type: "ok", text: `Your plan is now ${planName}.` });
+      const res = await ownerPlanApi.selectPlan(planKey);
+      if (res.requiresPayment) {
+        navigate(`${paymentPath}?plan=${planKey}`);
+        return;
+      }
+      const nextSummary = res.summary;
+      setProfile((prev) => ({
+        ...prev,
+        plan: nextSummary?.planLabel || planName,
+        selectedPlan: nextSummary?.selectedPlan || planKey,
+        autoRenew: Boolean(nextSummary?.autoRenew),
+        planEndsAt: nextSummary?.activeSubscription?.endDate || null,
+      }));
+      setPlanNotice({ type: "ok", text: res.message || `Your plan is now ${planName}.` });
     } catch (err) {
       setPlanNotice({
         type: "error",
@@ -317,24 +359,26 @@ export default function UserProfile({
     "Other",
   ];
 
+  const basicPrice = Number(profile.plans?.basic?.price ?? 1500);
+  const monthlyPrice = Number(profile.plans?.monthly?.price ?? 5000);
   const planOptions = ["Basic Plan", "Monthly Plan"];
   const planDetails = {
     "Basic Plan": {
-      price: "Rs. 1,000",
+      price: `Rs. ${basicPrice.toLocaleString()}`,
       unit: "/ Ad",
       features: [
-        "7 days active per ad",
-        "Featured Listing enabled",
-        "Single Ad placement",
+        "Pay per listing when publishing (2nd listing onward)",
+        "First listing is always free",
+        "7 days featured placement per listing",
       ],
     },
     "Monthly Plan": {
-      price: "Rs. 5,000",
+      price: `Rs. ${monthlyPrice.toLocaleString()}`,
       unit: "/ month",
       features: [
-        "Up to 10 listings",
-        "Featured Listing enabled",
-        "Priority Support",
+        "No per-listing fees while active",
+        "Auto-renews monthly until you switch plans",
+        "Featured listing & priority support",
       ],
     },
   };
@@ -969,12 +1013,20 @@ export default function UserProfile({
                 </p>
               )}
             </div>
-            <Link
-              to={plansPath}
-              className="mt-2 rounded-lg bg-[#FDBF35] py-2.5 text-center text-sm font-semibold text-[#412D00] transition hover:bg-[#F7D878]"
-            >
-              Manage Plan &amp; Boosts
-            </Link>
+            <div className="mt-2 flex flex-col gap-2">
+              <Link
+                to={plansPath}
+                className="rounded-lg bg-[#FDBF35] py-2.5 text-center text-sm font-semibold text-[#412D00] transition hover:bg-[#F7D878]"
+              >
+                Manage Listing Plans
+              </Link>
+              <Link
+                to={billingPath}
+                className="rounded-lg border border-[#F7D878]/50 py-2 text-center text-xs font-semibold text-[#F7D878] transition hover:bg-[#0F2A4A]"
+              >
+                Manage Billing Details
+              </Link>
+            </div>
           </aside>
         </div>
       </div>

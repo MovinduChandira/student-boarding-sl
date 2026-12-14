@@ -10,7 +10,8 @@
     "start": "node src/server.js",
     "create-admin": "node scripts/create-admin.js",
     "migrate:owner-verification": "node scripts/migrate-owner-verification.js",
-    "migrate:listing-approval": "node scripts/migrate-listing-approval.js"
+    "migrate:listing-approval": "node scripts/migrate-listing-approval.js",
+    "migrate:billing-plans": "node scripts/migrate-billing-plans.js"
   },
   "engines": {
     "node": ">=20"
