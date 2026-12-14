@@ -156,9 +156,6 @@ export default function OwnerBilling() {
             <h1 className="text-xl font-semibold text-[#191C1E]">
               Manage Billing Details
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Update your billing contact, saved payment card summary, and monthly renewal preferences
-            </p>
           </div>
           <div className="rounded-lg border border-[#C4C6CF]/60 bg-white px-4 py-2 text-right">
             <p className="text-[11px] font-semibold uppercase text-[#43474E]">

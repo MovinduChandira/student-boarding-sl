@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FiSearch, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiSearch, FiChevronLeft, FiChevronRight, FiSliders } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 
 import DashboardLayout from "./DashboardLayout.jsx";
@@ -90,10 +90,20 @@ export default function OwnerHome() {
   }, [isTesting]);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const matchesSearch = (listing) =>
-    `${listing.title || ""} ${listing.type || ""} ${listing.place || ""}`
+  const matchesSearch = (listing) => {
+    if (!normalizedQuery) return true;
+    const fac = Array.isArray(listing.facilities) ? listing.facilities.join(" ") : "";
+    const gen = Array.isArray(listing.genders)
+      ? listing.genders.join(" ")
+      : String(listing.genders || "");
+    return `${listing.title || ""} ${listing.type || ""} ${listing.place || ""} ${listing.description || ""} ${fac} ${gen}`
       .toLowerCase()
       .includes(normalizedQuery);
+  };
+
+  const filtersPath = `${isTesting ? "/test-owner-filters" : "/owner-filters"}${
+    normalizedQuery ? `?q=${encodeURIComponent(query.trim())}` : ""
+  }`;
 
   const visibleMine = mine.filter(matchesSearch);
   const visibleAll = all.filter(matchesSearch);
@@ -135,6 +145,13 @@ export default function OwnerHome() {
       >
         Search Listings
       </button>
+      <Link
+        to={filtersPath}
+        className="flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#C4C6CF] bg-white px-4 py-2 text-sm font-semibold text-[#00152F] transition hover:bg-[#F2F4F7]"
+      >
+        <FiSliders size={15} />
+        Filters
+      </Link>
     </form>
   );
 
@@ -148,9 +165,6 @@ export default function OwnerHome() {
               {mine.length}
             </span>
           </div>
-          <p className="text-sm text-[#43474E]">
-            Manage your active and pending boarding rooms
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -210,12 +224,9 @@ export default function OwnerHome() {
       <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-[#191C1E]">All Listings</h2>
-          <p className="text-sm text-[#43474E]">
-            Verified student boardings available near campus
-          </p>
         </div>
         <Link
-          to="/all-listings"
+          to={filtersPath}
           className="inline-flex items-center gap-1 text-sm font-bold text-[#00152F] hover:underline"
         >
           View All <span aria-hidden="true">→</span>

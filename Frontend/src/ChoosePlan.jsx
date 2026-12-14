@@ -28,9 +28,6 @@ export default function ChoosePlan() {
       <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-16">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-[#00152F] md:text-4xl">Choose Your Plan</h1>
-          <p className="mt-2 text-base text-[#43474E]">
-            Pick the plan that suits how you advertise your boarding.
-          </p>
         </div>
 
         <section className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2">

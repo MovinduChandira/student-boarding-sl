@@ -13,7 +13,9 @@ import adminVerificationRoutes from "./routes/admin.verification.routes.js";
 import adminUsersRoutes from "./routes/admin.users.routes.js";
 import adminDashboardRoutes from "./routes/admin.dashboard.routes.js";
 import adminPaymentsRoutes from "./routes/admin.payments.routes.js";
+import adminReportRequestsRoutes from "./routes/admin.reportRequests.routes.js";
 import ownerPlanRoutes from "./routes/ownerPlan.routes.js";
+import reportRequestRoutes from "./routes/reportRequest.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -50,7 +52,9 @@ app.use("/api/admin/owner-verifications", adminVerificationRoutes);
 app.use("/api/admin/users", adminUsersRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
 app.use("/api/admin/payments", adminPaymentsRoutes);
+app.use("/api/admin/report-requests", adminReportRequestsRoutes);
 app.use("/api/owner", ownerPlanRoutes);
+app.use("/api/reports", reportRequestRoutes);
 app.use("/api/profile", profileRoutes);
 
 // Unknown routes

@@ -272,9 +272,6 @@ export default function CreateListing() {
             <h1 className="text-xl font-bold text-[#191C1E]">
               {isEditing ? "Edit Listing" : "Add New Listing"}
             </h1>
-            <p className="text-sm text-[#43474E]">
-              Publish verified room details, photos, facilities, and location
-            </p>
           </div>
           <Link to={home} className={`${outlineBtn} text-[#00152F]`}>
             <FiArrowLeft aria-hidden="true" />

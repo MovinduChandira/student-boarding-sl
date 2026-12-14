@@ -1,67 +1,75 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-
-import {
-  FiSearch,
-  FiWifi,
-  FiArrowLeft,
-  FiHeart,
-  FiMapPin,
-} from "react-icons/fi";
-import SearchFilters from "./SearchFilters.jsx";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { FiSearch, FiArrowLeft } from "react-icons/fi";
+import DashboardLayout from "./DashboardLayout.jsx";
+import ListingCard from "./ListingCard.jsx";
+import SearchFilters, { DEFAULT_FILTERS } from "./SearchFilters.jsx";
 import { allListings } from "./listingsData.js";
-import { Footer } from "./App.jsx";
 import { listingsApi } from "./api.js";
 
-import {
-  useFavourites,
-  toggleFavourite,
-} from "./favouritesStorage.js";
+function normalizeFacility(value) {
+  const s = String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (s === "wifi") return "wifi";
+  if (s === "food" || s === "meals" || s === "mealprovided" || s === "mealsincluded") return "meal";
+  return s;
+}
 
-const initialFilters = {
-  distance: 10,
-  roomTypes: [],
-  genders: [],
-  maxRent: 20000,
-  facilities: [],
-};
+function getPrice(listing) {
+  if (listing.rent != null && Number.isFinite(Number(listing.rent))) {
+    return Number(listing.rent);
+  }
+  if (typeof listing.price === "number" && Number.isFinite(listing.price)) {
+    return listing.price;
+  }
+  const value = String(listing.price ?? "").replace(/,/g, "").match(/\d+(?:\.\d+)?/);
+  return value ? Number(value[0]) : Infinity;
+}
 
-export default function StudentFilters() {
+function getDistance(listing) {
+  if (listing.distanceKm == null || listing.distanceKm === "") return Infinity;
+  const distance = Number(listing.distanceKm);
+  return Number.isFinite(distance) ? distance : Infinity;
+}
+
+function matchesGenderPreference(listingGenders, selectedGenders) {
+  if (!selectedGenders || selectedGenders.length === 0) return true;
+  if (Array.isArray(listingGenders)) {
+    return selectedGenders.some((g) =>
+      listingGenders.some((lg) => String(lg).toLowerCase() === g.toLowerCase())
+    );
+  }
+  const raw = String(listingGenders || "").trim().toLowerCase();
+  if (!raw || raw === "any") return true;
+  return selectedGenders.some((g) => raw.includes(g.toLowerCase()));
+}
+
+export default function StudentFilters({ role = "student" }) {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isOwner = role === "owner";
 
   const isTesting =
-    import.meta.env.DEV &&
-    location.pathname.startsWith("/test-");
+    import.meta.env.DEV && location.pathname.startsWith("/test-");
 
-  const homePath = isTesting
+  const homePath = isOwner
+    ? isTesting
+      ? "/test-owner"
+      : "/owner-home"
+    : isTesting
     ? "/test-student"
     : "/student-home";
 
-  const detailsPath = isTesting
-    ? "/test-boarding-details"
-    : "/boarding-details";
-
-  const [filters, setFilters] = useState(initialFilters);
-  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [query, setQuery] = useState(() => searchParams.get("q") || "");
   const [sortBy, setSortBy] = useState("recommended");
 
-  const [listings, setListings] = useState(
-    isTesting ? allListings : []
-  );
-
-  const [loading, setLoading] = useState(true);
+  const [listings, setListings] = useState(isTesting ? allListings : []);
+  const [loading, setLoading] = useState(!isTesting);
   const [error, setError] = useState("");
-
-  const [usingDemoData, setUsingDemoData] =
-    useState(isTesting);
-
-  const favouriteIds = useFavourites();
+  const [usingDemoData, setUsingDemoData] = useState(isTesting);
 
   useEffect(() => {
     let active = true;
-
-    setLoading(true);
-    setError("");
 
     if (isTesting) {
       setListings(allListings);
@@ -70,32 +78,24 @@ export default function StudentFilters() {
       return;
     }
 
-    setListings([]);
+    setLoading(true);
+    setError("");
     setUsingDemoData(false);
 
     listingsApi
       .getAll()
       .then((data) => {
         if (!active) return;
-
-        if (!Array.isArray(data)) {
-          throw new Error("Unexpected listing data.");
-        }
-
+        if (!Array.isArray(data)) throw new Error("Unexpected listing data.");
         setListings(data);
       })
       .catch(() => {
         if (!active) return;
-
         setListings([]);
-        setError(
-          "Unable to load listings. Please try again later."
-        );
+        setError("Unable to load listings. Please try again later.");
       })
       .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       });
 
     return () => {
@@ -103,87 +103,50 @@ export default function StudentFilters() {
     };
   }, [isTesting]);
 
-  function getPrice(listing) {
-    if (typeof listing.price === "number") {
-      return Number.isFinite(listing.price)
-        ? listing.price
-        : Infinity;
-    }
-
-    const value = String(listing.price ?? "")
-      .replace(/,/g, "")
-      .match(/\d+(?:\.\d+)?/);
-
-    return value ? Number(value[0]) : Infinity;
-  }
-
-  function getDistance(listing) {
-    if (
-      listing.distanceKm == null ||
-      listing.distanceKm === ""
-    ) {
-      return Infinity;
-    }
-
-    const distance = Number(listing.distanceKm);
-
-    return Number.isFinite(distance)
-      ? distance
-      : Infinity;
-  }
-
-  function isFavourite(listingId) {
-    return favouriteIds.some(
-      (id) => String(id) === String(listingId)
-    );
-  }
-
-  function handleFavourite(listingId) {
-    if (listingId == null) return;
-
-    toggleFavourite(listingId);
-  }
-
   const results = listings
     .filter((listing) => {
+      const q = query.trim().toLowerCase();
+      const facText = Array.isArray(listing.facilities) ? listing.facilities.join(" ") : "";
       const matchesSearch =
-        `${listing.title || ""} ${listing.type || ""} ${listing.place || ""}`
+        !q ||
+        `${listing.title || ""} ${listing.type || ""} ${listing.place || ""} ${listing.description || ""} ${facText}`
           .toLowerCase()
-          .includes(query.trim().toLowerCase());
+          .includes(q);
+
+      const matchesArea =
+        !filters.area ||
+        filters.area === "All Areas" ||
+        String(listing.place || "").toLowerCase().includes(filters.area.toLowerCase());
 
       const matchesRoom =
         filters.roomTypes.length === 0 ||
-        filters.roomTypes.includes(listing.type);
+        filters.roomTypes.some((rt) =>
+          String(listing.type || "").toLowerCase().includes(rt.toLowerCase()) ||
+          (rt === "Private Annex" && String(listing.type || "").toLowerCase().includes("annex"))
+        );
 
+      const priceVal = getPrice(listing);
       const matchesRent =
-        getPrice(listing) <= filters.maxRent;
+        filters.maxRent >= DEFAULT_FILTERS.maxRent || priceVal <= filters.maxRent;
 
       const distance = getDistance(listing);
       const matchesDistance =
         distance === Infinity
-          ? filters.distance === initialFilters.distance
+          ? filters.distance === DEFAULT_FILTERS.distance
           : distance <= filters.distance;
 
-      const matchesGender =
-        filters.genders.length === 0 ||
-        (
-          Array.isArray(listing.genders) &&
-          filters.genders.some((gender) =>
-            listing.genders.includes(gender)
-          )
-        );
+      const matchesGender = matchesGenderPreference(listing.genders, filters.genders);
 
+      const listingFacs = Array.isArray(listing.facilities)
+        ? listing.facilities.map(normalizeFacility)
+        : [];
       const matchesFacilities =
         filters.facilities.length === 0 ||
-        (
-          Array.isArray(listing.facilities) &&
-          filters.facilities.every((facility) =>
-            listing.facilities.includes(facility)
-          )
-        );
+        filters.facilities.every((f) => listingFacs.includes(normalizeFacility(f)));
 
       return (
         matchesSearch &&
+        matchesArea &&
         matchesRoom &&
         matchesRent &&
         matchesDistance &&
@@ -194,53 +157,37 @@ export default function StudentFilters() {
     .sort((a, b) => {
       if (sortBy === "low") return getPrice(a) - getPrice(b);
       if (sortBy === "high") return getPrice(b) - getPrice(a);
-
       if (sortBy === "nearest") {
         const first = getDistance(a);
         const second = getDistance(b);
         if (first === second) return 0;
         return first < second ? -1 : 1;
       }
-
       return 0;
     });
 
   return (
-    <div className="app-bg min-h-screen text-[#1E3A5F]">
-      <div className="mx-auto max-w-6xl px-4 py-5 md:px-6">
-        {/* Header */}
-        <header className="pastel-blue-surface mb-6 flex flex-wrap items-center gap-4 rounded-2xl px-4 py-2.5 text-white">
-          <Link to="/test-student">
-            <img
-              src="/images/logo.png"
-              alt="Boarding.lk"
-              className="w-28 object-contain"
-            />
-          </Link>
+    <DashboardLayout role={role}>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        {/* Top Search & Back Row */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              to={homePath}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C4C6CF] bg-white px-4 py-2 text-xs font-semibold text-[#00152F] transition hover:bg-[#F2F4F7]"
+            >
+              <FiArrowLeft />
+              Back
+            </Link>
+            <h1 className="text-xl font-bold text-[#191C1E]">Search &amp; Filters</h1>
+          </div>
 
-          <label className="flex min-w-[180px] flex-1 items-center gap-2.5 rounded-xl bg-white px-3.5 py-2 text-sm text-[#1E3A5F]">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by university or location"
-              className="w-full bg-transparent text-[#1E3A5F] outline-none placeholder:text-slate-400"
-            />
-            <FiSearch className="text-[#5B86C9]" />
-          </label>
-        </header>
-
-        {/* Title and sorting */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-extrabold text-[#1E3A5F] md:text-2xl">
-            Filters
-          </h1>
-
-          <label className="flex items-center gap-2.5 text-xs font-bold text-[#2C4A70]">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#43474E]">
             <span>Sort by</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="rounded-xl border border-[#C7DDFB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] outline-none focus:ring-2 focus:ring-[#5B86C9]/30"
+              className="rounded-lg border border-[#C4C6CF] bg-white px-3 py-2 text-xs font-semibold text-[#191C1E] outline-none focus:border-[#00152F]"
             >
               <option value="recommended">Recommended</option>
               <option value="low">Price: Low to High</option>
@@ -250,129 +197,64 @@ export default function StudentFilters() {
           </label>
         </div>
 
+        {/* Search input */}
+        <label className="relative flex items-center">
+          <FiSearch
+            size={16}
+            className="pointer-events-none absolute left-4 text-[#43474E]"
+          />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by location, title, room type, or facility..."
+            aria-label="Search listings"
+            className="w-full rounded-full border border-[#C4C6CF] bg-white py-2.5 pl-11 pr-4 text-sm text-[#191C1E] outline-none placeholder:text-[#74777F] focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
+          />
+        </label>
+
         {usingDemoData && (
-          <p className="glass-subtle mb-4 inline-block rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#3D608C]">
+          <p className="inline-block self-start rounded-full bg-[#F2F4F7] px-3.5 py-1.5 text-xs font-semibold text-[#43474E]">
             Showing sample listings for frontend testing.
           </p>
         )}
 
-        {/* MAIN CONTENT */}
-        <div className="grid items-start gap-5 md:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
           <SearchFilters filters={filters} setFilters={setFilters} />
 
-          <section className="min-w-0 space-y-3.5">
-            {loading && <p className="text-sm text-[#4A6587]">Loading listings...</p>}
+          <section className="min-w-0">
+            <p className="mb-4 text-xs font-semibold text-[#43474E]">
+              <span className="font-bold tabular-nums text-[#00152F]">{results.length}</span>{" "}
+              boarding {results.length === 1 ? "listing" : "listings"} found
+            </p>
+
+            {loading && (
+              <div className="rounded-xl border border-[#C4C6CF]/60 bg-white p-6 text-sm text-[#43474E]">
+                Loading listings...
+              </div>
+            )}
 
             {error && (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700">
                 {error}
               </div>
             )}
 
-            <p className="text-xs font-bold text-[#4B75BA]">
-              {results.length} boarding listings found
-            </p>
-
             {!loading && !error && results.length === 0 && (
-              <div className="glass-card rounded-2xl p-6 text-sm text-[#4A6587]">
+              <div className="rounded-xl border border-[#C4C6CF]/60 bg-white p-8 text-center text-sm text-[#43474E]">
                 No listings match your selected filters. Try clearing some filters.
               </div>
             )}
 
-            {results.map((listing) => {
-              const liked = isFavourite(listing.id);
-              const facilities = Array.isArray(listing.facilities)
-                ? listing.facilities
-                : [];
-
-              return (
-                <article
-                  key={listing.id}
-                  className="glass-card relative flex flex-col gap-4 rounded-2xl p-3.5 transition hover:border-[#93C5FD] sm:flex-row"
-                >
-                  <img
-                    src={listing.img}
-                    alt={listing.title || listing.type}
-                    className="h-36 w-full rounded-xl object-cover sm:h-32 sm:w-36"
-                  />
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="pr-9 text-base font-bold text-[#1E3A5F]">
-                      {listing.title || listing.type}
-                    </h3>
-
-                    <p className="mt-1 text-sm font-extrabold text-[#4B75BA]">
-                      {listing.price}
-                    </p>
-
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#4A6587]">
-                      <FiMapPin className="shrink-0 text-[#5B86C9]" />
-                      {listing.place}
-                    </p>
-
-                    <p className="mt-1 text-[11px] text-[#557094]">
-                      {getDistance(listing) !== Infinity
-                        ? `${getDistance(listing)} km from university`
-                        : "Distance unavailable"}
-                    </p>
-
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                      {facilities.map((facility, index) => (
-                        <span
-                          key={index}
-                          className="glass-subtle flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium text-[#294973]"
-                        >
-                          {facility === "Wi-Fi" && <FiWifi className="text-[#5B86C9]" />}
-                          {facility}
-                        </span>
-                      ))}
-                    </div>
-
-                    <Link
-                      to={`${detailsPath}/${encodeURIComponent(listing.id)}`}
-                      state={{
-                        listing,
-                        from: location.pathname,
-                      }}
-                      className="mt-3 inline-block rounded-xl bg-[#5B86C9] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#4A75BA]"
-                    >
-                      View Details
-                    </Link>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleFavourite(listing.id)}
-                    aria-pressed={liked}
-                    aria-label={liked ? "Remove from favourites" : "Add to favourites"}
-                    title={liked ? "Remove from favourites" : "Add to favourites"}
-                    className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#DCEAFE] bg-[#F1F7FE] transition hover:scale-110"
-                  >
-                    <FiHeart
-                      size={15}
-                      className={
-                        liked ? "fill-rose-500 text-rose-500" : "text-[#4A6587]"
-                      }
-                    />
-                  </button>
-                </article>
-              );
-            })}
+            {!loading && !error && results.length > 0 && (
+              <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {results.map((listing) => (
+                  <ListingCard key={listing.id} item={listing} role={role} />
+                ))}
+              </div>
+            )}
           </section>
         </div>
-
-        <div className="mt-6">
-          <Link
-            to="/test-student"
-            className="glass-card inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#3D608C] transition hover:bg-[#EAF3FC]"
-          >
-            <FiArrowLeft />
-            Back to Home
-          </Link>
-        </div>
       </div>
-
-      <Footer />
-    </div>
+    </DashboardLayout>
   );
 }

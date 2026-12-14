@@ -184,10 +184,6 @@ export default function OwnerReviews() {
             <h1 className="text-xl font-semibold text-[#191C1E]">
               Student Reviews &amp; Ratings
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Respond to verified student stay feedback across your boarding
-              listings
-            </p>
           </div>
           <Link
             to={testPath("/my-listings")}

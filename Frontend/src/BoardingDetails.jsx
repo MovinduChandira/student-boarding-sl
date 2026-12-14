@@ -366,27 +366,27 @@ export default function BoardingDetails() {
         )}
 
         {/* Gallery */}
-        <section className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-12">
+        <section className="mb-8 max-w-2xl grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div
-            className={`overflow-hidden rounded-[16px] bg-light-surface-container ${
-              thumbs.length > 0 ? "md:col-span-8" : "md:col-span-12"
+            className={`overflow-hidden rounded-[14px] bg-light-surface-container ${
+              thumbs.length > 0 ? "sm:col-span-9" : "sm:col-span-12"
             }`}
           >
             {mainPhoto ? (
               <img
                 src={mainPhoto}
                 alt={listing.title || listing.type}
-                className="aspect-[16/10] max-h-[420px] w-full object-cover"
+                className="h-52 sm:h-60 w-full object-cover"
               />
             ) : (
-              <div className="flex aspect-[16/10] max-h-[420px] items-center justify-center text-body-md text-light-on-surface-variant">
+              <div className="flex h-52 sm:h-60 items-center justify-center text-body-md text-light-on-surface-variant">
                 Image unavailable
               </div>
             )}
           </div>
 
           {thumbs.length > 0 && (
-            <div className="grid grid-cols-2 gap-4 md:col-span-4 md:grid-cols-1">
+            <div className="grid grid-cols-2 gap-3 sm:col-span-3 sm:grid-cols-1">
               {thumbs.map((src, i) => (
                 <button
                   key={src}
@@ -398,12 +398,12 @@ export default function BoardingDetails() {
                     })
                   }
                   aria-label={`Show photo ${i + 2}`}
-                  className="overflow-hidden rounded-[12px] border border-light-outline-variant/60 transition-colors duration-150 hover:border-light-primary"
+                  className="overflow-hidden rounded-[10px] border border-light-outline-variant/60 transition-colors duration-150 hover:border-light-primary"
                 >
                   <img
                     src={src}
                     alt={`${listing.title || listing.type} preview ${i + 2}`}
-                    className="aspect-[16/10] w-full object-cover"
+                    className="h-24 w-full object-cover"
                   />
                 </button>
               ))}

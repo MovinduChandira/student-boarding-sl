@@ -144,10 +144,6 @@ export default function InquiriesOccupancy() {
             <h1 className="text-xl font-semibold text-[#191C1E]">
               Student Inquiries &amp; Property Performance
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Track bed occupancy, listing views, and respond to student
-              messages
-            </p>
           </div>
           <Link
             to={testPath("/owner-messages")}

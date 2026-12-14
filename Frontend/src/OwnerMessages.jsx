@@ -109,9 +109,6 @@ export default function OwnerMessages() {
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold text-[#191C1E]">Messages</h1>
-            <p className="text-xs text-[#43474E]">
-              Reply to student inquiries and manage active conversations
-            </p>
           </div>
           <Link
             to={testPath("/my-listings")}

@@ -15,11 +15,11 @@ export default function StudentHome() {
     import.meta.env.DEV &&
     location.pathname.startsWith("/test-");
 
-  const filtersPath = isTesting
-    ? "/test-student-filters"
-    : "/student-filters";
-
   const [query, setQuery] = useState("");
+  const trimmedQ = query.trim();
+  const filtersPath = `${isTesting ? "/test-student-filters" : "/student-filters"}${
+    trimmedQ ? `?q=${encodeURIComponent(trimmedQ)}` : ""
+  }`;
   const [listings, setListings] = useState(
     isTesting ? allListings : []
   );

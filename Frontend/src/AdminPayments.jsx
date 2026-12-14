@@ -315,9 +315,6 @@ export default function AdminPayments() {
               <FiCreditCard className="text-[#00152F]" />
               Payments &amp; Billing Management
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Manage owner plan payments, invoices, refunds, active subscriptions, and pricing plans
-            </p>
           </div>
         </div>
 

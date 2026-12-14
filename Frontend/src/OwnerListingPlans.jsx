@@ -249,9 +249,6 @@ export default function OwnerListingPlans() {
             <h1 className="text-xl font-semibold text-[#191C1E]">
               Listing Plans
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Manage your active plan, billing details, and listing coverage
-            </p>
           </div>
         </div>
 
@@ -321,9 +318,6 @@ export default function OwnerListingPlans() {
                 <h2 className="text-xl font-semibold text-[#191C1E]">
                   Choose Your Plan
                 </h2>
-                <p className="text-xs text-[#43474E]">
-                  Switch between Basic Plan (pay per listing) and Monthly Plan (auto-renewing subscription) anytime.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
@@ -454,11 +448,6 @@ export default function OwnerListingPlans() {
                   <h2 className="text-lg font-semibold text-[#191C1E]">
                     Your Listings &amp; Plan Coverage
                   </h2>
-                  <p className="text-xs text-[#43474E]">
-                    {selectedPlan === "monthly"
-                      ? "Listings published while your Monthly Plan is active require no per-listing payment."
-                      : "Your first listing is free. Additional listings on Basic Plan require payment before admin review."}
-                  </p>
                 </div>
                 <span className="text-xs font-semibold tabular-nums text-[#00152F]">
                   {listings.length} {listings.length === 1 ? "Listing" : "Listings"}

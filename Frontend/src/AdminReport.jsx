@@ -1,23 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FiArrowLeft, FiPrinter, FiDownload } from "react-icons/fi";
+import { FiArrowLeft, FiPrinter, FiDownload, FiFileText, FiCheckCircle, FiXCircle } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
-import { adminDashboardApi } from "./api.js";
-
-/* ------------------------------------------------------------------
-   Generate Platform Report. Read-only.
-   - Uses the SAME adminDashboardApi.get() call the dashboard already uses
-     (no new endpoint, nothing is written to the server).
-   - Every number comes from that data. Nothing is invented.
-   - "Save as PDF" uses the browser print dialog; "Download CSV" builds a
-     file in the browser.
-   Routes: /admin-report (guarded admin) and /test-admin-report.
-------------------------------------------------------------------- */
+import { adminDashboardApi, adminReportsApi } from "./api.js";
 
 const DEMO_DASHBOARD = {
   stats: {
-    totalUsers: 7, students: 3, owners: 4, suspendedUsers: 0,
-    activeListings: 3, totalListings: 4, pendingListings: 1, pendingOwners: 2,
+    totalUsers: 7,
+    students: 3,
+    owners: 4,
+    suspendedUsers: 0,
+    activeListings: 3,
+    totalListings: 4,
+    pendingListings: 1,
+    pendingOwners: 2,
   },
   userGrowth: [
     { month: "Jan", newUsers: 0, totalUsers: 1, students: 0, owners: 0 },
@@ -40,6 +36,35 @@ const DEMO_DASHBOARD = {
     { id: 1, name: "Sunil Kumara", nic: "197945612389", location: "Maharagama", submittedAt: "2026-12-01" },
   ],
 };
+
+const DEMO_REQUESTS = [
+  {
+    id: 1,
+    requesterName: "Ruwan Silva",
+    requesterEmail: "ruwan.silva@example.com",
+    requesterRole: "owner",
+    reportType: "Listing Performance",
+    periodMonths: 6,
+    notes: "Please include favourites and inquiries per listing.",
+    status: "pending",
+    adminNotes: "",
+    createdAt: "2026-12-12T10:00:00Z",
+    generatedPayload: null,
+  },
+  {
+    id: 2,
+    requesterName: "Kavindu Perera",
+    requesterEmail: "kavindu.perera@example.com",
+    requesterRole: "student",
+    reportType: "Activity Summary",
+    periodMonths: 3,
+    notes: "Need summary of my saved listings and reports.",
+    status: "pending",
+    adminNotes: "",
+    createdAt: "2026-12-13T09:00:00Z",
+    generatedPayload: null,
+  },
+];
 
 const REPORT_TYPES = [
   "Platform Overview & User Growth",
@@ -117,7 +142,7 @@ function buildReport(type, dash, months) {
         { label: "All Accounts", value: fmt(s.totalUsers), sub: `${fmt(s.students)} students • ${fmt(s.owners)} owners` },
         { label: "Active Accounts", value: fmt(n(s.totalUsers) - n(s.suspendedUsers)), sub: `${pct(n(s.totalUsers) - n(s.suspendedUsers), s.totalUsers)} of accounts`, tone: "good" },
         { label: "Suspended", value: fmt(s.suspendedUsers), sub: "Policy or strike threshold", tone: n(s.suspendedUsers) > 0 ? "bad" : undefined },
-        { label: "New Signups", value: fmt(signups), sub: `In the selected period` },
+        { label: "New Signups", value: fmt(signups), sub: "In the selected period" },
       ],
       table: { title: "Account growth by month", ...growthTable, empty: "No growth data." },
     };
@@ -137,63 +162,173 @@ const tones = { good: "text-[#15803D]", warn: "text-[#B45309]", bad: "text-[#BA1
 const selectCls =
   "rounded-lg border border-[#C4C6CF] bg-white px-3 py-2 text-sm text-[#191C1E] outline-none focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]";
 
+const statusBadges = {
+  pending: { label: "Pending", cls: "bg-[#FEF3C7] text-[#78350F]" },
+  in_review: { label: "In Review", cls: "bg-[#E0F2FE] text-[#0369A1]" },
+  generated: { label: "Generated", cls: "bg-[#DCFCE7] text-[#14532D]" },
+  rejected: { label: "Declined", cls: "bg-[#FFDAD6] text-[#93000A]" },
+};
+
+function downloadCsvFile(title, subtitle, cards, table) {
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [
+    [title],
+    [subtitle],
+    [],
+    ["Metric", "Value", "Note"],
+    ...cards.map((c) => [c.label, c.value, c.sub || c.note || ""]),
+    [],
+    [table.title],
+    table.head,
+    ...table.rows,
+  ];
+  const csv = lines.map((r) => r.map(esc).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `boarding-lk-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function AdminReport() {
   const location = useLocation();
   const isTesting = import.meta.env.DEV && location.pathname.startsWith("/test-");
   const backPath = isTesting ? "/test-admin-dashboard" : "/admin-dashboard";
 
+  const [tab, setTab] = useState("requests");
   const [dashboard, setDashboard] = useState(() => (isTesting ? DEMO_DASHBOARD : null));
+  const [requests, setRequests] = useState(() => (isTesting ? DEMO_REQUESTS : []));
   const [loading, setLoading] = useState(!isTesting);
+  const [busyId, setBusyId] = useState(null);
+  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [notesById, setNotesById] = useState({});
+  const [previewReq, setPreviewReq] = useState(null);
+
   const [type, setType] = useState(REPORT_TYPES[0]);
   const [months, setMonths] = useState(6);
 
-  useEffect(() => {
+  const loadAll = useCallback(async () => {
     if (isTesting) return;
-    let mounted = true;
     setLoading(true);
     setError("");
-    adminDashboardApi
-      .get()
-      .then((data) => mounted && setDashboard(data))
-      .catch((err) => mounted && setError(err.message || "Unable to load report data."))
-      .finally(() => mounted && setLoading(false));
-    return () => {
-      mounted = false;
-    };
+    try {
+      const [dashData, reqData] = await Promise.all([
+        adminDashboardApi.get(),
+        adminReportsApi.getRequests(),
+      ]);
+      setDashboard(dashData);
+      setRequests(Array.isArray(reqData) ? reqData : []);
+    } catch (err) {
+      setError(err.message || "Unable to load reports data.");
+    } finally {
+      setLoading(false);
+    }
   }, [isTesting]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  async function handleGenerate(reqItem) {
+    setMessage("");
+    setError("");
+    const adminNotes = (notesById[reqItem.id] ?? reqItem.adminNotes ?? "").trim();
+
+    if (isTesting) {
+      const generatedPayload = {
+        title: `${reqItem.reportType} — ${reqItem.requesterName}`,
+        periodMonths: reqItem.periodMonths,
+        generatedAt: new Date().toISOString(),
+        cards: [
+          { label: "Requester", value: reqItem.requesterName, note: reqItem.requesterRole },
+          { label: "Period", value: `${reqItem.periodMonths} months`, note: "Requested range" },
+        ],
+        table: {
+          title: `${reqItem.reportType} Details`,
+          head: ["Item", "Status", "Date"],
+          rows: [[reqItem.reportType, "Verified", formatDate(new Date().toISOString())]],
+          empty: "No records.",
+        },
+      };
+      const updated = {
+        ...reqItem,
+        status: "generated",
+        adminNotes: adminNotes || "Generated in demo mode.",
+        generatedAt: new Date().toISOString(),
+        generatedPayload,
+      };
+      setRequests((prev) => prev.map((r) => (r.id === reqItem.id ? updated : r)));
+      setPreviewReq(updated);
+      setMessage("Report generated and delivered (demo).");
+      return;
+    }
+
+    setBusyId(reqItem.id);
+    try {
+      const res = await adminReportsApi.generate(reqItem.id, adminNotes);
+      if (res.request) {
+        setRequests((prev) => prev.map((r) => (r.id === reqItem.id ? res.request : r)));
+        setPreviewReq(res.request);
+      }
+      setMessage(res.message || "Report generated successfully.");
+    } catch (err) {
+      setError(err.message || "Could not generate report.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleUpdateRequestStatus(reqItem, status) {
+    setMessage("");
+    setError("");
+    const adminNotes = (notesById[reqItem.id] ?? reqItem.adminNotes ?? "").trim();
+    if (status === "rejected" && !adminNotes) {
+      setError("Please enter a reason in Admin Notes before declining.");
+      return;
+    }
+
+    if (isTesting) {
+      setRequests((prev) =>
+        prev.map((r) => (r.id === reqItem.id ? { ...r, status, adminNotes } : r))
+      );
+      setMessage(`Request marked as ${status} (demo).`);
+      return;
+    }
+
+    setBusyId(reqItem.id);
+    try {
+      const res = await adminReportsApi.updateStatus(reqItem.id, status, adminNotes);
+      if (res.request) {
+        setRequests((prev) => prev.map((r) => (r.id === reqItem.id ? res.request : r)));
+      }
+      setMessage(res.message || "Request updated.");
+    } catch (err) {
+      setError(err.message || "Could not update request.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   const report = useMemo(() => buildReport(type, dashboard, months), [type, dashboard, months]);
   const periodLabel = PERIODS.find((p) => p.id === months)?.label;
   const generated = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
-  function downloadCsv() {
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const lines = [
-      [type],
-      [`Period: ${periodLabel}`, `Generated: ${generated}`],
-      [],
-      ["Metric", "Value", "Note"],
-      ...report.cards.map((c) => [c.label, c.value, c.sub]),
-      [],
-      [report.table.title],
-      report.table.head,
-      ...report.table.rows,
-    ];
-    const csv = lines.map((r) => r.map(esc).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `boarding-lk-report-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
+  const pendingReqCount = requests.filter((r) => r.status === "pending" || r.status === "in_review").length;
+  const visibleRequests = requests.filter((r) => {
+    if (statusFilter !== "all" && r.status !== statusFilter) return false;
+    if (roleFilter !== "all" && r.requesterRole !== roleFilter) return false;
+    return true;
+  });
 
   return (
     <DashboardLayout role="admin">
-      {/* Print only the report itself, whatever the page layout is */}
       <style>{`@media print {
         body * { visibility: hidden !important; }
         #report-print, #report-print * { visibility: visible !important; }
@@ -203,12 +338,7 @@ export default function AdminReport() {
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 text-[#191C1E]">
         <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold">Generate Platform Report</h1>
-            <p className="text-sm text-[#43474E]">
-              Choose what to include, then save it as a PDF or download it as a spreadsheet
-            </p>
-          </div>
+          <h1 className="text-xl font-bold">Reports &amp; User Requests</h1>
           <Link
             to={backPath}
             className="inline-flex shrink-0 items-center gap-2 rounded-[10px] border border-[#C4C6CF] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#F2F4F7]"
@@ -218,115 +348,371 @@ export default function AdminReport() {
           </Link>
         </div>
 
-        {isTesting && (
-          <p className="no-print inline-block self-start rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]">
-            Showing sample metrics for frontend testing.
+        {/* Mode tabs */}
+        <div className="no-print flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setTab("requests")}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              tab === "requests"
+                ? "bg-[#00152F] text-white"
+                : "border border-[#C4C6CF] bg-white text-[#191C1E] hover:bg-[#F2F4F7]"
+            }`}
+          >
+            <FiFileText />
+            User Report Requests ({pendingReqCount} pending)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("platform")}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              tab === "platform"
+                ? "bg-[#00152F] text-white"
+                : "border border-[#C4C6CF] bg-white text-[#191C1E] hover:bg-[#F2F4F7]"
+            }`}
+          >
+            Platform Overview Report
+          </button>
+        </div>
+
+        {message && (
+          <p role="status" className="no-print rounded border border-[#86EFAC] bg-[#DCFCE7] p-3.5 text-sm font-semibold text-[#14532D]">
+            {message}
           </p>
         )}
         {error && (
-          <p role="alert" className="no-print rounded border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">
+          <p role="alert" className="no-print rounded border border-rose-200 bg-rose-50 p-3.5 text-sm font-semibold text-rose-700">
             {error}
           </p>
         )}
 
-        {/* Configuration */}
-        <section className="no-print flex flex-col gap-4 rounded-lg border border-[#C4C6CF]/60 bg-white p-5 shadow-sm">
-          <h2 className="border-b border-[#C4C6CF]/40 pb-3 text-lg font-bold text-[#00152F]">Report Configuration</h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold">Report Type</span>
-              <select value={type} onChange={(e) => setType(e.target.value)} className={selectCls}>
-                {REPORT_TYPES.map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold">Reporting Period (monthly tables)</span>
-              <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className={selectCls}>
-                {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-              </select>
-            </label>
-          </div>
-          <p className="text-xs text-[#43474E]">
-            Totals are the platform's current figures. The period only changes the monthly growth table and growth percentage.
-          </p>
-        </section>
-
-        {/* Preview */}
-        <section id="report-print" className="overflow-hidden rounded-lg border border-[#C4C6CF]/60 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-3 border-b border-[#C4C6CF]/60 bg-[#F2F4F7] px-5 py-4 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-xs font-semibold text-[#43474E]">Report Preview</p>
-              <h2 className="text-xl font-bold text-[#00152F]">{type}</h2>
-              <p className="text-sm text-[#43474E]">
-                Period: {periodLabel} • Generated {generated} • Prepared by Admin
-              </p>
-            </div>
-            <div className="no-print flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                disabled={loading || !dashboard}
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#00152F] px-4 py-2 text-sm font-bold text-white hover:bg-[#0F2A4A] disabled:opacity-50"
+        {tab === "requests" ? (
+          <>
+            {/* Filters */}
+            <div className="no-print flex flex-wrap gap-3">
+              <select
+                aria-label="Filter by request status"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className={selectCls}
               >
-                <FiPrinter aria-hidden="true" />
-                Save as PDF
-              </button>
-              <button
-                type="button"
-                onClick={downloadCsv}
-                disabled={loading || !dashboard}
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#FDBF35] px-4 py-2 text-sm font-bold text-[#412D00] hover:bg-[#F7D878] disabled:opacity-50"
-              >
-                <FiDownload aria-hidden="true" />
-                Download CSV
-              </button>
-            </div>
-          </div>
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="in_review">In Review</option>
+                <option value="generated">Generated</option>
+                <option value="rejected">Declined</option>
+              </select>
 
-          {loading ? (
-            <p className="p-5 text-sm text-[#43474E]">Loading report data...</p>
-          ) : !dashboard ? (
-            <p className="p-5 text-sm text-[#43474E]">No data available for this report.</p>
-          ) : (
-            <div className="flex flex-col gap-5 p-5">
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {report.cards.map((c) => (
-                  <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] p-4">
-                    <p className="text-xs font-semibold text-[#43474E]">{c.label}</p>
-                    <p className={`text-2xl font-bold tabular-nums ${tones[c.tone] || "text-[#00152F]"}`}>{c.value}</p>
-                    <p className="text-xs tabular-nums text-[#43474E]">{c.sub}</p>
+              <select
+                aria-label="Filter by requester role"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className={selectCls}
+              >
+                <option value="all">All Requesters</option>
+                <option value="student">Students</option>
+                <option value="owner">Boarding Owners</option>
+              </select>
+            </div>
+
+            {loading ? (
+              <p className="text-sm text-[#43474E]">Loading report requests...</p>
+            ) : visibleRequests.length === 0 ? (
+              <div className="rounded-xl border border-[#C4C6CF]/60 bg-white p-8 text-center text-sm text-[#43474E]">
+                No report requests match the current filters.
+              </div>
+            ) : (
+              <div className="no-print flex flex-col gap-4">
+                {visibleRequests.map((reqItem) => {
+                  const badge = statusBadges[reqItem.status] || statusBadges.pending;
+                  const busy = busyId === reqItem.id;
+                  const canAct = reqItem.status === "pending" || reqItem.status === "in_review";
+                  return (
+                    <article
+                      key={reqItem.id}
+                      className="flex flex-col gap-3 rounded-xl border border-[#C4C6CF]/60 bg-white p-5 shadow-sm"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-base font-bold text-[#191C1E]">
+                              {reqItem.reportType}
+                            </h2>
+                            <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-semibold capitalize text-[#00152F]">
+                              {reqItem.requesterRole}
+                            </span>
+                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}>
+                              {badge.label}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-[#43474E]">
+                            Requested by <span className="font-semibold text-[#191C1E]">{reqItem.requesterName}</span> ({reqItem.requesterEmail}) • {reqItem.periodMonths} months • {formatDate(reqItem.createdAt)}
+                          </p>
+                          {reqItem.notes && (
+                            <p className="mt-1.5 text-sm text-[#191C1E]">
+                              Request details: {reqItem.notes}
+                            </p>
+                          )}
+                        </div>
+
+                        {reqItem.status === "generated" && reqItem.generatedPayload && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewReq(reqItem)}
+                            className="rounded-lg border border-[#C4C6CF] px-3.5 py-1.5 text-xs font-semibold text-[#00152F] hover:bg-[#F2F4F7]"
+                          >
+                            Preview Report
+                          </button>
+                        )}
+                      </div>
+
+                      {canAct ? (
+                        <div className="flex flex-col gap-3 border-t border-[#C4C6CF]/40 pt-3">
+                          <input
+                            type="text"
+                            value={notesById[reqItem.id] ?? reqItem.adminNotes ?? ""}
+                            onChange={(e) =>
+                              setNotesById((p) => ({ ...p, [reqItem.id]: e.target.value }))
+                            }
+                            placeholder="Admin review notes (required if declining)..."
+                            className="w-full rounded-lg border border-[#C4C6CF] px-3 py-2 text-sm text-[#191C1E] outline-none focus:border-[#00152F]"
+                          />
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleGenerate(reqItem)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#00152F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F2A4A] disabled:opacity-50"
+                            >
+                              <FiCheckCircle />
+                              {busy ? "Generating..." : "Review & Generate Report"}
+                            </button>
+                            {reqItem.status === "pending" && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleUpdateRequestStatus(reqItem, "in_review")}
+                                className="rounded-lg border border-[#C4C6CF] px-4 py-2 text-xs font-semibold text-[#191C1E] hover:bg-[#F2F4F7] disabled:opacity-50"
+                              >
+                                Mark In Review
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleUpdateRequestStatus(reqItem, "rejected")}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFDAD6] px-4 py-2 text-xs font-semibold text-[#93000A] hover:bg-red-200 disabled:opacity-50"
+                            >
+                              <FiXCircle />
+                              Decline
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        reqItem.adminNotes && (
+                          <p className="border-t border-[#C4C6CF]/40 pt-2 text-xs text-[#43474E]">
+                            Admin Note: {reqItem.adminNotes}
+                          </p>
+                        )
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Preview generated user report */}
+            {previewReq?.generatedPayload && (
+              <section id="report-print" className="overflow-hidden rounded-xl border border-[#C4C6CF]/60 bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-[#F2F4F7] px-5 py-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#00152F]">
+                      {previewReq.generatedPayload.title}
+                    </h2>
+                    <p className="text-xs text-[#43474E]">
+                      Period: Last {previewReq.generatedPayload.periodMonths} months • Generated {formatDate(previewReq.generatedPayload.generatedAt)}
+                    </p>
                   </div>
-                ))}
+                  <div className="no-print flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#00152F] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F2A4A]"
+                    >
+                      <FiPrinter />
+                      Save as PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadCsvFile(
+                          previewReq.generatedPayload.title,
+                          `Generated: ${formatDate(previewReq.generatedPayload.generatedAt)}`,
+                          previewReq.generatedPayload.cards || [],
+                          previewReq.generatedPayload.table || { title: "", head: [], rows: [] }
+                        )
+                      }
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#FDBF35] px-4 py-2 text-xs font-bold text-[#412D00] hover:bg-[#F7D878]"
+                    >
+                      <FiDownload />
+                      Download CSV
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-5 p-5">
+                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    {(previewReq.generatedPayload.cards || []).map((c) => (
+                      <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] p-4">
+                        <p className="text-xs font-semibold text-[#43474E]">{c.label}</p>
+                        <p className="text-2xl font-bold tabular-nums text-[#00152F]">{c.value}</p>
+                        <p className="text-xs text-[#43474E]">{c.note}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {previewReq.generatedPayload.table && (
+                    <div>
+                      <h3 className="mb-2 text-sm font-bold">{previewReq.generatedPayload.table.title}</h3>
+                      {previewReq.generatedPayload.table.rows?.length === 0 ? (
+                        <p className="rounded border border-[#C4C6CF]/60 p-4 text-sm text-[#43474E]">
+                          {previewReq.generatedPayload.table.empty || "No records."}
+                        </p>
+                      ) : (
+                        <div className="overflow-x-auto rounded border border-[#C4C6CF]/60">
+                          <table className="w-full border-collapse text-left">
+                            <thead>
+                              <tr className="border-b border-[#C4C6CF]/60 bg-[#F2F4F7] text-xs font-semibold text-[#43474E]">
+                                {(previewReq.generatedPayload.table.head || []).map((h) => (
+                                  <th key={h} className="px-4 py-3">{h}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#C4C6CF]/40 text-sm text-[#43474E]">
+                              {(previewReq.generatedPayload.table.rows || []).map((row, i) => (
+                                <tr key={i}>
+                                  {row.map((cell, j) => (
+                                    <td key={j} className={`px-4 py-3 tabular-nums ${j === 0 ? "font-semibold text-[#191C1E]" : ""}`}>
+                                      {cell}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Platform Report Configuration */}
+            <section className="no-print flex flex-col gap-4 rounded-lg border border-[#C4C6CF]/60 bg-white p-5 shadow-sm">
+              <h2 className="border-b border-[#C4C6CF]/40 pb-3 text-lg font-bold text-[#00152F]">
+                Report Configuration
+              </h2>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-semibold">Report Type</span>
+                  <select value={type} onChange={(e) => setType(e.target.value)} className={selectCls}>
+                    {REPORT_TYPES.map((t) => <option key={t}>{t}</option>)}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-semibold">Reporting Period (monthly tables)</span>
+                  <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className={selectCls}>
+                    {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                  </select>
+                </label>
+              </div>
+            </section>
+
+            {/* Preview */}
+            <section id="report-print" className="overflow-hidden rounded-lg border border-[#C4C6CF]/60 bg-white shadow-sm">
+              <div className="flex flex-col justify-between gap-3 border-b border-[#C4C6CF]/60 bg-[#F2F4F7] px-5 py-4 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-xl font-bold text-[#00152F]">{type}</h2>
+                  <p className="text-sm text-[#43474E]">
+                    Period: {periodLabel} • Generated {generated} • Prepared by Admin
+                  </p>
+                </div>
+                <div className="no-print flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    disabled={loading || !dashboard}
+                    className="inline-flex items-center gap-2 rounded-[10px] bg-[#00152F] px-4 py-2 text-sm font-bold text-white hover:bg-[#0F2A4A] disabled:opacity-50"
+                  >
+                    <FiPrinter aria-hidden="true" />
+                    Save as PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadCsvFile(
+                        type,
+                        `Period: ${periodLabel} • Generated: ${generated}`,
+                        report.cards,
+                        report.table
+                      )
+                    }
+                    disabled={loading || !dashboard}
+                    className="inline-flex items-center gap-2 rounded-[10px] bg-[#FDBF35] px-4 py-2 text-sm font-bold text-[#412D00] hover:bg-[#F7D878] disabled:opacity-50"
+                  >
+                    <FiDownload aria-hidden="true" />
+                    Download CSV
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <h3 className="mb-2 text-sm font-bold">{report.table.title}</h3>
-                {report.table.rows.length === 0 ? (
-                  <p className="rounded border border-[#C4C6CF]/60 p-4 text-sm text-[#43474E]">{report.table.empty}</p>
-                ) : (
-                  <div className="overflow-x-auto rounded border border-[#C4C6CF]/60">
-                    <table className="w-full border-collapse text-left">
-                      <thead>
-                        <tr className="border-b border-[#C4C6CF]/60 bg-[#F2F4F7] text-xs font-semibold text-[#43474E]">
-                          {report.table.head.map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#C4C6CF]/40 text-sm text-[#43474E]">
-                        {report.table.rows.map((row, i) => (
-                          <tr key={i}>
-                            {row.map((cell, j) => (
-                              <td key={j} className={`px-4 py-3 tabular-nums ${j === 0 ? "font-semibold text-[#191C1E]" : ""}`}>{cell}</td>
+              {loading ? (
+                <p className="p-5 text-sm text-[#43474E]">Loading report data...</p>
+              ) : !dashboard ? (
+                <p className="p-5 text-sm text-[#43474E]">No data available for this report.</p>
+              ) : (
+                <div className="flex flex-col gap-5 p-5">
+                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    {report.cards.map((c) => (
+                      <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] p-4">
+                        <p className="text-xs font-semibold text-[#43474E]">{c.label}</p>
+                        <p className={`text-2xl font-bold tabular-nums ${tones[c.tone] || "text-[#00152F]"}`}>{c.value}</p>
+                        <p className="text-xs tabular-nums text-[#43474E]">{c.sub}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div>
+                    <h3 className="mb-2 text-sm font-bold">{report.table.title}</h3>
+                    {report.table.rows.length === 0 ? (
+                      <p className="rounded border border-[#C4C6CF]/60 p-4 text-sm text-[#43474E]">{report.table.empty}</p>
+                    ) : (
+                      <div className="overflow-x-auto rounded border border-[#C4C6CF]/60">
+                        <table className="w-full border-collapse text-left">
+                          <thead>
+                            <tr className="border-b border-[#C4C6CF]/60 bg-[#F2F4F7] text-xs font-semibold text-[#43474E]">
+                              {report.table.head.map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#C4C6CF]/40 text-sm text-[#43474E]">
+                            {report.table.rows.map((row, i) => (
+                              <tr key={i}>
+                                {row.map((cell, j) => (
+                                  <td key={j} className={`px-4 py-3 tabular-nums ${j === 0 ? "font-semibold text-[#191C1E]" : ""}`}>{cell}</td>
+                                ))}
+                              </tr>
                             ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
-          )}
-        </section>
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </DashboardLayout>
   );

@@ -13,17 +13,15 @@ import {
   FiUser,
   FiPower,
   FiList,
-  FiStar,
+  FiFileText,
   FiChevronsLeft,
   FiChevronDown,
   FiCheckSquare,
   FiUsers,
   FiPlusSquare,
-  FiCalendar,
   FiMessageSquare,
   FiAward,
   FiShield,
-  FiFlag,
   FiSliders,
   FiCreditCard,
 } from "react-icons/fi";
@@ -40,7 +38,7 @@ const menus = {
     { label: "Home", to: "/student-home", icon: FiHome },
     { label: "Favourites", to: "/favourites", icon: FiHeart },
     { label: "Inbox", to: "/inbox", icon: FiInbox },
-    { label: "Reviews", to: "/reviews", icon: FiStar },
+    { label: "Reports", to: "/student-reports", icon: FiFileText },
     { label: "Profile", to: "/student-profile", icon: FiUser },
   ],
 
@@ -48,14 +46,9 @@ const menus = {
     { label: "Overview", to: "/owner-home", icon: FiHome },
     { label: "My Listings", to: "/my-listings", icon: FiList },
     { label: "Add New Listing", to: "/create-listing", icon: FiPlusSquare },
-    {
-      label: "Inquiries & Occupancy",
-      to: "/owner-dashboard",
-      icon: FiCalendar,
-    },
     { label: "Messages", to: "/inbox", icon: FiMessageSquare },
-    { label: "Reviews", to: "/reviews", icon: FiStar },
     { label: "Listing Plans", to: "/owner-listing-plans", icon: FiAward },
+    { label: "Reports", to: "/owner-reports", icon: FiFileText },
     { label: "Owner Profile", to: "/owner-profile", icon: FiUser },
   ],
 
@@ -77,7 +70,12 @@ const menus = {
       icon: FiShield,
       badge: "pendingOwners",
     },
-    { label: "Safety Reports", icon: FiFlag, soon: true },
+    {
+      label: "Reports",
+      to: "/admin-report",
+      icon: FiFileText,
+      badge: "pendingReports",
+    },
     { label: "User Accounts", to: "/users", icon: FiUsers },
     { label: "Payments", to: "/admin-payments", icon: FiCreditCard },
     { label: "Categories & Config", icon: FiSliders, soon: true },
@@ -118,7 +116,7 @@ export default function DashboardLayout({ role, children, header }) {
 
   // Pending counts shown as badges in the admin sidebar
   const [adminCounts, setAdminCounts] = useState(() =>
-    isTesting ? { pendingListings: 1, pendingOwners: 2 } : {}
+    isTesting ? { pendingListings: 1, pendingOwners: 2, pendingReports: 1 } : {}
   );
 
   useEffect(() => {
@@ -131,6 +129,7 @@ export default function DashboardLayout({ role, children, header }) {
         setAdminCounts({
           pendingListings: Number(data?.stats?.pendingListings || 0),
           pendingOwners: Number(data?.stats?.pendingOwners || 0),
+          pendingReports: Number(data?.stats?.pendingReports || 0),
         });
       })
       .catch(() => {
@@ -146,16 +145,21 @@ export default function DashboardLayout({ role, children, header }) {
 
     if (role === "student") {
       if (path === "/student-home") return "/test-student";
+      if (path === "/student-filters") return "/test-student-filters";
+      if (path === "/student-reports") return "/test-student-reports";
       if (path === "/student-profile") return "/test-student-profile";
       if (path === "/favourites") return "/test-favourites";
     }
 
     if (role === "owner") {
       if (path === "/owner-home") return "/test-owner";
+      if (path === "/owner-filters") return "/test-owner-filters";
       if (path === "/my-listings") return "/test-my-listings";
       if (path === "/create-listing") return "/test-create-listing";
       if (path === "/owner-listing-plans") return "/test-owner-listing-plans";
       if (path === "/owner-billing") return "/test-owner-billing";
+      if (path === "/owner-payment") return "/test-owner-payment";
+      if (path === "/owner-reports") return "/test-owner-reports";
       if (path === "/owner-profile") return "/test-owner-profile";
     }
 
@@ -163,6 +167,7 @@ export default function DashboardLayout({ role, children, header }) {
       if (path === "/admin-dashboard") return "/test-admin-dashboard";
       if (path === "/listing-approvals") return "/test-listing-approvals";
       if (path === "/owner-verification") return "/test-owner-verification";
+      if (path === "/admin-report") return "/test-admin-report";
       if (path === "/users") return "/test-users";
       if (path === "/admin-payments") return "/test-admin-payments";
     }
@@ -184,8 +189,38 @@ export default function DashboardLayout({ role, children, header }) {
       return (
         location.pathname === actualPath ||
         location.pathname === "/student-filters" ||
+        location.pathname === "/test-student-filters" ||
         location.pathname.startsWith("/boarding-details/") ||
         location.pathname.startsWith("/test-boarding-details/")
+      );
+    }
+
+    if (path === "/owner-home") {
+      return (
+        location.pathname === actualPath ||
+        location.pathname === "/owner-filters" ||
+        location.pathname === "/test-owner-filters"
+      );
+    }
+
+    if (path === "/student-reports") {
+      return (
+        location.pathname === "/student-reports" ||
+        location.pathname === "/test-student-reports"
+      );
+    }
+
+    if (path === "/owner-reports") {
+      return (
+        location.pathname === "/owner-reports" ||
+        location.pathname === "/test-owner-reports"
+      );
+    }
+
+    if (path === "/admin-report") {
+      return (
+        location.pathname === "/admin-report" ||
+        location.pathname === "/test-admin-report"
       );
     }
 
@@ -229,7 +264,9 @@ export default function DashboardLayout({ role, children, header }) {
         location.pathname === "/owner-listing-plans" ||
         location.pathname === "/test-owner-listing-plans" ||
         location.pathname === "/owner-billing" ||
-        location.pathname === "/test-owner-billing"
+        location.pathname === "/test-owner-billing" ||
+        location.pathname === "/owner-payment" ||
+        location.pathname === "/test-owner-payment"
       );
     }
 

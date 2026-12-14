@@ -73,7 +73,6 @@ export default function ListingPlans({ freeListingAvailable = false, onSelectPla
       <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col gap-8">
         <div className="text-center max-w-2xl mx-auto flex flex-col gap-2">
           <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Choose Your Plan</h1>
-          <p className="text-body-lg text-light-on-surface-variant">Pick the plan that suits how you advertise your boarding.</p>
         </div>
 
         {freeListingAvailable && (

@@ -302,9 +302,6 @@ export default function AdminDashboard() {
             <h1 className="text-xl font-bold text-[#191C1E]">
               Admin Moderation &amp; Analytics
             </h1>
-            <p className="text-sm text-[#43474E]">
-              University of Sri Jayewardenepura District
-            </p>
           </div>
           <Link
             to={reportPath}

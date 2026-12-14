@@ -117,9 +117,6 @@ export default function MyListings() {
           {list.length}
         </span>
       </div>
-      <p className="text-sm text-[#43474E]">
-        Manage your active and pending boarding rooms
-      </p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <Link

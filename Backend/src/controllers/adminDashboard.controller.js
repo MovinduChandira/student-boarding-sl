@@ -1,10 +1,12 @@
 import { query } from "../db.js";
+import { ensureReportSchema } from "../utils/reportSchema.js";
 
 /* ------------------------------------------------------------------ */
 /* GET /api/admin/dashboard                                           */
 /* Returns live overview stats, 12-month user growth, & pending items */
 /* ------------------------------------------------------------------ */
 export async function getAdminDashboard(_req, res) {
+  await ensureReportSchema({ query });
   const [summaryRes, growthRes, pendingListingsRes, pendingOwnersRes] = await Promise.all([
     query(`
       SELECT
@@ -15,6 +17,7 @@ export async function getAdminDashboard(_req, res) {
         (SELECT COUNT(*)::int FROM listing WHERE status = 'approved') AS "activeListings",
         (SELECT COUNT(*)::int FROM listing WHERE status <> 'deleted') AS "totalListings",
         (SELECT COUNT(*)::int FROM listing WHERE status = 'pending') AS "pendingListings",
+        (SELECT COUNT(*)::int FROM report_request WHERE status IN ('pending', 'in_review')) AS "pendingReports",
         (
           SELECT COUNT(*)::int
           FROM owner_profile op
@@ -130,6 +133,7 @@ export async function getAdminDashboard(_req, res) {
       totalListings: Number(row.totalListings || 0),
       pendingListings: Number(row.pendingListings || 0),
       pendingOwners: Number(row.pendingOwners || 0),
+      pendingReports: Number(row.pendingReports || 0),
       pendingRequests,
       monthlyRevenue: Number(row.monthlyRevenue || 0),
       totalRevenue: Number(row.totalRevenue || 0),

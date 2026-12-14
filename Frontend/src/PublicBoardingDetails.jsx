@@ -87,20 +87,20 @@ export default function PublicBoardingDetails() {
         </nav>
 
         {/* Gallery */}
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-8">
-          <div className="md:col-span-8 rounded-[16px] overflow-hidden bg-light-surface-container">
-            <img src={mainPhoto} alt={`${item.name} main photo`} className="w-full aspect-[16/10] object-cover" />
+        <section className="max-w-2xl grid grid-cols-1 sm:grid-cols-12 gap-3 mb-8">
+          <div className="sm:col-span-9 rounded-[14px] overflow-hidden bg-light-surface-container">
+            <img src={mainPhoto} alt={`${item.name} main photo`} className="w-full h-52 sm:h-60 object-cover" />
           </div>
-          <div className="md:col-span-4 grid grid-cols-2 md:grid-cols-1 gap-4">
+          <div className="sm:col-span-3 grid grid-cols-2 sm:grid-cols-1 gap-3">
             {thumbs.map((src, i) => (
               <button
                 key={src}
                 type="button"
                 onClick={() => setChosenPhoto(src)}
                 aria-label={`Show photo ${i + 2}`}
-                className="rounded-[12px] overflow-hidden border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-150"
+                className="rounded-[10px] overflow-hidden border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-150"
               >
-                <img src={src} alt={`${item.name} photo ${i + 2}`} className="w-full aspect-[16/10] object-cover" />
+                <img src={src} alt={`${item.name} photo ${i + 2}`} className="w-full h-24 object-cover" />
               </button>
             ))}
           </div>

@@ -555,11 +555,6 @@ export default function UserProfile({
             >
               Edit Profile
             </h1>
-            {!isStudent && (
-              <p className="text-xs text-[#43474E]">
-                Keep your contact details up to date
-              </p>
-            )}
           </div>
 
           <form
@@ -855,9 +850,6 @@ export default function UserProfile({
             <h1 className="text-xl font-semibold text-[#191C1E]">
               Owner Profile &amp; Verification
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Keep your contact details and active subscription up to date
-            </p>
           </div>
           <span
             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${

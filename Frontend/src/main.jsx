@@ -143,7 +143,25 @@ createRoot(document.getElementById("root")).render(
 
         <Route
           path="/student-filters"
-          element={<StudentFilters />}
+          element={
+            <RequireRole role="student">
+              <StudentFilters role="student" />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/owner-filters"
+          element={
+            <RequireRole role="owner">
+              <StudentFilters role="owner" />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/test-owner-filters"
+          element={<StudentFilters role="owner" />}
         />
 
         <Route
@@ -237,9 +255,23 @@ createRoot(document.getElementById("root")).render(
   path="/student-reports"
   element={
     <RequireRole role="student">
-      <StudentReports />
+      <StudentReports role="student" />
     </RequireRole>
   }
+/>
+
+<Route
+  path="/owner-reports"
+  element={
+    <RequireRole role="owner">
+      <StudentReports role="owner" />
+    </RequireRole>
+  }
+/>
+
+<Route
+  path="/test-owner-reports"
+  element={<StudentReports role="owner" />}
 />
 
 

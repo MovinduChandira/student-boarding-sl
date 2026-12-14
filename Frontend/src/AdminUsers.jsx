@@ -227,9 +227,6 @@ export default function AdminUsers() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-[#191C1E]">User Management</h1>
-            <p className="text-sm text-[#43474E]">
-              Manage student and boarding owner accounts, strikes, and account status
-            </p>
           </div>
           <Link
             to={adminHome}

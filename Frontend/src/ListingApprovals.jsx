@@ -281,9 +281,6 @@ export default function ListingApprovals() {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <h1 className="text-xl font-bold text-[#191C1E]">Listing Approvals</h1>
-        <p className="text-sm text-[#43474E]">
-          Review pending boarding property submissions, photos, and pricing before publishing
-        </p>
       </div>
       <Link
         to={isTesting ? "/test-admin-dashboard" : "/admin-dashboard"}

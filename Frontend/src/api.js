@@ -149,3 +149,32 @@ export const adminPaymentsApi = {
       body: data,
     }),
 };
+
+export const reportsApi = {
+  getMyRequests: () => api("/reports/my-requests"),
+  createRequest: (data) =>
+    api("/reports/requests", {
+      method: "POST",
+      body: data,
+    }),
+};
+
+export const adminReportsApi = {
+  getRequests: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status && params.status !== "all") qs.set("status", params.status);
+    if (params.role && params.role !== "all") qs.set("role", params.role);
+    const query = qs.toString();
+    return api(`/admin/report-requests${query ? `?${query}` : ""}`);
+  },
+  generate: (requestId, adminNotes = "") =>
+    api(`/admin/report-requests/${encodeURIComponent(requestId)}/generate`, {
+      method: "POST",
+      body: { adminNotes },
+    }),
+  updateStatus: (requestId, status, adminNotes = "") =>
+    api(`/admin/report-requests/${encodeURIComponent(requestId)}`, {
+      method: "PATCH",
+      body: { status, adminNotes },
+    }),
+};
