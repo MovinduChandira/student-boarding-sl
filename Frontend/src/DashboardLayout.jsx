@@ -25,6 +25,7 @@ import {
   FiShield,
   FiFlag,
   FiSliders,
+  FiCreditCard,
 } from "react-icons/fi";
 import logoLight from "./assets/logo-header.png";
 import { PublicFooter } from "./PublicLayout.jsx";
@@ -78,6 +79,7 @@ const menus = {
     },
     { label: "Safety Reports", icon: FiFlag, soon: true },
     { label: "User Accounts", to: "/users", icon: FiUsers },
+    { label: "Payments", to: "/admin-payments", icon: FiCreditCard },
     { label: "Categories & Config", icon: FiSliders, soon: true },
   ],
 };
@@ -153,6 +155,7 @@ export default function DashboardLayout({ role, children, header }) {
       if (path === "/my-listings") return "/test-my-listings";
       if (path === "/create-listing") return "/test-create-listing";
       if (path === "/owner-listing-plans") return "/test-owner-listing-plans";
+      if (path === "/owner-billing") return "/test-owner-billing";
       if (path === "/owner-profile") return "/test-owner-profile";
     }
 
@@ -161,6 +164,7 @@ export default function DashboardLayout({ role, children, header }) {
       if (path === "/listing-approvals") return "/test-listing-approvals";
       if (path === "/owner-verification") return "/test-owner-verification";
       if (path === "/users") return "/test-users";
+      if (path === "/admin-payments") return "/test-admin-payments";
     }
 
     return path;
@@ -210,6 +214,22 @@ export default function DashboardLayout({ role, children, header }) {
       return (
         location.pathname === "/owner-verification" ||
         location.pathname === "/test-owner-verification"
+      );
+    }
+
+    if (path === "/admin-payments") {
+      return (
+        location.pathname === "/admin-payments" ||
+        location.pathname === "/test-admin-payments"
+      );
+    }
+
+    if (path === "/owner-listing-plans") {
+      return (
+        location.pathname === "/owner-listing-plans" ||
+        location.pathname === "/test-owner-listing-plans" ||
+        location.pathname === "/owner-billing" ||
+        location.pathname === "/test-owner-billing"
       );
     }
 
