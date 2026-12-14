@@ -14,19 +14,8 @@ import { allListings } from "./listingsData.js";
 import { listingsApi } from "./api.js";
 import { useFavourites, toggleFavourite } from "./favouritesStorage.js";
 
-function getUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user"));
-  } catch {
-    return null;
-  }
-}
-
-/* Student All Listings (after sign in). Same content as the public page
-   (AllListingsContent.jsx); only the frame and the card buttons differ. */
 export default function StudentAllListings() {
   const location = useLocation();
-  const user = getUser();
 
   const isTesting =
     import.meta.env.DEV &&
@@ -100,11 +89,6 @@ export default function StudentAllListings() {
           <p className="text-base font-bold text-[#191C1E] sm:text-lg">
             All Boarding Listings
           </p>
-          {user?.university && (
-            <p className="truncate text-xs text-[#43474E]">
-              {user.university} Directory
-            </p>
-          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

@@ -39,7 +39,7 @@ export default function AboutContact() {
   }
 
   return (
-    <PublicLayout>
+    <PublicLayout active="about">
       <div className="bg-[#F7F9FC] text-[#191C1E]">
         <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-14 sm:px-6 lg:px-8">
           {/* About */}
@@ -121,7 +121,7 @@ export default function AboutContact() {
                 </details>
               ))}
               <p className="text-sm text-[#43474E]">
-                Ready to start? <Link to="/Register" className="font-bold text-[#00152F] underline">Create an account</Link> or{" "}
+                Ready to start? <Link to="/register" className="font-bold text-[#00152F] underline">Create an account</Link> or{" "}
                 <Link to="/login" className="font-bold text-[#00152F] underline">sign in</Link>.
               </p>
             </div>

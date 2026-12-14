@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiBell, FiHome, FiSearch, FiSliders } from "react-icons/fi";
+import { FiSearch, FiSliders } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 
 import DashboardLayout from "./DashboardLayout.jsx";
@@ -8,17 +8,8 @@ import ListingCard from "./ListingCard.jsx";
 import { allListings } from "./listingsData.js";
 import { listingsApi } from "./api.js";
 
-function getUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user"));
-  } catch {
-    return null;
-  }
-}
-
 export default function StudentHome() {
   const location = useLocation();
-  const user = getUser();
 
   const isTesting =
     import.meta.env.DEV &&
@@ -27,10 +18,6 @@ export default function StudentHome() {
   const filtersPath = isTesting
     ? "/test-student-filters"
     : "/student-filters";
-
-  const listingsPagePath = isTesting
-    ? "/test-student-listings"
-    : "/student-listings";
 
   const [query, setQuery] = useState("");
   const [listings, setListings] = useState(
@@ -90,39 +77,6 @@ export default function StudentHome() {
 
   return (
     <DashboardLayout role="student">
-      {/* TOP BAR (title, bell, All Listings) */}
-      <div className="-mx-5 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
-        <div className="min-w-0">
-          <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
-            Student Dashboard
-          </h1>
-          {user?.university && (
-            <p className="truncate text-xs text-[#43474E]">
-              {user.university}
-            </p>
-          )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#C4C6CF] text-[#191C1E] transition hover:bg-[#F2F4F7]"
-          >
-            <FiBell size={18} />
-            <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#F7D878]" />
-          </button>
-
-          <Link
-            to={listingsPagePath}
-            className="flex items-center gap-2 rounded bg-[#00152F] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A] sm:px-4 sm:text-sm"
-          >
-            <FiHome size={15} />
-            All Listings
-          </Link>
-        </div>
-      </div>
-
       {/* SEARCH AND FILTERS */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <label className="relative flex flex-1 items-center">
@@ -139,7 +93,7 @@ export default function StudentHome() {
         </label>
 
         <Link
-          to="/student-filters"
+          to={filtersPath}
           className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#00152F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
         >
           <FiSliders size={15} />

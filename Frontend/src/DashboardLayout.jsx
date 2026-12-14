@@ -26,8 +26,8 @@ import {
   FiFlag,
   FiSliders,
 } from "react-icons/fi";
-import { FaTwitter, FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import logoLight from "./assets/logo-header.png";
+import { PublicFooter } from "./PublicLayout.jsx";
 import { authApi, adminDashboardApi } from "./api.js";
 
 /*
@@ -94,58 +94,6 @@ function getUser() {
   } catch {
     return null;
   }
-}
-
-const socials = [
-  { label: "Twitter", href: "#twitter", Icon: FaTwitter },
-  { label: "Instagram", href: "#instagram", Icon: FaInstagram },
-  { label: "Facebook", href: "#facebook", Icon: FaFacebookF },
-  { label: "LinkedIn", href: "#linkedin", Icon: FaLinkedinIn },
-];
-
-// Navy footer from the new design (same as the public pages).
-function SiteFooter() {
-  return (
-    <footer className="border-t border-[#0F2A4A] bg-[#00152F] text-white">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 py-10 md:grid-cols-4 md:px-8">
-        <div className="flex flex-col gap-2 md:col-span-2">
-          <img src={logoLight} alt="Boarding.lk" className="h-12 w-auto self-start object-contain" />
-          <p className="max-w-prose text-sm text-[#D4E3FF]">
-            Sri Lanka's dedicated student boarding marketplace, connecting university students with safe, verified accommodation near campus.
-          </p>
-          <div className="flex items-center gap-2 pt-2" aria-label="Social media">
-            {socials.map(({ label, href, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                aria-label={label}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F2A4A] text-[#D4E3FF] transition-colors hover:text-[#F7D878]"
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-bold text-[#F7D878]">Platform</h3>
-          <Link to="/find-boardings" className="text-sm text-[#D4E3FF] hover:text-white">Search Boardings</Link>
-          <Link to="/login" className="text-sm text-[#D4E3FF] hover:text-white">Student Portal</Link>
-          <Link to="/login" className="text-sm text-[#D4E3FF] hover:text-white">Owner &amp; Admin Sign In</Link>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-bold text-[#F7D878]">Support</h3>
-          <p className="text-sm text-[#D4E3FF]">support@boarding.lk</p>
-          <p className="text-sm tabular-nums text-[#D4E3FF]">+94 11 280 4500</p>
-          <p className="text-xs text-[#D4E3FF]">Wijerama, Nugegoda, Sri Lanka</p>
-        </div>
-      </div>
-      <div className="border-t border-white/15 py-4 text-center text-xs text-[#D4E3FF]">
-        © 2026 Boarding.lk — University Student Boarding Rental Platform.
-      </div>
-    </footer>
-  );
 }
 
 export default function DashboardLayout({ role, children, header }) {
@@ -288,13 +236,13 @@ export default function DashboardLayout({ role, children, header }) {
       {/* Fixed navy sidebar */}
       <aside
         className={`fixed bottom-0 left-0 top-0 z-30 flex flex-col border-r border-[#0F2A4A] bg-[#00152F] text-white transition-[width] duration-300 ${
-          collapsed ? "w-[60px]" : "w-56 lg:w-64"
+          collapsed ? "w-[56px]" : "w-48 lg:w-52"
         }`}
       >
         {/* LOGO */}
         <div
-          className={`mb-3 flex h-16 items-center border-b border-[#0F2A4A] ${
-            collapsed ? "justify-center px-1.5" : "justify-between px-4"
+          className={`mb-2.5 flex h-14 items-center border-b border-[#0F2A4A] ${
+            collapsed ? "justify-center px-1.5" : "justify-between px-3"
           }`}
         >
           <Link to="/" className="flex min-w-0 items-center">
@@ -304,13 +252,13 @@ export default function DashboardLayout({ role, children, header }) {
               className={
                 collapsed
                   ? "h-5 w-auto object-contain"
-                  : "h-10 w-auto max-w-[140px] object-contain"
+                  : "h-8 w-auto max-w-[110px] object-contain"
               }
             />
           </Link>
           {!collapsed && (
             <span
-              className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${
+              className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${
                 role === "admin"
                   ? "bg-[#0F2A4A] text-[#F7D878]"
                   : "bg-[#FDBF35] text-[#412D00]"
@@ -419,7 +367,7 @@ export default function DashboardLayout({ role, children, header }) {
       {/* Main content + footer shifted right of the fixed sidebar */}
       <div
         className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ${
-          collapsed ? "pl-[60px]" : "pl-56 lg:pl-64"
+          collapsed ? "pl-[56px]" : "pl-48 lg:pl-52"
         }`}
       >
         <div className="flex-1">
@@ -489,7 +437,7 @@ export default function DashboardLayout({ role, children, header }) {
           </main>
         </div>
 
-        <SiteFooter />
+        <PublicFooter />
       </div>
     </div>
   );

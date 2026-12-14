@@ -69,10 +69,6 @@ export default function StudentReports() {
           <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
             Safety Reports &amp; Admin Requests
           </h1>
-          <p className="truncate text-xs text-[#43474E]">
-            Report fake listings, misconduct, or request verification reports
-            from admins
-          </p>
         </div>
       </div>
 

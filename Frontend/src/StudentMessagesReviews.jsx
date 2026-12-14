@@ -103,9 +103,6 @@ export default function StudentMessagesReviews() {
           <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
             Messages &amp; Reviews
           </h1>
-          <p className="truncate text-xs text-[#43474E]">
-            Chat with boarding owners and manage your stay reviews
-          </p>
         </div>
         <Link
           to={listingsPath}
@@ -227,9 +224,6 @@ export default function StudentMessagesReviews() {
                 <h2 className="text-lg font-semibold text-[#191C1E]">
                   Leave a Five-Star Boarding Review
                 </h2>
-                <p className="text-xs text-[#43474E]">
-                  Rate your verified stay to help fellow USJ students
-                </p>
               </div>
               <select
                 value={reviewFor}

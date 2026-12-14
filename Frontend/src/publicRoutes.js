@@ -3,7 +3,7 @@
 export const ROUTES = {
   home: "/",
   login: "/login",
-  register: "/Register",
+  register: "/register",
   search: "/find-boardings",
   allListings: "/all-listings",
   details: (id) => `/boarding/${id}`,

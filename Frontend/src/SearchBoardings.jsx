@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { MdVerified, MdStar, MdFavorite, MdFavoriteBorder, MdSearchOff } from "react-icons/md";
+import { MdVerified, MdStar, MdSearchOff } from "react-icons/md";
 import PublicLayout from "./PublicLayout";
 import { ROUTES } from "./publicRoutes";
 import { publicListings } from "./publicSampleData";
@@ -32,7 +32,6 @@ export default function SearchBoardings() {
   };
 
   const [filters, setFilters] = useState(initial);
-  const [wishlist, setWishlist] = useState([]);
 
   const set = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
   const reset = () =>
@@ -42,8 +41,6 @@ export default function SearchBoardings() {
       ...f,
       facilities: f.facilities.includes(value) ? f.facilities.filter((x) => x !== value) : [...f.facilities, value],
     }));
-  const toggleWish = (id) =>
-    setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
 
   const results = useMemo(() => {
     const maxPrice = filters.price === "any" ? Infinity : Number(filters.price);
@@ -165,61 +162,49 @@ export default function SearchBoardings() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                {results.map((item) => {
-                  const wished = wishlist.includes(item.id);
-                  return (
-                    <article key={item.id} className="bg-light-surface-container-lowest rounded-[12px] border border-light-outline-variant/60 shadow-sm overflow-hidden flex flex-col h-full">
-                      <div className="relative aspect-[4/3] bg-light-surface-container">
-                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
-                          <MdVerified className="text-body-md" aria-hidden="true" />
-                          Verified
-                        </span>
-                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">{item.gender}</span>
-                      </div>
-                      <div className="p-6 flex flex-col gap-2 flex-1">
-                        <header className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-headline text-title-lg text-light-on-surface">{item.name}</h3>
-                            <p className="text-body-sm text-light-on-surface-variant">{item.location}</p>
-                          </div>
-                          <div className="inline-flex items-center gap-1 shrink-0">
-                            <MdStar className="text-gold-accent text-title-md" aria-hidden="true" />
-                            <span className="font-label text-label-md tabular-nums">{item.rating}</span>
-                          </div>
-                        </header>
-                        <div className="flex items-baseline justify-between pt-1">
-                          <span className="font-numeric text-title-lg text-light-primary font-semibold tabular-nums">Rs. {item.price.toLocaleString()}/ month</span>
-                          <span className="font-numeric text-body-sm text-light-on-surface-variant tabular-nums">{item.distance}m from campus</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+                {results.map((item) => (
+                  <article key={item.id} className="bg-light-surface-container-lowest rounded-[12px] border border-light-outline-variant/60 shadow-sm overflow-hidden flex flex-col h-full">
+                    <div className="relative h-36 bg-light-surface-container">
+                      <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+                        <MdVerified className="text-body-md" aria-hidden="true" />
+                        Verified
+                      </span>
+                      <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">{item.gender}</span>
+                    </div>
+                    <div className="p-4 flex flex-col gap-1.5 flex-1">
+                      <header className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-headline text-[17px] leading-[22px] font-semibold text-light-on-surface">{item.name}</h3>
+                          <p className="text-body-sm text-light-on-surface-variant">{item.location}</p>
                         </div>
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          <span className="px-2 py-0.5 rounded-[6px] bg-light-surface-container-low text-light-on-surface-variant text-label-md">{item.roomLabel}</span>
-                          {item.facilities.slice(0, 3).map((f) => (
-                            <span key={f} className="px-2 py-0.5 rounded-[6px] bg-light-surface-container-low text-light-on-surface-variant text-label-md">{f}</span>
-                          ))}
+                        <div className="inline-flex items-center gap-1 shrink-0">
+                          <MdStar className="text-gold-accent text-title-md" aria-hidden="true" />
+                          <span className="font-label text-label-md tabular-nums">{item.rating}</span>
                         </div>
-                        <footer className="pt-4 mt-auto border-t border-light-outline-variant/40 flex items-center justify-between gap-2">
-                          <Link
-                            to={ROUTES.details(item.id)}
-                            className="inline-flex items-center justify-center flex-1 px-4 py-2 rounded-[10px] bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150"
-                          >
-                            View Details
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => toggleWish(item.id)}
-                            aria-pressed={wished}
-                            aria-label="Save to wishlist"
-                            className={`inline-flex items-center justify-center w-10 h-10 rounded-[10px] border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-150 ${wished ? "text-light-error" : "text-light-primary"}`}
-                          >
-                            {wished ? <MdFavorite className="text-title-lg" /> : <MdFavoriteBorder className="text-title-lg" />}
-                          </button>
-                        </footer>
+                      </header>
+                      <div className="flex items-baseline justify-between pt-0.5">
+                        <span className="font-numeric text-[15px] leading-[21px] text-light-primary font-semibold tabular-nums">Rs. {item.price.toLocaleString()}/ month</span>
+                        <span className="font-numeric text-body-sm text-light-on-surface-variant tabular-nums">{item.distance}m from campus</span>
                       </div>
-                    </article>
-                  );
-                })}
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        <span className="px-2 py-0.5 rounded-[6px] bg-light-surface-container-low text-light-on-surface-variant text-label-md">{item.roomLabel}</span>
+                        {item.facilities.slice(0, 3).map((f) => (
+                          <span key={f} className="px-2 py-0.5 rounded-[6px] bg-light-surface-container-low text-light-on-surface-variant text-label-md">{f}</span>
+                        ))}
+                      </div>
+                      <footer className="pt-3 mt-auto border-t border-light-outline-variant/40">
+                        <Link
+                          to={ROUTES.details(item.id)}
+                          className="inline-flex items-center justify-center w-full px-4 py-2 rounded-[10px] bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150"
+                        >
+                          View Details
+                        </Link>
+                      </footer>
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </section>

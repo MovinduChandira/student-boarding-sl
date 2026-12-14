@@ -1,16 +1,17 @@
-@import "tailwindcss";
-
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Alata&family=Red+Hat+Mono:wght@400;500;600&display=swap");
+@import "tailwindcss";
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: "Plus Jakarta Sans", "Albert Sans", system-ui, -apple-system, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: #6f82a0 #eceef1;
   }
 
   body {
-    background-color: #eef4fc;
-    color: #1e3a5f;
+    background-color: #f7f9fc;
+    color: #191c1e;
   }
 }
 
@@ -75,20 +76,20 @@
   box-shadow: 0 10px 28px rgba(71, 114, 184, 0.16);
 }
 
-/* Subtle custom scrollbar */
+/* Subtle custom scrollbar matching navy/slate interface theme */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #e6effb;
+  background: #eceef1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #a5c4f3;
+  background: #6f82a0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7aa5e8;
+  background: #0f2a4a;
 }
 
 @theme {

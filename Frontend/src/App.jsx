@@ -3,6 +3,7 @@ import { FaTwitter, FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/f
 import { FiArrowRightCircle } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import HomeRedesign from "./HomeRedesign";
+import { PublicFooter } from "./PublicLayout";
 
 
 /* ---------- Data ---------- */
@@ -333,68 +334,7 @@ function Testimonials() {
 }
 
 export function Footer() {
-  const social = [
-    { name: "Twitter", icon: <FaTwitter />, href: "#" },
-    { name: "Facebook", icon: <FaFacebookF />, href: "#" },
-    { name: "Instagram", icon: <FaInstagram />, href: "#" },
-    { name: "LinkedIn", icon: <FaLinkedinIn />, href: "#" },
-  ];
-
-  return (
-    <footer id="footer" className="pastel-blue-surface border-x-0 border-b-0 text-white">
-      <div className="mx-auto grid max-w-[1100px] gap-6 px-5 pb-6 pt-8 md:grid-cols-[1.2fr_0.8fr_0.9fr_1.3fr] md:px-8">
-        <div>
-          <img src="/images/logo.png" alt="boarding.lk" className="h-9 w-auto" />
-          <p className="mt-2.5 max-w-[240px] text-xs leading-relaxed text-white/85">
-            A smart boarding rental platform connecting university students with verified boarding owners across Sri Lanka.
-          </p>
-          <div className="mt-3 flex gap-2">
-            {social.map((s) => (
-              <a
-                key={s.name}
-                href={s.href}
-                aria-label={s.name}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-white/15 text-[11px] text-white transition hover:bg-white hover:text-[#4B75BA]"
-              >
-                {s.icon}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-white">Quick Links</h4>
-          <ul className="mt-2.5 space-y-1.5 text-xs text-white/85">
-            <li><Link to="/" className="hover:text-white">Home</Link></li>
-            <li><a href="#footer" className="hover:text-white">About Us</a></li>
-            <li><span className="cursor-default">FAQ</span></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-white">Our Services</h4>
-          <ul className="mt-2.5 space-y-1.5 text-xs text-white/85">
-            <li>Verified Listings</li>
-            <li>Reviews &amp; Ratings</li>
-            <li>Report a Problem</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-white">Contact Info</h4>
-          <ul className="mt-2.5 space-y-2 text-xs text-white/85">
-            <li className="flex gap-2"><span className="mt-0.5 text-white"><PinIcon size={15} /></span>University of Sri Jayewardenepura, Gangodawila, Nugegoda</li>
-            <li className="flex items-center gap-2"><PhoneIcon />+94 77 123 4567</li>
-            <li className="flex items-center gap-2"><MailIcon />hello@boarding.lk</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-white/20 px-5 py-3.5 text-center text-[11px] text-white/80">
-        <p>© 2026 Boarding.lk. All rights reserved. · Privacy Policy · Terms of Service</p>
-      </div>
-    </footer>
-  );
+  return <PublicFooter />;
 }
 
 /* ---------- Page ---------- */

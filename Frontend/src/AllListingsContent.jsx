@@ -155,11 +155,10 @@ export default function AllListingsContent({
             type="button"
             onClick={() => setCat(c.key)}
             aria-pressed={cat === c.key}
-            className={`px-4 py-1.5 rounded-full font-label text-label-md transition-colors duration-150 ${
-              cat === c.key
-                ? "bg-light-primary text-light-on-primary"
-                : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary"
-            }`}
+            className={`px-4 py-1.5 rounded-full font-label text-label-md transition-colors duration-150 ${cat === c.key
+              ? "bg-light-primary text-light-on-primary"
+              : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary"
+              }`}
           >
             {c.label}
             {c.key === "all" ? ` (${listings.length})` : ""}
@@ -178,25 +177,25 @@ export default function AllListingsContent({
           </div>
         )
       ) : (
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
           {list.map((item) => (
             <article key={item.id} className="bg-light-surface-container-lowest rounded-[12px] border border-light-outline-variant/60 shadow-sm overflow-hidden flex flex-col h-full">
-              <div className="relative aspect-[4/3] bg-light-surface-container">
+              <div className="relative h-40 bg-light-surface-container">
                 {imgOf(item) && (
                   <img src={imgOf(item)} alt={nameOf(item)} className="w-full h-full object-cover" />
                 )}
                 {renderOverlay && renderOverlay(item)}
                 {item.featured ? (
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Featured</span>
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Featured</span>
                 ) : (
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#14532D] font-label text-label-md">Verified</span>
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#14532D] font-label text-label-md">Verified</span>
                 )}
               </div>
 
-              <div className="p-6 flex flex-col gap-2 flex-1">
+              <div className="p-4 flex flex-col gap-1.5 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-headline text-title-lg text-light-on-surface">{nameOf(item)}</h2>
+                    <h2 className="font-headline text-[17px] leading-[22px] font-semibold text-light-on-surface">{nameOf(item)}</h2>
                     <p className="text-body-sm text-light-on-surface-variant">{placeOf(item)}</p>
                   </div>
                   {item.rating && (
@@ -208,13 +207,13 @@ export default function AllListingsContent({
                 </div>
 
                 <div className="flex items-baseline justify-between pt-1">
-                  <span className="font-numeric text-title-lg text-light-primary font-semibold tabular-nums">{formatPrice ? formatPrice(item) : priceTextOf(item)}</span>
+                  <span className="font-numeric text-[15px] leading-[21px] text-light-primary font-semibold tabular-nums">{formatPrice ? formatPrice(item) : priceTextOf(item)}</span>
                   {distanceTextOf(item) && (
                     <span className="font-numeric text-body-sm text-light-on-surface-variant tabular-nums">{distanceTextOf(item)}</span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {(item.roomLabel || item.type) && (
                     <span className="px-2 py-0.5 rounded-[6px] bg-light-surface-container-low text-light-on-surface-variant text-label-md">{item.roomLabel || item.type}</span>
                   )}
@@ -228,7 +227,7 @@ export default function AllListingsContent({
                   )}
                 </div>
 
-                <footer className="pt-4 mt-auto border-t border-light-outline-variant/40 grid grid-cols-2 gap-2">
+                <footer className="pt-3 mt-auto border-t border-light-outline-variant/40 grid grid-cols-2 gap-2">
                   {renderActions(item)}
                 </footer>
               </div>

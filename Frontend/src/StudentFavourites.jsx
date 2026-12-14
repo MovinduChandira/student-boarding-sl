@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MdFavoriteBorder } from "react-icons/md";
-import { FiHome } from "react-icons/fi";
+import { FiMapPin } from "react-icons/fi";
 
 import DashboardLayout from "./DashboardLayout.jsx";
 import { allListings } from "./listingsData.js";
@@ -103,27 +103,11 @@ export default function StudentFavourites() {
 
   return (
     <DashboardLayout role="student">
-      {/* TOP BAR */}
-      <div className="-mx-5 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
-        <div className="min-w-0">
-          <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
-            Saved Wishlist
-          </h1>
-          <p className="truncate text-xs text-[#43474E]">
-            Compare shortlisted boarding places near USJ
-          </p>
-        </div>
+      <h1 className="mb-5 text-xl font-bold text-[#191C1E]">
+        Favourites
+      </h1>
 
-        <Link
-          to={listingsPath}
-          className="flex shrink-0 items-center gap-2 rounded bg-[#00152F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A] sm:text-sm"
-        >
-          <FiHome size={15} />
-          All Listings
-        </Link>
-      </div>
-
-      <section className="max-w-6xl">
+      <section>
         {usingDemoData && (
           <p className="mb-4 inline-block rounded-full bg-[#F2F4F7] px-3.5 py-1.5 text-xs font-semibold text-[#43474E]">
             Showing sample listings for frontend testing.
@@ -143,18 +127,18 @@ export default function StudentFavourites() {
         )}
 
         {!loading && !error && favourites.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-md border border-[#C4C6CF]/60 bg-white p-12 text-center">
-            <MdFavoriteBorder className="text-5xl text-[#74777F]" aria-hidden="true" />
-            <h2 className="text-lg font-semibold text-[#191C1E]">
+          <div className="flex flex-col items-center gap-2 rounded-md border border-[#C4C6CF]/60 bg-white p-10 text-center">
+            <MdFavoriteBorder className="text-4xl text-[#74777F]" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#191C1E]">
               Your wishlist is empty
             </h2>
-            <p className="text-sm text-[#43474E]">
+            <p className="text-xs text-[#43474E]">
               Save boarding places while browsing to compare prices and
               facilities here.
             </p>
             <Link
               to={listingsPath}
-              className="mt-2 rounded bg-[#00152F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
+              className="mt-2 rounded bg-[#00152F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
             >
               Browse All Listings
             </Link>
@@ -162,7 +146,7 @@ export default function StudentFavourites() {
         )}
 
         {/* FAVOURITE LISTINGS */}
-        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {favourites.map((listing) => {
             const name = listing.title || listing.type;
             const gender = genderOf(listing);
@@ -172,49 +156,54 @@ export default function StudentFavourites() {
             return (
               <article
                 key={listing.id}
-                className="flex h-full flex-col overflow-hidden rounded-md border border-[#C4C6CF]/60 bg-white shadow-sm"
+                className="group relative flex flex-col overflow-hidden rounded-lg border border-[#C4C6CF]/60 bg-white text-[#191C1E] shadow-sm transition-all duration-300 hover:shadow-md"
               >
                 <Link
                   to={to}
                   state={{ listing, from: location.pathname }}
-                  className="relative block aspect-[4/3] bg-[#ECEEF1]"
+                  className="relative block overflow-hidden bg-[#ECEEF1]"
                 >
                   <img
                     src={listing.img}
                     alt={name}
-                    className="h-full w-full object-cover"
+                    className="h-[135px] w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   {gender && (
-                    <span className="absolute right-3 top-3 rounded-full bg-[#00152F] px-2.5 py-1 text-xs font-semibold text-white">
+                    <span className="absolute left-2.5 top-2.5 z-10 rounded bg-[#00152F] px-2 py-0.5 text-[11px] font-bold text-white">
                       {gender}
                     </span>
                   )}
                 </Link>
 
-                <div className="flex flex-1 flex-col gap-2 p-6">
-                  <div>
-                    <h2 className="text-lg font-semibold text-[#191C1E]">
+                <div className="flex flex-1 flex-col p-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="truncate text-base font-bold text-[#191C1E]">
                       {name}
                     </h2>
-                    <p className="text-xs text-[#43474E]">{listing.place}</p>
-                  </div>
-
-                  <div className="flex items-baseline justify-between pt-1">
-                    <span className="text-lg font-semibold tabular-nums text-[#00152F]">
-                      LKR {priceOf(listing).toLocaleString()}/mo
-                    </span>
                     {distance && (
-                      <span className="text-xs tabular-nums text-[#43474E]">
+                      <span className="shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-[#43474E]">
                         {distance}
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-auto flex items-center gap-2 border-t border-[#C4C6CF]/40 pt-4">
+                  <p className="mt-2 font-mono text-sm font-bold tabular-nums text-[#191C1E]">
+                    LKR {priceOf(listing).toLocaleString()}/mo
+                  </p>
+
+                  <p className="mb-3 mt-1.5 flex items-start gap-1 text-xs text-[#43474E]">
+                    <FiMapPin
+                      className="mt-0.5 shrink-0 text-[#00152F]"
+                      size={12}
+                    />
+                    <span className="line-clamp-1">{listing.place}</span>
+                  </p>
+
+                  <div className="mt-auto flex items-center gap-2 border-t border-[#C4C6CF]/40 pt-3">
                     <Link
                       to={to}
                       state={{ listing, from: location.pathname }}
-                      className="flex-1 rounded bg-[#00152F] py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
+                      className="flex-1 rounded-full bg-[#00152F] py-1.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
                     >
                       View Details
                     </Link>
@@ -222,7 +211,7 @@ export default function StudentFavourites() {
                       type="button"
                       onClick={() => removeFavourite(listing.id)}
                       aria-label={`Remove ${name} from wishlist`}
-                      className="rounded border border-[#BA1A1A]/40 px-3 py-2 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]"
+                      className="rounded-full border border-[#BA1A1A]/40 px-3 py-1.5 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]"
                     >
                       Remove
                     </button>

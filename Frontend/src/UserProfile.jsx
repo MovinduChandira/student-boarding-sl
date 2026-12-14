@@ -353,9 +353,6 @@ export default function UserProfile({
             <h1 className="text-xl font-semibold text-[#191C1E]">
               Student Profile
             </h1>
-            <p className="text-xs text-[#43474E]">
-              Manage your university details and boarding preferences
-            </p>
           </div>
 
           <form
@@ -759,9 +756,6 @@ export default function UserProfile({
               <h1 className="text-xl font-semibold text-[#191C1E]">
                 Student Profile
               </h1>
-              <p className="text-xs text-[#43474E]">
-                Manage your university details and boarding preferences
-              </p>
             </div>
             {routeLocation.state?.updated && (
               <span className="shrink-0 rounded-full bg-[#DCFCE7] px-3 py-1.5 text-xs font-semibold text-[#14532D]">

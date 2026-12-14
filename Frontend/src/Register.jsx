@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   MdPersonOutline, MdMailOutline, MdPhone, MdBadge, MdLockOutline, MdLockReset,
   MdVisibility, MdVisibilityOff, MdSchool, MdApartment,
@@ -20,8 +20,26 @@ const iconClass = "absolute left-3 text-xl text-[#43474E]";
 
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const queryRole = searchParams.get("role");
+  const stateRole = location.state?.role;
+  const routeRole =
+    queryRole === "owner" || stateRole === "owner"
+      ? "owner"
+      : queryRole === "student" || stateRole === "student"
+        ? "student"
+        : null;
+  const initialRole = routeRole || "student";
   // Same form data as before: this is exactly what is sent to the server.
-  const [form, setForm] = useState({ role: "student", name: "", email: "", phone: "", nic: "", password: "" });
+  const [form, setForm] = useState({ role: initialRole, name: "", email: "", phone: "", nic: "", password: "" });
+  const [prevRouteRole, setPrevRouteRole] = useState(routeRole);
+  if (routeRole !== prevRouteRole) {
+    setPrevRouteRole(routeRole);
+    if (routeRole) {
+      setForm((prev) => ({ ...prev, role: routeRole }));
+    }
+  }
   const [confirm, setConfirm] = useState(""); // checked in the browser only, never sent
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -84,7 +102,7 @@ export default function Register() {
                     key={value}
                     className={`flex cursor-pointer items-center justify-center gap-1.5 rounded px-3 py-2 text-sm font-semibold transition ${
                       active
-                        ? "border-2 border-[#00152F] bg-[#00152F]/5 text-[#00152F]"
+                        ? "border-2 border-[#00152F] bg-[#00152F] text-white shadow-sm"
                         : "border border-[#C4C6CF] bg-white text-[#43474E] hover:bg-[#F2F4F7]"
                     }`}
                   >
