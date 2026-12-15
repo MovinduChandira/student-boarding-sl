@@ -1,6 +1,7 @@
 import { query, withTransaction } from "../db.js";
 import { ROLES } from "../utils/validators.js";
 import { ensureReportSchema } from "../utils/reportSchema.js";
+import { createNotification } from "../utils/notifications.js";
 
 const STUDENT_REPORT_TYPES = ["Activity Summary", "Dispute History"];
 const OWNER_REPORT_TYPES = [
@@ -443,6 +444,14 @@ export async function generateAdminReportRequest(req, res) {
       [adminId, adminNotes, JSON.stringify(payload), requestId]
     );
 
+    await createNotification(client, {
+      userId: requestRow.requester_id,
+      type: "status_update",
+      content: `Your requested ${requestRow.report_type} report has been generated and is ready to view.`,
+      referenceType: "report_request",
+      referenceId: requestId,
+    });
+
     return formatRequestRow({
       ...upd.rows[0],
       requester_name: requestRow.requester_name,
@@ -496,6 +505,17 @@ export async function updateAdminReportRequest(req, res) {
     const uRes = await client.query(`SELECT full_name, email FROM user_account WHERE user_id = $1`, [
       upd.rows[0].requester_id,
     ]);
+
+    await createNotification(client, {
+      userId: upd.rows[0].requester_id,
+      type: "status_update",
+      content:
+        status === "rejected"
+          ? `Your ${upd.rows[0].report_type} report request was declined: ${adminNotes}`
+          : `Your ${upd.rows[0].report_type} report request is now under review.`,
+      referenceType: "report_request",
+      referenceId: requestId,
+    });
     return formatRequestRow({
       ...upd.rows[0],
       requester_name: uRes.rows[0]?.full_name || "",

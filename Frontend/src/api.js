@@ -178,3 +178,33 @@ export const adminReportsApi = {
       body: { status, adminNotes },
     }),
 };
+
+export const messagesApi = {
+  getThreads: () => api("/messages/threads"),
+  startThread: (listingId, initialMessage = "") =>
+    api("/messages/threads/start", {
+      method: "POST",
+      body: { listingId: Number(listingId), ...(initialMessage ? { initialMessage } : {}) },
+    }),
+  sendMessage: (conversationId, body) =>
+    api(`/messages/threads/${encodeURIComponent(conversationId)}/messages`, {
+      method: "POST",
+      body: { body },
+    }),
+  markRead: (conversationId) =>
+    api(`/messages/threads/${encodeURIComponent(conversationId)}/read`, {
+      method: "PATCH",
+    }),
+};
+
+export const notificationsApi = {
+  getAll: () => api("/notifications"),
+  markRead: (id) =>
+    api(`/notifications/${encodeURIComponent(id)}/read`, {
+      method: "PATCH",
+    }),
+  markAllRead: () =>
+    api("/notifications/read-all", {
+      method: "PATCH",
+    }),
+};

@@ -1,99 +1,316 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { FiHome, FiSend } from "react-icons/fi";
-import { MdStar, MdStarBorder } from "react-icons/md";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  FiCheckCircle,
+  FiHome,
+  FiMail,
+  FiMessageSquare,
+  FiPhone,
+  FiSend,
+} from "react-icons/fi";
 
 import DashboardLayout from "./DashboardLayout.jsx";
+import { messagesApi } from "./api.js";
+import { allListings } from "./listingsData.js";
+import { owners } from "./ownersData.js";
 
-/*
-  Student "Messages & Reviews" page (look only).
-  Your api.js has no messaging or review functions yet, so the chats and the
-  review form use demo data and live only in this page's state.
-  When the backend adds endpoints: load the chats in useEffect, call the API
-  inside sendMessage() / submitReview() before updating state, keep the markup.
-*/
 const demoThreads = [
   {
     id: "mala",
+    listingId: 1,
     owner: "Mrs. Mala Gunasekara",
+    ownerPhone: "+94 77 234 5601",
+    ownerEmail: "mala.gunasekara@example.com",
+    ownerVerified: true,
     property: "Wijerama Heights Residence",
-    price: "LKR 18,500/mo",
-    time: "10m",
+    price: "Rs. 18,500/ month",
+    lastMessageAt: new Date(Date.now() - 10 * 60000).toISOString(),
+    unreadCount: 1,
     unread: true,
     messages: [
-      { from: "me", text: "Ayubowan Aunty, I am a 2nd-year USJ student. Is Room 4 still available for next semester?", time: "10:15 AM" },
-      { from: "owner", text: "Yes, Room 4 is open! You can visit this Saturday at 10:00 AM with your parents.", time: "10:22 AM" },
+      {
+        id: 1,
+        from: "me",
+        text: "Ayubowan, I am a 2nd-year USJ student. Is Room 4 still available for next semester?",
+        sentAt: new Date(Date.now() - 20 * 60000).toISOString(),
+      },
+      {
+        id: 2,
+        from: "owner",
+        text: "Yes, Room 4 is open! You can visit this Saturday at 10:00 AM with your parents.",
+        sentAt: new Date(Date.now() - 10 * 60000).toISOString(),
+      },
     ],
   },
   {
     id: "rohan",
+    listingId: 2,
     owner: "Mr. Rohan Wickramasinghe",
+    ownerPhone: "+94 77 234 5602",
+    ownerEmail: "rohan.w@example.com",
+    ownerVerified: true,
     property: "Sarasavi Twin Villa",
-    price: "LKR 13,000/mo",
-    time: "1d",
+    price: "Rs. 13,000/ month",
+    lastMessageAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+    unreadCount: 1,
     unread: true,
     messages: [
-      { from: "me", text: "Hi, are meals included in the monthly fee?", time: "9:40 AM" },
-      { from: "owner", text: "Breakfast and dinner are included in the fee.", time: "9:52 AM" },
+      {
+        id: 3,
+        from: "me",
+        text: "Hi, are meals included in the monthly fee?",
+        sentAt: new Date(Date.now() - 25 * 3600000).toISOString(),
+      },
+      {
+        id: 4,
+        from: "owner",
+        text: "Breakfast and dinner are included in the fee.",
+        sentAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+      },
     ],
   },
 ];
 
-const reviewable = ["Sarasavi Twin Villa", "Wijerama Heights Residence"];
+function formatMsgTime(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
 
-function nowTime() {
-  return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function formatShortAge(value) {
+  if (!value) return "";
+  const diffMs = Date.now() - new Date(value).getTime();
+  if (Number.isNaN(diffMs) || diffMs < 0) return "now";
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "now";
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h`;
+  return `${Math.floor(hrs / 24)}d`;
+}
+
+function initialOf(name = "") {
+  return String(name || "O")
+    .replace(/^(Mr|Mrs|Ms)\.?\s+/i, "")
+    .charAt(0)
+    .toUpperCase();
 }
 
 export default function StudentMessagesReviews() {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isTesting =
     import.meta.env.DEV && location.pathname.startsWith("/test-");
 
-  const listingsPath = isTesting ? "/test-student-listings" : "/student-listings";
+  const homePath = isTesting ? "/test-student" : "/student-home";
+  const detailsBasePath = isTesting ? "/test-boarding-details" : "/boarding-details";
 
-  const [threads, setThreads] = useState(demoThreads);
-  const [activeId, setActiveId] = useState(demoThreads[0].id);
+  const targetListingId = searchParams.get("listingId");
+  const targetConversationId = searchParams.get("conversationId");
+  const startListingState = location.state?.startListing || null;
+
+  const [threads, setThreads] = useState(() => (isTesting ? demoThreads : []));
+  const [activeId, setActiveId] = useState(() =>
+    isTesting ? demoThreads[0]?.id ?? null : null
+  );
+  const [loading, setLoading] = useState(!isTesting);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
 
-  const [reviewFor, setReviewFor] = useState(reviewable[0]);
-  const [stars, setStars] = useState(5);
-  const [reviewText, setReviewText] = useState("");
-  const [reviewPosted, setReviewPosted] = useState(false);
+  const notifySync = () => {
+    window.dispatchEvent(new Event("boarding:notifications-updated"));
+  };
 
-  const active = threads.find((t) => t.id === activeId) || threads[0];
-  const unreadCount = threads.filter((t) => t.unread).length;
+  const loadThreads = useCallback(
+    async ({ silent = false } = {}) => {
+      if (isTesting) return;
+      if (!silent) setLoading(true);
+      setError("");
 
-  function openThread(id) {
-    setActiveId(id);
-    setThreads((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, unread: false } : t))
-    );
-  }
+      try {
+        const list = await messagesApi.getThreads();
+        let nextList = Array.isArray(list) ? list : [];
 
-  function sendMessage(e) {
-    e.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
+        let preferredId = null;
+        if (targetListingId) {
+          const existing = nextList.find(
+            (t) => String(t.listingId) === String(targetListingId)
+          );
+          if (existing) {
+            preferredId = existing.id;
+          } else {
+            const res = await messagesApi.startThread(targetListingId);
+            if (res?.thread) {
+              nextList = [
+                res.thread,
+                ...nextList.filter((t) => String(t.id) !== String(res.thread.id)),
+              ];
+              preferredId = res.thread.id;
+            }
+          }
+        } else if (targetConversationId) {
+          const matched = nextList.find(
+            (t) => String(t.id) === String(targetConversationId)
+          );
+          if (matched) preferredId = matched.id;
+        }
+
+        setThreads(nextList);
+        setActiveId((prev) => {
+          if (preferredId != null) return preferredId;
+          if (prev != null && nextList.some((t) => String(t.id) === String(prev))) {
+            return prev;
+          }
+          return nextList[0]?.id ?? null;
+        });
+
+        if (preferredId != null) {
+          const targetThread = nextList.find((t) => String(t.id) === String(preferredId));
+          if (targetThread?.unread) {
+            messagesApi
+              .markRead(preferredId)
+              .then(notifySync)
+              .catch(() => {});
+          }
+        }
+      } catch (err) {
+        if (!silent) {
+          setError(err.message || "Unable to load messages.");
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [isTesting, targetListingId, targetConversationId]
+  );
+
+  useEffect(() => {
+    if (isTesting && targetListingId) {
+      const sample =
+        allListings.find((l) => String(l.id) === String(targetListingId)) || null;
+      const sampleOwner = sample
+        ? owners.find((o) => String(o.id) === String(sample.ownerId))
+        : null;
+      const meta = startListingState || {
+        id: sample?.id ?? targetListingId,
+        title: sample?.title || sample?.type || "Boarding Listing",
+        price: sample?.price || "",
+        owner: sampleOwner?.displayName || sampleOwner?.name || "Boarding Owner",
+        ownerPhone: sampleOwner?.phone || "+94 77 000 0000",
+        ownerEmail: sampleOwner?.email || "",
+        ownerVerified: true,
+      };
+      setThreads((prev) => {
+        const exists = prev.find((t) => String(t.listingId) === String(meta.id));
+        if (exists) {
+          setActiveId(exists.id);
+          return prev;
+        }
+        const created = {
+          id: `demo-${meta.id}`,
+          listingId: meta.id,
+          owner: meta.owner,
+          ownerPhone: meta.ownerPhone,
+          ownerEmail: meta.ownerEmail,
+          ownerVerified: meta.ownerVerified,
+          property: meta.title,
+          price: meta.price,
+          lastMessageAt: new Date().toISOString(),
+          unreadCount: 0,
+          unread: false,
+          messages: [],
+        };
+        setActiveId(created.id);
+        return [created, ...prev];
+      });
+      return;
+    }
+
+    loadThreads();
+  }, [isTesting, targetListingId, startListingState, loadThreads]);
+
+  useEffect(() => {
+    if (isTesting) return undefined;
+    const timer = setInterval(() => {
+      loadThreads({ silent: true });
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [isTesting, loadThreads]);
+
+  const active = threads.find((t) => String(t.id) === String(activeId)) || null;
+  const unreadThreads = threads.filter((t) => t.unread).length;
+
+  async function openThread(thread) {
+    setActiveId(thread.id);
+    if (targetListingId || targetConversationId) {
+      setSearchParams({}, { replace: true });
+    }
+    if (!thread.unread) return;
+
     setThreads((prev) =>
       prev.map((t) =>
-        t.id === activeId
-          ? { ...t, messages: [...t.messages, { from: "me", text, time: nowTime() }] }
-          : t
+        String(t.id) === String(thread.id) ? { ...t, unread: false, unreadCount: 0 } : t
       )
     );
-    setDraft("");
+
+    if (!isTesting) {
+      try {
+        await messagesApi.markRead(thread.id);
+        notifySync();
+      } catch {
+        // Non-blocking
+      }
+    }
   }
 
-  function submitReview(e) {
+  async function sendMessage(e) {
     e.preventDefault();
-    if (!reviewText.trim()) return;
-    setReviewPosted(true);
-    setReviewText("");
-  }
+    if (!active) return;
+    const text = draft.trim();
+    if (!text) return;
 
-  const initial = (name) =>
-    name.replace(/^(Mr|Mrs|Ms)\.?\s+/i, "").charAt(0).toUpperCase();
+    if (isTesting) {
+      const nextMsg = {
+        id: Date.now(),
+        from: "me",
+        text,
+        sentAt: new Date().toISOString(),
+      };
+      setThreads((prev) =>
+        prev.map((t) =>
+          String(t.id) === String(active.id)
+            ? {
+                ...t,
+                lastMessageAt: nextMsg.sentAt,
+                messages: [...t.messages, nextMsg],
+              }
+            : t
+        )
+      );
+      setDraft("");
+      return;
+    }
+
+    setSending(true);
+    setError("");
+    try {
+      const res = await messagesApi.sendMessage(active.id, text);
+      if (res?.thread) {
+        setThreads((prev) => {
+          const rest = prev.filter((t) => String(t.id) !== String(res.thread.id));
+          return [res.thread, ...rest];
+        });
+      }
+      setDraft("");
+      notifySync();
+    } catch (err) {
+      setError(err.message || "Could not send your message.");
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <DashboardLayout role="student">
@@ -101,11 +318,11 @@ export default function StudentMessagesReviews() {
       <div className="-mx-5 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
         <div className="min-w-0">
           <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
-            Messages &amp; Reviews
+            Messages
           </h1>
         </div>
         <Link
-          to={listingsPath}
+          to={homePath}
           className="flex shrink-0 items-center gap-2 rounded bg-[#00152F] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F2A4A] sm:px-4 sm:text-sm"
         >
           <FiHome size={15} />
@@ -114,175 +331,209 @@ export default function StudentMessagesReviews() {
         </Link>
       </div>
 
-      <div className="grid max-w-6xl grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* OWNER CHATS */}
-        <aside className="overflow-hidden rounded-md border border-[#C4C6CF]/60 bg-white shadow-sm lg:col-span-4">
-          <div className="flex items-center justify-between border-b border-[#C4C6CF]/40 p-4">
-            <h2 className="text-base font-semibold text-[#191C1E]">Owner Chats</h2>
-            {unreadCount > 0 && (
-              <span className="rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#412D00]">
-                {unreadCount} Unread
-              </span>
-            )}
-          </div>
-          <div className="divide-y divide-[#C4C6CF]/40">
-            {threads.map((t) => {
-              const last = t.messages[t.messages.length - 1];
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => openThread(t.id)}
-                  className={`flex w-full items-start gap-2.5 p-4 text-left transition-colors ${
-                    t.id === activeId ? "bg-[#F2F4F7]" : "hover:bg-[#F2F4F7]"
-                  }`}
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDBF35] text-sm font-bold text-[#412D00]">
-                    {initial(t.owner)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-[#191C1E]">
-                        {t.owner}
-                      </span>
-                      <span className="shrink-0 text-xs text-[#43474E]">{t.time}</span>
-                    </div>
-                    <p className={`truncate text-xs font-semibold ${t.id === activeId ? "text-[#00152F]" : "text-[#43474E]"}`}>
-                      {t.property}
-                    </p>
-                    <p className="truncate text-xs text-[#43474E]">{last.text}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
+      {error && (
+        <p
+          role="alert"
+          className="mb-4 max-w-6xl rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700"
+        >
+          {error}
+        </p>
+      )}
 
-        <section className="flex flex-col gap-6 lg:col-span-8">
-          {/* CHAT WINDOW */}
-          <div className="flex flex-col rounded-md border border-[#C4C6CF]/60 bg-white shadow-sm">
-            <div className="flex items-center justify-between gap-2 border-b border-[#C4C6CF]/40 p-4">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDBF35] text-sm font-bold text-[#412D00]">
-                  {initial(active.owner)}
+      {loading ? (
+        <div className="max-w-6xl rounded-md border border-[#C4C6CF]/60 bg-white p-8 text-center text-sm text-[#43474E]">
+          Loading your conversations...
+        </div>
+      ) : threads.length === 0 ? (
+        <div className="flex max-w-6xl flex-col items-center gap-3 rounded-md border border-[#C4C6CF]/60 bg-white p-10 text-center">
+          <FiMessageSquare className="text-3xl text-[#74777F]" />
+          <p className="text-base font-semibold text-[#191C1E]">No conversations yet</p>
+          <p className="text-xs text-[#43474E]">
+            Open any boarding listing and click Message Owner to contact the boarding owner directly.
+          </p>
+          <Link
+            to={homePath}
+            className="mt-1 rounded bg-[#00152F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F2A4A]"
+          >
+            Find Boardings
+          </Link>
+        </div>
+      ) : (
+        <div className="grid max-w-6xl grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* OWNER CHATS */}
+          <aside className="overflow-hidden rounded-md border border-[#C4C6CF]/60 bg-white shadow-sm lg:col-span-4">
+            <div className="flex items-center justify-between border-b border-[#C4C6CF]/40 p-4">
+              <h2 className="text-base font-semibold text-[#191C1E]">Owner Chats</h2>
+              {unreadThreads > 0 && (
+                <span className="rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#412D00]">
+                  {unreadThreads} Unread
                 </span>
-                <div className="min-w-0">
-                  <h2 className="truncate text-base font-semibold text-[#191C1E]">
-                    {active.owner}
-                  </h2>
-                  <p className="truncate text-xs text-[#43474E]">
-                    {active.property} • {active.price}
-                  </p>
-                </div>
-              </div>
-              <Link
-                to={listingsPath}
-                className="shrink-0 text-xs font-semibold text-[#00152F] hover:underline"
-              >
-                View Listing
-              </Link>
-            </div>
-
-            <div className="flex min-h-64 flex-col gap-4 bg-[#F2F4F7]/40 p-6">
-              {active.messages.map((m, i) =>
-                m.from === "me" ? (
-                  <div key={i} className="max-w-md self-end rounded-md bg-[#00152F] px-4 py-2.5 text-white">
-                    <p className="text-sm">{m.text}</p>
-                    <span className="mt-1 block text-xs text-[#D4E3FF]">{m.time}</span>
-                  </div>
-                ) : (
-                  <div key={i} className="max-w-md self-start rounded-md border border-[#C4C6CF]/60 bg-white px-4 py-2.5">
-                    <p className="text-sm text-[#191C1E]">{m.text}</p>
-                    <span className="mt-1 block text-xs text-[#43474E]">{m.time}</span>
-                  </div>
-                )
               )}
             </div>
-
-            <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-[#C4C6CF]/40 p-4">
-              <input
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                required
-                placeholder="Type a message to the boarding owner..."
-                className="flex-1 rounded border border-[#C4C6CF] bg-white px-3.5 py-2 text-sm outline-none focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
-              />
-              <button
-                type="submit"
-                className="flex shrink-0 items-center gap-1.5 rounded bg-[#00152F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F2A4A]"
-              >
-                <FiSend size={15} />
-                Send
-              </button>
-            </form>
-          </div>
-
-          {/* REVIEW PANEL */}
-          <div className="flex flex-col gap-4 rounded-md border border-[#C4C6CF]/60 bg-white p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-semibold text-[#191C1E]">
-                  Leave a Five-Star Boarding Review
-                </h2>
-              </div>
-              <select
-                value={reviewFor}
-                onChange={(e) => setReviewFor(e.target.value)}
-                aria-label="Select boarding to review"
-                className="rounded border border-[#C4C6CF] bg-white px-3 py-1.5 text-xs font-semibold text-[#191C1E] outline-none focus:border-[#00152F]"
-              >
-                {reviewable.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
+            <div className="divide-y divide-[#C4C6CF]/40">
+              {threads.map((t) => {
+                const last = t.messages[t.messages.length - 1];
+                const selected = String(t.id) === String(active?.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => openThread(t)}
+                    className={`flex w-full items-start gap-2.5 p-4 text-left transition-colors ${
+                      selected ? "bg-[#F2F4F7]" : "hover:bg-[#F2F4F7]"
+                    }`}
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDBF35] text-sm font-bold text-[#412D00]">
+                      {initialOf(t.owner)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`truncate text-sm text-[#191C1E] ${
+                            t.unread ? "font-bold" : "font-semibold"
+                          }`}
+                        >
+                          {t.owner}
+                        </span>
+                        <span className="shrink-0 text-xs text-[#43474E]">
+                          {formatShortAge(t.lastMessageAt)}
+                        </span>
+                      </div>
+                      <p
+                        className={`truncate text-xs font-semibold ${
+                          selected ? "text-[#00152F]" : "text-[#43474E]"
+                        }`}
+                      >
+                        {t.property}
+                      </p>
+                      <p className="truncate text-xs text-[#43474E]">
+                        {last ? last.text : "Start the conversation"}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
+          </aside>
 
-            <div className="flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setStars(n)}
-                  aria-label={`${n} star${n > 1 ? "s" : ""}`}
-                  className="text-[#F7D878]"
-                >
-                  {n <= stars ? <MdStar size={28} /> : <MdStarBorder size={28} />}
-                </button>
-              ))}
-              <span className="ml-2 text-xs font-semibold text-[#43474E]">
-                {stars} / 5 Stars
-              </span>
-            </div>
+          {/* CHAT WINDOW */}
+          <section className="flex flex-col lg:col-span-8">
+            {active && (
+              <div className="flex flex-col rounded-md border border-[#C4C6CF]/60 bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-4">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDBF35] text-sm font-bold text-[#412D00]">
+                      {initialOf(active.owner)}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="truncate text-base font-semibold text-[#191C1E]">
+                          {active.owner}
+                        </h2>
+                        {active.ownerVerified && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#14532D]">
+                            <FiCheckCircle size={11} />
+                            Verified
+                          </span>
+                        )}
+                      </div>
+                      <p className="truncate text-xs text-[#43474E]">
+                        {active.property}
+                        {active.price ? ` • ${active.price}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                  {active.listingId && (
+                    <Link
+                      to={`${detailsBasePath}/${encodeURIComponent(active.listingId)}`}
+                      className="shrink-0 text-xs font-semibold text-[#00152F] hover:underline"
+                    >
+                      View Listing
+                    </Link>
+                  )}
+                </div>
 
-            <form onSubmit={submitReview} className="flex flex-col gap-2">
-              <textarea
-                value={reviewText}
-                onChange={(e) => {
-                  setReviewText(e.target.value);
-                  setReviewPosted(false);
-                }}
-                rows={2}
-                required
-                placeholder="Share your experience with cleanliness, distance to USJ, and owner support..."
-                className="w-full rounded border border-[#C4C6CF] px-3 py-2 text-sm outline-none focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
-              />
-              <div className="flex items-center justify-between gap-2">
-                {reviewPosted && (
-                  <span className="text-xs text-[#14532D]">
-                    Thank you! Your review has been posted to the listing.
-                  </span>
+                {(active.ownerPhone || active.ownerEmail) && (
+                  <div className="flex flex-wrap items-center gap-4 border-b border-[#C4C6CF]/40 bg-[#F7F9FC] px-4 py-2 text-xs text-[#43474E]">
+                    {active.ownerPhone && (
+                      <a
+                        href={`tel:${active.ownerPhone}`}
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#00152F] hover:underline"
+                      >
+                        <FiPhone size={12} />
+                        {active.ownerPhone}
+                      </a>
+                    )}
+                    {active.ownerEmail && (
+                      <a
+                        href={`mailto:${active.ownerEmail}`}
+                        className="inline-flex items-center gap-1.5 font-medium text-[#191C1E] hover:underline"
+                      >
+                        <FiMail size={12} />
+                        {active.ownerEmail}
+                      </a>
+                    )}
+                  </div>
                 )}
-                <button
-                  type="submit"
-                  className="ml-auto rounded bg-[#FDBF35] px-4 py-2 text-sm font-semibold text-[#412D00] transition-colors hover:bg-[#F7D878]"
+
+                <div className="flex min-h-72 max-h-[420px] flex-col gap-3 overflow-y-auto bg-[#F2F4F7]/40 p-5">
+                  {active.messages.length === 0 ? (
+                    <p className="my-auto text-center text-xs text-[#43474E]">
+                      Send your first message to {active.owner} about {active.property}.
+                    </p>
+                  ) : (
+                    active.messages.map((m, i) =>
+                      m.from === "me" ? (
+                        <div
+                          key={m.id || i}
+                          className="max-w-md self-end rounded-md bg-[#00152F] px-4 py-2.5 text-white"
+                        >
+                          <p className="text-sm">{m.text}</p>
+                          <span className="mt-1 block text-xs text-[#D4E3FF]">
+                            {formatMsgTime(m.sentAt || m.time)}
+                          </span>
+                        </div>
+                      ) : (
+                        <div
+                          key={m.id || i}
+                          className="max-w-md self-start rounded-md border border-[#C4C6CF]/60 bg-white px-4 py-2.5"
+                        >
+                          <p className="text-sm text-[#191C1E]">{m.text}</p>
+                          <span className="mt-1 block text-xs text-[#43474E]">
+                            {formatMsgTime(m.sentAt || m.time)}
+                          </span>
+                        </div>
+                      )
+                    )
+                  )}
+                </div>
+
+                <form
+                  onSubmit={sendMessage}
+                  className="flex items-center gap-2 border-t border-[#C4C6CF]/40 p-4"
                 >
-                  Submit Review
-                </button>
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    required
+                    disabled={sending}
+                    placeholder={`Message ${active.owner}...`}
+                    className="flex-1 rounded border border-[#C4C6CF] bg-white px-3.5 py-2 text-sm outline-none focus:border-[#00152F] focus:ring-1 focus:ring-[#00152F]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !draft.trim()}
+                    className="flex shrink-0 items-center gap-1.5 rounded bg-[#00152F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F2A4A] disabled:opacity-60"
+                  >
+                    <FiSend size={15} />
+                    {sending ? "Sending..." : "Send"}
+                  </button>
+                </form>
               </div>
-            </form>
-          </div>
-        </section>
-      </div>
+            )}
+          </section>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

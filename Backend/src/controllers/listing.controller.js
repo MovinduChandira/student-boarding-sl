@@ -1,5 +1,6 @@
 import { query, withTransaction } from "../db.js";
 import { checkListingPublishEligibility, ensureOwnerProfile } from "./ownerPlan.controller.js";
+import { createNotification } from "../utils/notifications.js";
 
 const DEFAULT_IMAGES_BY_TYPE = {
   "Single Room": "/images/single-room.jpg",
@@ -721,11 +722,18 @@ export async function updateListingStatus(req, res) {
   }
 
   const result = await withTransaction(async (client) => {
-    // 1. Verify listing exists
-    const check = await client.query(`SELECT listing_id, status FROM listing WHERE listing_id = $1`, [listingId]);
+    // 1. Verify listing exists and resolve owner user ID
+    const check = await client.query(
+      `SELECT l.listing_id, l.title, l.status, op.user_id AS owner_user_id
+       FROM listing l
+       LEFT JOIN owner_profile op ON op.owner_id = l.owner_id
+       WHERE l.listing_id = $1`,
+      [listingId]
+    );
     if (check.rowCount === 0) {
       return null;
     }
+    const listingRow = check.rows[0];
 
     // 2. Resolve admin_id for current user
     let adminRes = await client.query(`SELECT admin_id FROM admin WHERE user_id = $1`, [req.user.sub]);
@@ -752,6 +760,22 @@ export async function updateListingStatus(req, res) {
        VALUES ($1, $2, $3, $4, $5::jsonb, now())`,
       [listingId, adminId, status, note, JSON.stringify(checksToSave)]
     );
+
+    if (listingRow.owner_user_id) {
+      const msg =
+        status === "approved"
+          ? `Your listing "${listingRow.title}" was approved and is now live.`
+          : status === "rejected"
+          ? `Your listing "${listingRow.title}" was rejected: ${note}`
+          : `Verification for "${listingRow.title}" was reopened by admin.`;
+      await createNotification(client, {
+        userId: listingRow.owner_user_id,
+        type: "status_update",
+        content: msg,
+        referenceType: "listing",
+        referenceId: listingId,
+      });
+    }
 
     return { listingId, status, remarks: note, checks: checksToSave };
   });

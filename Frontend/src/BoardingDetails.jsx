@@ -623,18 +623,29 @@ export default function BoardingDetails() {
             </div>
 
             <div className="space-y-2 border-t border-light-outline-variant/40 pt-4">
-              <div className="flex items-center gap-2.5 rounded-[10px] border border-light-outline-variant/60 bg-light-surface-container-low px-3.5 py-2.5 text-body-md font-semibold text-light-on-surface">
-                <MdPhone className="shrink-0 text-title-md text-light-primary" aria-hidden="true" />
-                <span className="truncate font-numeric">
-                  {owner?.phone || "Contact unavailable"}
-                </span>
-              </div>
+              {owner?.phone ? (
+                <a
+                  href={`tel:${owner.phone}`}
+                  className="flex items-center gap-2.5 rounded-[10px] border border-light-outline-variant/60 bg-light-surface-container-low px-3.5 py-2.5 text-body-md font-semibold text-light-on-surface transition hover:border-light-primary"
+                >
+                  <MdPhone className="shrink-0 text-title-md text-light-primary" aria-hidden="true" />
+                  <span className="truncate font-numeric">{owner.phone}</span>
+                </a>
+              ) : (
+                <div className="flex items-center gap-2.5 rounded-[10px] border border-light-outline-variant/60 bg-light-surface-container-low px-3.5 py-2.5 text-body-md font-semibold text-light-on-surface">
+                  <MdPhone className="shrink-0 text-title-md text-light-primary" aria-hidden="true" />
+                  <span className="truncate font-numeric">Contact unavailable</span>
+                </div>
+              )}
 
               {owner?.email && (
-                <div className="flex items-center gap-2.5 rounded-[10px] border border-light-outline-variant/60 bg-light-surface-container-low px-3.5 py-2.5 text-body-md font-medium text-light-on-surface">
+                <a
+                  href={`mailto:${owner.email}`}
+                  className="flex items-center gap-2.5 rounded-[10px] border border-light-outline-variant/60 bg-light-surface-container-low px-3.5 py-2.5 text-body-md font-medium text-light-on-surface transition hover:border-light-primary"
+                >
                   <MdMailOutline className="shrink-0 text-title-md text-light-primary" aria-hidden="true" />
                   <span className="truncate">{owner.email}</span>
-                </div>
+                </a>
               )}
             </div>
 
@@ -647,7 +658,20 @@ export default function BoardingDetails() {
             {!isOwner && (
               <>
                 <Link
-                  to={inboxPath}
+                  to={`${inboxPath}?listingId=${encodeURIComponent(listing.id)}`}
+                  state={{
+                    startListing: {
+                      id: listing.id,
+                      title: listing.title || listing.type,
+                      place: listing.place || "",
+                      price: listing.price || "",
+                      ownerId: owner?.id || listing.ownerId || null,
+                      owner: owner?.displayName || owner?.name || "Boarding Owner",
+                      ownerPhone: owner?.phone || "",
+                      ownerEmail: owner?.email || "",
+                      ownerVerified: ownerVerificationStatus === "verified",
+                    },
+                  }}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-150 hover:bg-light-primary-container"
                 >
                   <MdChat className="text-title-md" aria-hidden="true" />

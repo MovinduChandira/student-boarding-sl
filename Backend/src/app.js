@@ -17,6 +17,8 @@ import adminReportRequestsRoutes from "./routes/admin.reportRequests.routes.js";
 import ownerPlanRoutes from "./routes/ownerPlan.routes.js";
 import reportRequestRoutes from "./routes/reportRequest.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
+import messageRoutes from "./routes/message.routes.js";
+import notificationRoutes from "./routes/notification.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,6 +58,8 @@ app.use("/api/admin/report-requests", adminReportRequestsRoutes);
 app.use("/api/owner", ownerPlanRoutes);
 app.use("/api/reports", reportRequestRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/messages", messageRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Unknown routes
 app.use((_req, res) => res.status(404).json({ message: "Not found." }));

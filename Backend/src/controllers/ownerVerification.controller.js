@@ -1,4 +1,5 @@
 import { query, withTransaction } from "../db.js";
+import { createNotification } from "../utils/notifications.js";
 
 const REQUIRED_CRITERIA = ["identity", "ownership", "contact"];
 
@@ -196,12 +197,26 @@ export async function updateOwnerVerification(req, res) {
       savedRow = ins.rows[0];
     }
 
+    const uiStatus = mapDbStatusToUi(savedRow.status);
+    await createNotification(client, {
+      userId: targetUserId,
+      type: "status_update",
+      content:
+        uiStatus === "Verified"
+          ? "Your boarding owner verification has been approved."
+          : uiStatus === "Rejected"
+          ? `Your owner verification was marked Not Verified${remarksToSet ? `: ${remarksToSet}` : "."}`
+          : "Your boarding owner verification status was set back to Pending.",
+      referenceType: "verification",
+      referenceId: ownerId,
+    });
+
     return {
       id: ownerId,
       userId: targetUserId,
       name: ownerName,
       verificationId: savedRow.verification_id,
-      status: mapDbStatusToUi(savedRow.status),
+      status: uiStatus,
       checks: savedRow.checks || {},
       remarks: savedRow.remarks || "",
       decidedAt: savedRow.decided_at,

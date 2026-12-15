@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Link,
   NavLink,
@@ -24,10 +24,11 @@ import {
   FiShield,
   FiSliders,
   FiCreditCard,
+  FiBell,
 } from "react-icons/fi";
 import logoLight from "./assets/logo-header.png";
 import { PublicFooter } from "./PublicLayout.jsx";
-import { authApi, adminDashboardApi } from "./api.js";
+import { authApi, adminDashboardApi, notificationsApi } from "./api.js";
 
 /*
   soon: true -> shown in the menu but not clickable yet (no page exists).
@@ -37,7 +38,7 @@ const menus = {
   student: [
     { label: "Home", to: "/student-home", icon: FiHome },
     { label: "Favourites", to: "/favourites", icon: FiHeart },
-    { label: "Inbox", to: "/inbox", icon: FiInbox },
+    { label: "Inbox", to: "/inbox", icon: FiInbox, badge: "unreadMessages" },
     { label: "Reports", to: "/student-reports", icon: FiFileText },
     { label: "Profile", to: "/student-profile", icon: FiUser },
   ],
@@ -46,7 +47,7 @@ const menus = {
     { label: "Overview", to: "/owner-home", icon: FiHome },
     { label: "My Listings", to: "/my-listings", icon: FiList },
     { label: "Add New Listing", to: "/create-listing", icon: FiPlusSquare },
-    { label: "Messages", to: "/inbox", icon: FiMessageSquare },
+    { label: "Messages", to: "/owner-messages", icon: FiMessageSquare, badge: "unreadMessages" },
     { label: "Listing Plans", to: "/owner-listing-plans", icon: FiAward },
     { label: "Reports", to: "/owner-reports", icon: FiFileText },
     { label: "Owner Profile", to: "/owner-profile", icon: FiUser },
@@ -108,16 +109,44 @@ export default function DashboardLayout({ role, children, header }) {
   );
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const showAvatar = role === "student" || role === "owner";
   const showTopBar = role !== "admin";
 
   const isTesting = location.pathname.startsWith("/test-");
 
+  const [notifications, setNotifications] = useState([]);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
   // Pending counts shown as badges in the admin sidebar
   const [adminCounts, setAdminCounts] = useState(() =>
     isTesting ? { pendingListings: 1, pendingOwners: 2, pendingReports: 1 } : {}
   );
+
+  const loadNotifications = useCallback(async () => {
+    if (isTesting) return;
+    try {
+      const data = await notificationsApi.getAll();
+      setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
+      setUnreadNotifs(Number(data?.unreadCount || 0));
+      setUnreadMessages(Number(data?.unreadMessages || 0));
+    } catch {
+      /* ignore notification fetch errors in layout */
+    }
+  }, [isTesting]);
+
+  useEffect(() => {
+    if (isTesting) return undefined;
+    loadNotifications();
+    const timer = setInterval(loadNotifications, 20000);
+    window.addEventListener("boarding:notifications-updated", loadNotifications);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("boarding:notifications-updated", loadNotifications);
+    };
+  }, [isTesting, loadNotifications]);
 
   useEffect(() => {
     if (role !== "admin" || isTesting) return;
@@ -146,6 +175,7 @@ export default function DashboardLayout({ role, children, header }) {
     if (role === "student") {
       if (path === "/student-home") return "/test-student";
       if (path === "/student-filters") return "/test-student-filters";
+      if (path === "/inbox") return "/test-inbox";
       if (path === "/student-reports") return "/test-student-reports";
       if (path === "/student-profile") return "/test-student-profile";
       if (path === "/favourites") return "/test-favourites";
@@ -156,6 +186,7 @@ export default function DashboardLayout({ role, children, header }) {
       if (path === "/owner-filters") return "/test-owner-filters";
       if (path === "/my-listings") return "/test-my-listings";
       if (path === "/create-listing") return "/test-create-listing";
+      if (path === "/owner-messages") return "/test-owner-messages";
       if (path === "/owner-listing-plans") return "/test-owner-listing-plans";
       if (path === "/owner-billing") return "/test-owner-billing";
       if (path === "/owner-payment") return "/test-owner-payment";
@@ -200,6 +231,20 @@ export default function DashboardLayout({ role, children, header }) {
         location.pathname === actualPath ||
         location.pathname === "/owner-filters" ||
         location.pathname === "/test-owner-filters"
+      );
+    }
+
+    if (path === "/inbox") {
+      return (
+        location.pathname === "/inbox" ||
+        location.pathname === "/test-inbox"
+      );
+    }
+
+    if (path === "/owner-messages") {
+      return (
+        location.pathname === "/owner-messages" ||
+        location.pathname === "/test-owner-messages"
       );
     }
 
@@ -368,10 +413,18 @@ export default function DashboardLayout({ role, children, header }) {
               >
                 <Icon className="shrink-0 text-lg" />
                 {!collapsed && <span className="truncate">{label}</span>}
-                {!collapsed && badge && adminCounts[badge] > 0 && (
-                  <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-bold tabular-nums text-[#412D00]">
-                    {adminCounts[badge]}
-                  </span>
+                {!collapsed && badge && (
+                  badge === "unreadMessages"
+                    ? unreadMessages > 0 && (
+                        <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-bold tabular-nums text-[#412D00]">
+                          {unreadMessages}
+                        </span>
+                      )
+                    : adminCounts[badge] > 0 && (
+                        <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-bold tabular-nums text-[#412D00]">
+                          {adminCounts[badge]}
+                        </span>
+                      )
                 )}
               </NavLink>
             );
@@ -434,10 +487,142 @@ export default function DashboardLayout({ role, children, header }) {
             </div>
           ) : (
             showTopBar && (
-            <div className="flex items-center justify-end gap-4 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:px-8">
+            <div className="flex items-center justify-end gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:px-8">
+              {/* Notification Bell */}
               <div className="relative">
                 <button
-                  onClick={() => setMenuOpen(!menuOpen)}
+                  type="button"
+                  onClick={() => {
+                    setNotifOpen((o) => !o);
+                    setMenuOpen(false);
+                  }}
+                  aria-label="Notifications"
+                  aria-expanded={notifOpen}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#C4C6CF]/60 bg-white text-[#191C1E] transition hover:bg-[#F2F4F7]"
+                >
+                  <FiBell className="text-base" />
+                  {unreadNotifs > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FDBF35] px-1 text-[10px] font-bold tabular-nums text-[#412D00]">
+                      {unreadNotifs > 9 ? "9+" : unreadNotifs}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-lg border border-[#C4C6CF]/60 bg-white text-[#191C1E] shadow-lg">
+                    <div className="flex items-center justify-between border-b border-[#C4C6CF]/60 px-3.5 py-2.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#00152F]">
+                        Notifications
+                      </span>
+                      {unreadNotifs > 0 && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await notificationsApi.markAllRead();
+                              setNotifications((prev) =>
+                                prev.map((n) => ({ ...n, isRead: true }))
+                              );
+                              setUnreadNotifs(0);
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                          className="text-[11px] font-semibold text-[#00152F] hover:underline"
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-72 divide-y divide-[#C4C6CF]/40 overflow-y-auto">
+                      {notifications.length === 0 ? (
+                        <p className="px-4 py-6 text-center text-xs text-[#43474E]">
+                          No notifications yet.
+                        </p>
+                      ) : (
+                        notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={async () => {
+                              setNotifOpen(false);
+                              if (!n.isRead && !isTesting) {
+                                notificationsApi.markRead(n.id).catch(() => {});
+                                setNotifications((prev) =>
+                                  prev.map((item) =>
+                                    item.id === n.id ? { ...item, isRead: true } : item
+                                  )
+                                );
+                                setUnreadNotifs((c) => Math.max(0, c - 1));
+                              }
+                              if (n.referenceType === "conversation" && n.referenceId) {
+                                navigate(
+                                  role === "owner"
+                                    ? getNavigationPath(`/owner-messages`) +
+                                        `?conversationId=${n.referenceId}`
+                                    : getNavigationPath(`/inbox`) +
+                                        `?conversationId=${n.referenceId}`
+                                );
+                              } else if (n.referenceType === "listing") {
+                                navigate(
+                                  role === "owner"
+                                    ? getNavigationPath("/my-listings")
+                                    : getNavigationPath(
+                                        `/boarding-details/${n.referenceId}`
+                                      )
+                                );
+                              } else if (n.referenceType === "verification") {
+                                navigate(getNavigationPath("/owner-profile"));
+                              } else if (n.referenceType === "report_request") {
+                                navigate(
+                                  getNavigationPath(
+                                    role === "owner"
+                                      ? "/owner-reports"
+                                      : "/student-reports"
+                                  )
+                                );
+                              }
+                            }}
+                            className={`block w-full px-3.5 py-2.5 text-left transition hover:bg-[#F2F4F7] ${
+                              n.isRead ? "bg-white" : "bg-[#F7F9FC]"
+                            }`}
+                          >
+                            <div className="flex items-start gap-2">
+                              {!n.isRead && (
+                                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#FDBF35]" />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p
+                                  className={`text-xs ${
+                                    n.isRead
+                                      ? "text-[#43474E]"
+                                      : "font-semibold text-[#191C1E]"
+                                  }`}
+                                >
+                                  {n.content}
+                                </p>
+                                <span className="mt-0.5 block text-[10px] text-[#74777F]">
+                                  {n.createdAt
+                                    ? new Date(n.createdAt).toLocaleString()
+                                    : ""}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setMenuOpen(!menuOpen);
+                    setNotifOpen(false);
+                  }}
                   aria-expanded={menuOpen}
                   className="flex items-center gap-2.5 rounded-full border border-[#C4C6CF]/60 bg-white py-1 pl-1 pr-3 transition hover:bg-[#F2F4F7]"
                 >
