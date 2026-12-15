@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   FiCheckCircle,
@@ -124,10 +124,22 @@ export default function StudentMessagesReviews() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
+  const startInFlightRef = useRef(new Map());
 
   const notifySync = () => {
     window.dispatchEvent(new Event("boarding:notifications-updated"));
   };
+
+  const ensureThreadForListing = useCallback(async (listingId) => {
+    const key = String(listingId);
+    if (!startInFlightRef.current.has(key)) {
+      const promise = messagesApi.startThread(listingId).finally(() => {
+        startInFlightRef.current.delete(key);
+      });
+      startInFlightRef.current.set(key, promise);
+    }
+    return startInFlightRef.current.get(key);
+  }, []);
 
   const loadThreads = useCallback(
     async ({ silent = false } = {}) => {
@@ -147,7 +159,7 @@ export default function StudentMessagesReviews() {
           if (existing) {
             preferredId = existing.id;
           } else {
-            const res = await messagesApi.startThread(targetListingId);
+            const res = await ensureThreadForListing(targetListingId);
             if (res?.thread) {
               nextList = [
                 res.thread,
@@ -162,6 +174,18 @@ export default function StudentMessagesReviews() {
           );
           if (matched) preferredId = matched.id;
         }
+
+        // Deduplicate by thread id in case of stale in-flight merges
+        const deduped = [];
+        const seenIds = new Set();
+        for (const item of nextList) {
+          const idKey = String(item.id);
+          if (!seenIds.has(idKey)) {
+            seenIds.add(idKey);
+            deduped.push(item);
+          }
+        }
+        nextList = deduped;
 
         setThreads(nextList);
         setActiveId((prev) => {
@@ -189,7 +213,7 @@ export default function StudentMessagesReviews() {
         if (!silent) setLoading(false);
       }
     },
-    [isTesting, targetListingId, targetConversationId]
+    [isTesting, targetListingId, targetConversationId, ensureThreadForListing]
   );
 
   useEffect(() => {
@@ -332,7 +356,7 @@ export default function StudentMessagesReviews() {
       <div className="-mx-5 -mt-6 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
-            Messages &amp; Stays
+            Messages &amp; Reviews
           </h1>
           <div className="inline-flex rounded-lg bg-[#F2F4F7] p-1">
             <button

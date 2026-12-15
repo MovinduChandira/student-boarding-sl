@@ -1,6 +1,7 @@
 import { query, withTransaction } from "../db.js";
 import { ROLES } from "../utils/validators.js";
 import { createNotification } from "../utils/notifications.js";
+import { ensureMessageSchema } from "../utils/messageSchema.js";
 
 const MAX_MESSAGE_LENGTH = 2000;
 
@@ -162,6 +163,7 @@ async function loadThreadsForUser(executor, userId, role, conversationIdFilter =
 /* GET /api/messages/threads                                          */
 /* ------------------------------------------------------------------ */
 export async function getMyThreads(req, res) {
+  await ensureMessageSchema({ query });
   const threads = await loadThreadsForUser({ query }, req.user.sub, req.user.role);
   return res.json(threads);
 }
@@ -185,6 +187,8 @@ export async function startListingThread(req, res) {
     return res.status(400).json({ message: `Message cannot exceed ${MAX_MESSAGE_LENGTH} characters.` });
   }
 
+  await ensureMessageSchema({ query });
+
   const outcome = await withTransaction(async (client) => {
     const listingRes = await client.query(
       `SELECT l.listing_id, l.title, l.owner_id, op.user_id AS owner_user_id
@@ -201,6 +205,13 @@ export async function startListingThread(req, res) {
     }
 
     const studentId = await resolveStudentProfile(client, req.user.sub);
+    await client.query(
+      `INSERT INTO conversation (student_id, owner_id, listing_id, created_at, last_message_at)
+       VALUES ($1, $2, $3, now(), now())
+       ON CONFLICT (student_id, owner_id, listing_id) DO NOTHING`,
+      [studentId, listing.owner_id, listing.listing_id]
+    );
+
     const existing = await client.query(
       `SELECT conversation_id
        FROM conversation
@@ -209,19 +220,7 @@ export async function startListingThread(req, res) {
        LIMIT 1`,
       [studentId, listing.owner_id, listing.listing_id]
     );
-
-    let conversationId;
-    if (existing.rowCount > 0) {
-      conversationId = Number(existing.rows[0].conversation_id);
-    } else {
-      const ins = await client.query(
-        `INSERT INTO conversation (student_id, owner_id, listing_id, created_at, last_message_at)
-         VALUES ($1, $2, $3, now(), now())
-         RETURNING conversation_id`,
-        [studentId, listing.owner_id, listing.listing_id]
-      );
-      conversationId = Number(ins.rows[0].conversation_id);
-    }
+    const conversationId = Number(existing.rows[0].conversation_id);
 
     if (initialMessage) {
       await client.query(
