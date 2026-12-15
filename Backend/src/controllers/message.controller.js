@@ -70,11 +70,15 @@ async function loadThreadsForUser(executor, userId, role, conversationIdFilter =
        ou.email AS owner_email,
        op.business_address AS owner_location,
        (lower(coalesce(av.status, 'pending')) IN ('approved', 'verified')) AS owner_verified,
+       (SELECT ROUND(AVG(rv.rating), 1)::float FROM review rv WHERE rv.reviewee_id = ou.user_id AND rv.direction = 'student_to_owner' AND rv.status = 'published') AS owner_avg_rating,
+       (SELECT COUNT(*)::int FROM review rv WHERE rv.reviewee_id = ou.user_id AND rv.direction = 'student_to_owner' AND rv.status = 'published') AS owner_review_count,
        su.user_id AS student_user_id,
        su.full_name AS student_name,
        su.phone AS student_phone,
        su.email AS student_email,
-       COALESCE(u_uni.name, 'USJ Student') AS student_university
+       COALESCE(u_uni.name, 'USJ Student') AS student_university,
+       (SELECT ROUND(AVG(rv.rating), 1)::float FROM review rv WHERE rv.reviewee_id = su.user_id AND rv.direction = 'owner_to_student' AND rv.status = 'published') AS student_avg_rating,
+       (SELECT COUNT(*)::int FROM review rv WHERE rv.reviewee_id = su.user_id AND rv.direction = 'owner_to_student' AND rv.status = 'published') AS student_review_count
      FROM conversation c
      JOIN student_profile sp ON sp.student_id = c.student_id
      JOIN user_account su ON su.user_id = sp.user_id
@@ -135,6 +139,8 @@ async function loadThreadsForUser(executor, userId, role, conversationIdFilter =
       ownerEmail: c.owner_email || "",
       ownerLocation: c.owner_location || "",
       ownerVerified: Boolean(c.owner_verified),
+      ownerAvgRating: c.owner_avg_rating != null ? Number(c.owner_avg_rating) : null,
+      ownerReviewCount: Number(c.owner_review_count || 0),
       studentId: Number(c.student_id),
       studentUserId: Number(c.student_user_id),
       name: c.student_name || "Student",
@@ -142,6 +148,8 @@ async function loadThreadsForUser(executor, userId, role, conversationIdFilter =
       studentPhone: c.student_phone || "",
       studentEmail: c.student_email || "",
       university: c.student_university || "USJ Student",
+      studentAvgRating: c.student_avg_rating != null ? Number(c.student_avg_rating) : null,
+      studentReviewCount: Number(c.student_review_count || 0),
       lastMessageAt: c.last_message_at || c.created_at,
       unreadCount,
       unread: unreadCount > 0,

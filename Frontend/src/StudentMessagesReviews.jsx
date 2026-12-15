@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 
 import DashboardLayout from "./DashboardLayout.jsx";
+import StaysAndReviewsPanel from "./StaysAndReviewsPanel.jsx";
 import { messagesApi } from "./api.js";
 import { allListings } from "./listingsData.js";
 import { owners } from "./ownersData.js";
@@ -108,8 +109,13 @@ export default function StudentMessagesReviews() {
 
   const targetListingId = searchParams.get("listingId");
   const targetConversationId = searchParams.get("conversationId");
+  const initialTab =
+    searchParams.get("tab") === "stays" && !targetListingId && !targetConversationId
+      ? "stays"
+      : "chats";
   const startListingState = location.state?.startListing || null;
 
+  const [tab, setTab] = useState(initialTab);
   const [threads, setThreads] = useState(() => (isTesting ? demoThreads : []));
   const [activeId, setActiveId] = useState(() =>
     isTesting ? demoThreads[0]?.id ?? null : null
@@ -232,6 +238,14 @@ export default function StudentMessagesReviews() {
   }, [isTesting, targetListingId, startListingState, loadThreads]);
 
   useEffect(() => {
+    if (targetListingId || targetConversationId) {
+      setTab("chats");
+    } else if (searchParams.get("tab") === "stays") {
+      setTab("stays");
+    }
+  }, [targetListingId, targetConversationId, searchParams]);
+
+  useEffect(() => {
     if (isTesting) return undefined;
     const timer = setInterval(() => {
       loadThreads({ silent: true });
@@ -315,11 +329,37 @@ export default function StudentMessagesReviews() {
   return (
     <DashboardLayout role="student">
       {/* TOP BAR */}
-      <div className="-mx-5 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
-        <div className="min-w-0">
+      <div className="-mx-5 -mt-6 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 bg-white px-5 py-3 md:-mx-8 md:px-8">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-base font-bold text-[#191C1E] sm:text-lg">
-            Messages
+            Messages &amp; Stays
           </h1>
+          <div className="inline-flex rounded-lg bg-[#F2F4F7] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setTab("chats");
+                if (searchParams.get("tab")) setSearchParams({}, { replace: true });
+              }}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                tab === "chats" ? "bg-[#00152F] text-white" : "text-[#43474E] hover:text-[#191C1E]"
+              }`}
+            >
+              Owner Chats
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("stays");
+                setSearchParams({ tab: "stays" }, { replace: true });
+              }}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                tab === "stays" ? "bg-[#00152F] text-white" : "text-[#43474E] hover:text-[#191C1E]"
+              }`}
+            >
+              Stays &amp; Reviews
+            </button>
+          </div>
         </div>
         <Link
           to={homePath}
@@ -330,6 +370,13 @@ export default function StudentMessagesReviews() {
           <span className="sm:hidden">Boardings</span>
         </Link>
       </div>
+
+      {tab === "stays" ? (
+        <div className="max-w-6xl">
+          <StaysAndReviewsPanel role="student" isTesting={isTesting} />
+        </div>
+      ) : (
+        <>
 
       {error && (
         <p
@@ -436,6 +483,11 @@ export default function StudentMessagesReviews() {
                             Verified
                           </span>
                         )}
+                        {active.ownerAvgRating != null && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-bold text-[#78350F]">
+                            ★ {active.ownerAvgRating} ({active.ownerReviewCount})
+                          </span>
+                        )}
                       </div>
                       <p className="truncate text-xs text-[#43474E]">
                         {active.property}
@@ -533,6 +585,8 @@ export default function StudentMessagesReviews() {
             )}
           </section>
         </div>
+      )}
+        </>
       )}
     </DashboardLayout>
   );

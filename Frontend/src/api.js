@@ -208,3 +208,26 @@ export const notificationsApi = {
       method: "PATCH",
     }),
 };
+
+export const reviewsApi = {
+  getMyStays: () => api("/reviews/stays"),
+  createStay: (payload) =>
+    api("/reviews/stays", {
+      method: "POST",
+      body: payload,
+    }),
+  updateStay: (stayId, payload) =>
+    api(`/reviews/stays/${encodeURIComponent(stayId)}`, {
+      method: "PATCH",
+      body: payload,
+    }),
+  submitReview: ({ stayId, rating, comment }) =>
+    api("/reviews", {
+      method: "POST",
+      body: { stayId: Number(stayId), rating: Number(rating), comment },
+    }),
+  getUserReviews: (userId, direction = "") => {
+    const qs = direction ? `?direction=${encodeURIComponent(direction)}` : "";
+    return api(`/reviews/user/${encodeURIComponent(userId)}${qs}`);
+  },
+};

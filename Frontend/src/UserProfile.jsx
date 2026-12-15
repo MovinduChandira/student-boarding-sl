@@ -15,6 +15,7 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
+import { UserRatingSummaryCard } from "./StaysAndReviewsPanel.jsx";
 import { ownerPlanApi, profileApi } from "./api.js";
 import { getPlanState, selectDemoPlan } from "./ownerPlan.js";
 import {
@@ -833,6 +834,8 @@ export default function UserProfile({
               </div>
             </div>
           </section>
+
+          <UserRatingSummaryCard userId={profile.id} role="student" isTesting={isTesting} />
         </div>
       </DashboardLayout>
     );
@@ -1021,6 +1024,8 @@ export default function UserProfile({
             </div>
           </aside>
         </div>
+
+        <UserRatingSummaryCard userId={profile.id} role="owner" isTesting={isTesting} />
       </div>
     </DashboardLayout>
   );

@@ -582,6 +582,15 @@ export default function DashboardLayout({ role, children, header }) {
                                       : "/student-reports"
                                   )
                                 );
+                              } else if (
+                                n.referenceType === "stay" ||
+                                n.referenceType === "review"
+                              ) {
+                                navigate(
+                                  getNavigationPath(
+                                    role === "owner" ? "/owner-messages" : "/inbox"
+                                  ) + "?tab=stays"
+                                );
                               }
                             }}
                             className={`block w-full px-3.5 py-2.5 text-left transition hover:bg-[#F2F4F7] ${

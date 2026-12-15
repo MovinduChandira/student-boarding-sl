@@ -28,7 +28,8 @@ import {
 import logoLight from "./assets/logo-header.png";
 import { PublicFooter } from "./PublicLayout.jsx";
 import { allListings } from "./listingsData.js";
-import { listingsApi } from "./api.js";
+import { listingsApi, reviewsApi } from "./api.js";
+import { StarDisplay } from "./StaysAndReviewsPanel.jsx";
 import { owners } from "./ownersData.js";
 import { isOwnerVerified } from "./ownerVerificationStorage.js";
 import { useFavourites, toggleFavourite } from "./favouritesStorage.js";
@@ -93,6 +94,11 @@ export default function BoardingDetails() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [query, setQuery] = useState("");
   const [, setVerificationVersion] = useState(0);
+  const [ownerReviewsData, setOwnerReviewsData] = useState({
+    averageRating: null,
+    reviewCount: 0,
+    reviews: [],
+  });
 
   useEffect(() => {
     let active = true;
@@ -158,6 +164,27 @@ export default function BoardingDetails() {
     String(location.state.listing.id) === String(id)
       ? location.state.listing
       : null);
+
+  const listingOwnerUserId = listing?.ownerUserId || null;
+
+  useEffect(() => {
+    if (usingDemoData || !listingOwnerUserId) return;
+    let active = true;
+    reviewsApi
+      .getUserReviews(listingOwnerUserId, "student_to_owner")
+      .then((res) => {
+        if (!active) return;
+        setOwnerReviewsData({
+          averageRating: res?.averageRating ?? null,
+          reviewCount: Number(res?.reviewCount || 0),
+          reviews: Array.isArray(res?.reviews) ? res.reviews : [],
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [usingDemoData, listingOwnerUserId]);
 
   const topHeader = (
     <header className="sticky top-0 z-30 border-b border-light-primary-container bg-light-primary text-light-on-primary">
@@ -280,9 +307,12 @@ export default function BoardingDetails() {
       listing.ownerEmail ||
       listing.ownerVerificationStatus
     ? {
+        userId: listing.ownerUserId || null,
         name: listing.ownerName || "Boarding Owner",
         phone: listing.ownerPhone || "",
         email: listing.ownerEmail || "",
+        avgRating: listing.ownerAvgRating ?? null,
+        reviewCount: Number(listing.ownerReviewCount || 0),
         verificationStatus:
           listing.ownerVerificationStatus ||
           (listing.ownerVerified === true ? "verified" : "pending"),
@@ -537,6 +567,57 @@ export default function BoardingDetails() {
               )}
             </section>
 
+            {/* Owner Reviews from Verified Stays (Persists Across Expired Listings) */}
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className={h2Cls}>Owner Reviews from Verified Stays</h2>
+                {(ownerReviewsData.averageRating ?? owner?.avgRating) != null && (
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#FEF3C7] px-3 py-1 font-label text-label-md text-[#78350F]">
+                    <StarDisplay rating={ownerReviewsData.averageRating ?? owner?.avgRating} size={14} />
+                    <span className="tabular-nums">
+                      {ownerReviewsData.averageRating ?? owner?.avgRating} (
+                      {ownerReviewsData.reviewCount || owner?.reviewCount || 0}{" "}
+                      {(ownerReviewsData.reviewCount || owner?.reviewCount || 0) === 1
+                        ? "stay"
+                        : "stays"}
+                      )
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {ownerReviewsData.reviews.length === 0 ? (
+                <p className="rounded-[12px] border border-light-outline-variant/60 bg-light-surface-container-lowest p-5 text-body-md text-light-on-surface-variant">
+                  No verified stay reviews for this owner yet. Completed student stay reviews remain visible across all listings.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {ownerReviewsData.reviews.map((rev) => (
+                    <article
+                      key={rev.id}
+                      className="flex flex-col gap-2 rounded-[12px] border border-light-outline-variant/60 bg-light-surface-container-lowest p-4 shadow-sm"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-headline text-title-md text-light-on-surface">
+                          {rev.reviewerName}
+                        </span>
+                        <StarDisplay rating={rev.rating} size={14} />
+                      </div>
+                      <p className="text-body-sm font-semibold text-light-primary">
+                        {rev.listingTitle}
+                        {rev.listingStatus && rev.listingStatus !== "approved"
+                          ? " (Past Listing)"
+                          : ""}
+                      </p>
+                      <p className="text-body-md text-light-on-surface-variant">
+                        {rev.comment}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
             {/* Similar Listings */}
             {similarListings.length > 0 && (
               <section className="flex flex-col gap-4">
@@ -597,7 +678,7 @@ export default function BoardingDetails() {
                 <p className="truncate font-headline text-title-md text-light-on-surface">
                   {owner ? owner.displayName || owner.name : "Boarding Owner"}
                 </p>
-                <div className="mt-1">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   {owner ? (
                     ownerVerificationStatus === "verified" ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-label text-label-md text-[#14532D]">
@@ -616,6 +697,12 @@ export default function BoardingDetails() {
                   ) : (
                     <span className="inline-block rounded-full bg-light-surface-container-low px-2.5 py-0.5 font-label text-label-md text-light-on-surface-variant">
                       Verification unavailable
+                    </span>
+                  )}
+                  {(ownerReviewsData.averageRating ?? owner?.avgRating) != null && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-label text-label-md text-[#78350F]">
+                      ★ {ownerReviewsData.averageRating ?? owner?.avgRating} (
+                      {ownerReviewsData.reviewCount || owner?.reviewCount || 0})
                     </span>
                   )}
                 </div>

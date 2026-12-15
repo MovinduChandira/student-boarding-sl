@@ -292,9 +292,20 @@ export async function getApprovedListings(req, res) {
          '[]'::json
        ) AS facilities,
        l.owner_id AS "ownerId",
+       op.user_id AS "ownerUserId",
        u.full_name AS "ownerName",
        u.phone AS "ownerPhone",
        u.email AS "ownerEmail",
+       (
+         SELECT ROUND(AVG(rv.rating), 1)::float
+         FROM review rv
+         WHERE rv.reviewee_id = op.user_id AND rv.direction = 'student_to_owner' AND rv.status = 'published'
+       ) AS "ownerAvgRating",
+       (
+         SELECT COUNT(*)::int
+         FROM review rv
+         WHERE rv.reviewee_id = op.user_id AND rv.direction = 'student_to_owner' AND rv.status = 'published'
+       ) AS "ownerReviewCount",
        CASE
          WHEN lower(coalesce(av.status, 'pending')) IN ('approved', 'verified') THEN 'verified'
          WHEN lower(coalesce(av.status, 'pending')) IN ('rejected', 'not verified') THEN 'rejected'

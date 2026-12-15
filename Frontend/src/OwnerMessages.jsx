@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { FiHome, FiMail, FiMessageSquare, FiPhone, FiSend } from "react-icons/fi";
+import { FiCheckCircle, FiHome, FiMail, FiMessageSquare, FiPhone, FiSend } from "react-icons/fi";
 import DashboardLayout from "./DashboardLayout.jsx";
-import { messagesApi } from "./api.js";
+import StaysAndReviewsPanel from "./StaysAndReviewsPanel.jsx";
+import { messagesApi, reviewsApi } from "./api.js";
 
 function useTestPath() {
   const { pathname } = useLocation();
@@ -85,7 +86,12 @@ export default function OwnerMessages() {
     import.meta.env.DEV && location.pathname.startsWith("/test-");
   const testPath = useTestPath();
   const targetConversationId = searchParams.get("conversationId");
+  const initialTab =
+    searchParams.get("tab") === "stays" && !targetConversationId ? "stays" : "chats";
 
+  const [tab, setTab] = useState(initialTab);
+  const [stayNotice, setStayNotice] = useState("");
+  const [recordingStay, setRecordingStay] = useState(false);
   const [threads, setThreads] = useState(() => (isTesting ? initialThreads : []));
   const [activeId, setActiveId] = useState(() =>
     isTesting ? initialThreads[0]?.id ?? null : null
@@ -146,6 +152,14 @@ export default function OwnerMessages() {
   useEffect(() => {
     loadThreads();
   }, [loadThreads]);
+
+  useEffect(() => {
+    if (targetConversationId) {
+      setTab("chats");
+    } else if (searchParams.get("tab") === "stays") {
+      setTab("stays");
+    }
+  }, [targetConversationId, searchParams]);
 
   useEffect(() => {
     if (isTesting) return undefined;
@@ -228,12 +242,61 @@ export default function OwnerMessages() {
     }
   }
 
+  async function handleConfirmCompletedStay() {
+    if (!active) return;
+    setStayNotice("");
+    setError("");
+    if (isTesting) {
+      setStayNotice("Stay recorded and completed! Switch to Stays & Reviews to rate this student.");
+      return;
+    }
+    setRecordingStay(true);
+    try {
+      const res = await reviewsApi.createStay({
+        conversationId: active.id,
+        markCompleted: true,
+      });
+      setStayNotice(res.message || "Stay confirmed and marked completed.");
+      notifySync();
+    } catch (err) {
+      setError(err.message || "Could not record stay for this conversation.");
+    } finally {
+      setRecordingStay(false);
+    }
+  }
+
   return (
     <DashboardLayout role="owner">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold text-[#191C1E]">Messages</h1>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-xl font-semibold text-[#191C1E]">Messages &amp; Stays</h1>
+            <div className="inline-flex rounded-lg border border-[#C4C6CF]/60 bg-white p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("chats");
+                  if (searchParams.get("tab")) setSearchParams({}, { replace: true });
+                }}
+                className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                  tab === "chats" ? "bg-[#00152F] text-white" : "text-[#43474E] hover:text-[#191C1E]"
+                }`}
+              >
+                Student Chats
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("stays");
+                  setSearchParams({ tab: "stays" }, { replace: true });
+                }}
+                className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                  tab === "stays" ? "bg-[#00152F] text-white" : "text-[#43474E] hover:text-[#191C1E]"
+                }`}
+              >
+                Stays &amp; Reviews
+              </button>
+            </div>
           </div>
           <Link
             to={testPath("/my-listings")}
@@ -243,6 +306,23 @@ export default function OwnerMessages() {
             My Listings
           </Link>
         </div>
+
+        {tab === "stays" ? (
+          <StaysAndReviewsPanel role="owner" isTesting={isTesting} />
+        ) : (
+          <>
+            {stayNotice && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-2.5 text-xs font-semibold text-[#14532D]">
+                <span>{stayNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setTab("stays")}
+                  className="underline"
+                >
+                  Open Stays &amp; Reviews
+                </button>
+              </div>
+            )}
 
         {error && (
           <p
@@ -324,23 +404,41 @@ export default function OwnerMessages() {
             <section className="flex flex-col rounded-xl border border-[#C4C6CF]/60 bg-white shadow-sm lg:col-span-8">
               {active && (
                 <>
-                  <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-4">
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-semibold text-[#191C1E]">
-                        {active.name}
-                      </h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="truncate text-base font-semibold text-[#191C1E]">
+                          {active.name}
+                        </h2>
+                        {active.studentAvgRating != null && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-bold text-[#78350F]">
+                            ★ {active.studentAvgRating} ({active.studentReviewCount})
+                          </span>
+                        )}
+                      </div>
                       <p className="truncate text-xs text-[#43474E]">
                         {active.property} • {active.university}
                       </p>
                     </div>
-                    {active.listingId && (
-                      <Link
-                        to={testPath(`/owner-boarding-details/${encodeURIComponent(active.listingId)}`)}
-                        className="shrink-0 text-xs font-semibold text-[#00152F] hover:underline"
+                    <div className="flex shrink-0 items-center gap-3">
+                      <button
+                        type="button"
+                        disabled={recordingStay}
+                        onClick={handleConfirmCompletedStay}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#C4C6CF] px-2.5 py-1 text-xs font-semibold text-[#00152F] hover:bg-[#F2F4F7] disabled:opacity-50"
                       >
-                        View Listing
-                      </Link>
-                    )}
+                        <FiCheckCircle size={12} />
+                        {recordingStay ? "Saving..." : "Complete Stay"}
+                      </button>
+                      {active.listingId && (
+                        <Link
+                          to={testPath(`/owner-boarding-details/${encodeURIComponent(active.listingId)}`)}
+                          className="shrink-0 text-xs font-semibold text-[#00152F] hover:underline"
+                        >
+                          View Listing
+                        </Link>
+                      )}
+                    </div>
                   </div>
 
                   {(active.studentPhone || active.studentEmail) && (
@@ -422,6 +520,8 @@ export default function OwnerMessages() {
               )}
             </section>
           </div>
+        )}
+          </>
         )}
       </div>
     </DashboardLayout>
