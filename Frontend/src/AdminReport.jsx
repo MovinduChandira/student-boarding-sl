@@ -422,7 +422,7 @@ export default function AdminReport() {
                 No report requests match the current filters.
               </div>
             ) : (
-              <div className="no-print flex flex-col gap-4">
+              <div className="no-print flex flex-col gap-3">
                 {visibleRequests.map((reqItem) => {
                   const badge = statusBadges[reqItem.status] || statusBadges.pending;
                   const busy = busyId === reqItem.id;
@@ -430,26 +430,26 @@ export default function AdminReport() {
                   return (
                     <article
                       key={reqItem.id}
-                      className="flex flex-col gap-3 rounded-xl border border-[#C4C6CF]/60 bg-white p-5 shadow-sm"
+                      className="flex flex-col gap-2.5 rounded-lg border border-[#C4C6CF]/60 bg-white p-3.5 shadow-sm"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2.5">
                         <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-base font-bold text-[#191C1E]">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h2 className="text-sm font-bold text-[#191C1E]">
                               {reqItem.reportType}
                             </h2>
-                            <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-semibold capitalize text-[#00152F]">
+                            <span className="rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#00152F]">
                               {reqItem.requesterRole}
                             </span>
-                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}>
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
                               {badge.label}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-[#43474E]">
+                          <p className="mt-0.5 text-[11px] text-[#43474E]">
                             Requested by <span className="font-semibold text-[#191C1E]">{reqItem.requesterName}</span> ({reqItem.requesterEmail}) • {reqItem.periodMonths} months • {formatDate(reqItem.createdAt)}
                           </p>
                           {reqItem.notes && (
-                            <p className="mt-1.5 text-sm text-[#191C1E]">
+                            <p className="mt-1 text-xs text-[#191C1E]">
                               Request details: {reqItem.notes}
                             </p>
                           )}
@@ -459,7 +459,7 @@ export default function AdminReport() {
                           <button
                             type="button"
                             onClick={() => setPreviewReq(reqItem)}
-                            className="rounded-lg border border-[#C4C6CF] px-3.5 py-1.5 text-xs font-semibold text-[#00152F] hover:bg-[#F2F4F7]"
+                            className="rounded-lg border border-[#C4C6CF] px-3 py-1 text-xs font-semibold text-[#00152F] hover:bg-[#F2F4F7]"
                           >
                             Preview Report
                           </button>
@@ -467,7 +467,7 @@ export default function AdminReport() {
                       </div>
 
                       {canAct ? (
-                        <div className="flex flex-col gap-3 border-t border-[#C4C6CF]/40 pt-3">
+                        <div className="flex flex-col gap-2 border-t border-[#C4C6CF]/40 pt-2.5">
                           <input
                             type="text"
                             value={notesById[reqItem.id] ?? reqItem.adminNotes ?? ""}
@@ -475,14 +475,14 @@ export default function AdminReport() {
                               setNotesById((p) => ({ ...p, [reqItem.id]: e.target.value }))
                             }
                             placeholder="Admin review notes (required if declining)..."
-                            className="w-full rounded-lg border border-[#C4C6CF] px-3 py-2 text-sm text-[#191C1E] outline-none focus:border-[#00152F]"
+                            className="w-full rounded-lg border border-[#C4C6CF] px-2.5 py-1.5 text-xs text-[#191C1E] outline-none focus:border-[#00152F]"
                           />
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => handleGenerate(reqItem)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#00152F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F2A4A] disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#00152F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F2A4A] disabled:opacity-50"
                             >
                               <FiCheckCircle />
                               {busy ? "Generating..." : "Review & Generate Report"}
@@ -492,7 +492,7 @@ export default function AdminReport() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleUpdateRequestStatus(reqItem, "in_review")}
-                                className="rounded-lg border border-[#C4C6CF] px-4 py-2 text-xs font-semibold text-[#191C1E] hover:bg-[#F2F4F7] disabled:opacity-50"
+                                className="rounded-lg border border-[#C4C6CF] px-3 py-1.5 text-xs font-semibold text-[#191C1E] hover:bg-[#F2F4F7] disabled:opacity-50"
                               >
                                 Mark In Review
                               </button>
@@ -501,7 +501,7 @@ export default function AdminReport() {
                               type="button"
                               disabled={busy}
                               onClick={() => handleUpdateRequestStatus(reqItem, "rejected")}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFDAD6] px-4 py-2 text-xs font-semibold text-[#93000A] hover:bg-red-200 disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFDAD6] px-3 py-1.5 text-xs font-semibold text-[#93000A] hover:bg-red-200 disabled:opacity-50"
                             >
                               <FiXCircle />
                               Decline
@@ -560,12 +560,12 @@ export default function AdminReport() {
                   </div>
                 </div>
                 <div className="flex flex-col gap-5 p-5">
-                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {(previewReq.generatedPayload.cards || []).map((c) => (
-                      <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] p-4">
-                        <p className="text-xs font-semibold text-[#43474E]">{c.label}</p>
-                        <p className="text-2xl font-bold tabular-nums text-[#00152F]">{c.value}</p>
-                        <p className="text-xs text-[#43474E]">{c.note}</p>
+                      <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] px-3 py-2.5">
+                        <p className="text-[11px] font-semibold text-[#43474E]">{c.label}</p>
+                        <p className="text-lg font-bold tabular-nums text-[#00152F]">{c.value}</p>
+                        <p className="text-[11px] text-[#43474E]">{c.note}</p>
                       </div>
                     ))}
                   </div>
@@ -673,12 +673,12 @@ export default function AdminReport() {
                 <p className="p-5 text-sm text-[#43474E]">No data available for this report.</p>
               ) : (
                 <div className="flex flex-col gap-5 p-5">
-                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {report.cards.map((c) => (
-                      <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] p-4">
-                        <p className="text-xs font-semibold text-[#43474E]">{c.label}</p>
-                        <p className={`text-2xl font-bold tabular-nums ${tones[c.tone] || "text-[#00152F]"}`}>{c.value}</p>
-                        <p className="text-xs tabular-nums text-[#43474E]">{c.sub}</p>
+                      <div key={c.label} className="rounded border border-[#C4C6CF]/60 bg-[#F7F9FC] px-3 py-2.5">
+                        <p className="text-[11px] font-semibold text-[#43474E]">{c.label}</p>
+                        <p className={`text-lg font-bold tabular-nums ${tones[c.tone] || "text-[#00152F]"}`}>{c.value}</p>
+                        <p className="text-[11px] tabular-nums text-[#43474E]">{c.sub}</p>
                       </div>
                     ))}
                   </div>

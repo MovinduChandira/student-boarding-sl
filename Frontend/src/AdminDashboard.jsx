@@ -74,11 +74,11 @@ function formatDate(value) {
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-const card = "rounded-xl border border-[#C4C6CF]/60 bg-white shadow-sm";
-const th = "px-4 py-3 text-xs font-semibold text-[#43474E]";
-const td = "px-4 py-3.5 text-sm text-[#43474E]";
+const card = "rounded-lg border border-[#C4C6CF]/60 bg-white shadow-sm";
+const th = "px-3.5 py-2 text-[11px] font-semibold text-[#43474E]";
+const td = "px-3.5 py-2 text-xs text-[#43474E]";
 const reviewBtn =
-  "inline-block rounded-[10px] border border-[#C4C6CF] px-3 py-1 text-xs font-bold text-[#00152F] transition hover:bg-[#F2F4F7]";
+  "inline-block rounded-lg border border-[#C4C6CF] px-2.5 py-0.5 text-[11px] font-semibold text-[#00152F] transition hover:bg-[#F2F4F7]";
 
 function UserGrowthChart({ data }) {
   const [mode, setMode] = useState("totalUsers");
@@ -107,7 +107,7 @@ function UserGrowthChart({ data }) {
       type="button"
       onClick={() => setMode(value)}
       aria-pressed={mode === value}
-      className={`rounded px-3 py-1.5 text-xs font-bold transition-colors ${
+      className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors ${
         mode === value
           ? "bg-[#00152F] text-white"
           : "text-[#43474E] hover:text-[#191C1E]"
@@ -118,15 +118,15 @@ function UserGrowthChart({ data }) {
   );
 
   return (
-    <section className={`${card} flex h-full flex-col justify-between p-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className={`${card} flex h-full flex-col justify-between p-3.5`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-[#191C1E]">User Growth</h2>
-          <p className="text-sm tabular-nums text-[#43474E]">{subtitle}</p>
+          <h2 className="text-sm font-bold text-[#191C1E]">User Growth</h2>
+          <p className="text-xs tabular-nums text-[#43474E]">{subtitle}</p>
         </div>
 
         <div
-          className="inline-flex items-center gap-1.5 rounded bg-[#F2F4F7] p-1"
+          className="inline-flex items-center gap-1 rounded bg-[#F2F4F7] p-0.5"
           role="group"
           aria-label="User growth view"
         >
@@ -136,16 +136,16 @@ function UserGrowthChart({ data }) {
       </div>
 
       <div
-        className="mt-5 flex"
+        className="mt-3 flex"
         role="img"
         aria-label="Bar chart of user growth over the last 12 months"
       >
-        <p className="mr-2 hidden -rotate-180 text-[10px] font-bold uppercase tracking-wider text-[#74777F] [writing-mode:vertical-rl] sm:block">
+        <p className="mr-1.5 hidden -rotate-180 text-[10px] font-semibold uppercase tracking-wider text-[#74777F] [writing-mode:vertical-rl] sm:block">
           {mode === "totalUsers" ? "Cumulative Users" : "New Registrations"}
         </p>
 
         <div className="flex-1">
-          <div className="flex h-44">
+          <div className="flex h-32">
             <div className="relative w-9 shrink-0">
               {yTicks.map((t, i) => (
                 <span
@@ -297,15 +297,15 @@ export default function AdminDashboard() {
     <DashboardLayout role="admin">
       <div className="max-w-6xl">
         {/* Page header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-[#191C1E]">
+            <h1 className="text-lg font-bold text-[#191C1E]">
               Admin Moderation &amp; Analytics
             </h1>
           </div>
           <Link
             to={reportPath}
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#00152F] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0F2A4A]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#00152F] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#0F2A4A]"
           >
             <FiFileText aria-hidden="true" />
             Generate Report
@@ -313,7 +313,7 @@ export default function AdminDashboard() {
         </div>
 
         {isTesting && (
-          <p className="mt-4 inline-block rounded bg-[#ECEEF1] px-3 py-1.5 text-xs font-semibold text-[#43474E]">
+          <p className="mt-3 inline-block rounded bg-[#ECEEF1] px-2.5 py-1 text-xs font-semibold text-[#43474E]">
             Showing sample dashboard metrics for frontend testing.
           </p>
         )}
@@ -321,54 +321,54 @@ export default function AdminDashboard() {
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
+            className="mt-3 rounded border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
           >
             {error}
           </p>
         )}
 
         {loading ? (
-          <p className="mt-5 text-sm text-[#43474E]">Loading dashboard overview...</p>
+          <p className="mt-4 text-xs text-[#43474E]">Loading dashboard overview...</p>
         ) : (
-          <div className="mt-6 space-y-6">
+          <div className="mt-4 space-y-4">
             {/* Stats */}
-            <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+            <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
               {statCards.map((s) => (
                 <div
                   key={s.label}
-                  className="flex flex-col gap-1 rounded-xl border border-[#C4C6CF]/60 bg-white p-4"
+                  className="flex flex-col gap-0.5 rounded-lg border border-[#C4C6CF]/60 bg-white px-3.5 py-2.5"
                 >
-                  <span className="text-xs font-semibold text-[#43474E]">{s.label}</span>
-                  <span className={`text-2xl font-bold tabular-nums ${s.color}`}>{s.value}</span>
+                  <span className="text-[11px] font-semibold text-[#43474E]">{s.label}</span>
+                  <span className={`text-lg font-bold tabular-nums ${s.color}`}>{s.value}</span>
                 </div>
               ))}
             </section>
 
             {/* Chart + quick actions */}
-            <div className="grid items-stretch gap-5 lg:grid-cols-12">
+            <div className="grid items-stretch gap-4 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <UserGrowthChart data={dashboard?.userGrowth} />
               </div>
 
-              <section className={`${card} flex flex-col gap-4 p-5 shadow-none lg:col-span-4`}>
-                <h2 className="text-lg font-bold text-[#191C1E]">Quick Actions</h2>
-                <div className="flex flex-col gap-3">
+              <section className={`${card} flex flex-col gap-2.5 p-3.5 shadow-none lg:col-span-4`}>
+                <h2 className="text-sm font-bold text-[#191C1E]">Quick Actions</h2>
+                <div className="flex flex-col gap-2">
                   {quickActions.map(({ to, Icon, tint, title, text }) => (
                     <Link
                       key={title}
                       to={to}
-                      className="flex items-center justify-between gap-3 rounded-[10px] border border-[#C4C6CF]/60 p-3 transition-colors hover:bg-[#F2F4F7]"
+                      className="flex items-center justify-between gap-2.5 rounded-lg border border-[#C4C6CF]/60 px-2.5 py-2 transition-colors hover:bg-[#F2F4F7]"
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${tint}`}>
-                          <Icon size={16} aria-hidden="true" />
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded ${tint}`}>
+                          <Icon size={14} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-[#191C1E]">{title}</p>
-                          <p className="text-xs text-[#43474E]">{text}</p>
+                          <p className="text-xs font-bold text-[#191C1E]">{title}</p>
+                          <p className="text-[11px] text-[#43474E]">{text}</p>
                         </div>
                       </div>
-                      <FiChevronRight className="shrink-0 text-lg text-[#43474E]" aria-hidden="true" />
+                      <FiChevronRight className="shrink-0 text-base text-[#43474E]" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
@@ -377,14 +377,14 @@ export default function AdminDashboard() {
 
             {/* Pending boarding approvals */}
             <section id="approvals" className={`${card} overflow-hidden`}>
-              <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-5">
-                <h2 className="text-lg font-bold text-[#191C1E]">Pending Boarding Approvals</h2>
+              <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 px-4 py-2.5">
+                <h2 className="text-sm font-bold text-[#191C1E]">Pending Boarding Approvals</h2>
                 <Link to={approvalsPath} className="shrink-0 text-xs font-bold text-[#00152F] hover:underline">
                   View All
                 </Link>
               </div>
               {recentListings.length === 0 ? (
-                <p className="p-5 text-sm text-[#43474E]">No pending listing approvals.</p>
+                <p className="p-4 text-xs text-[#43474E]">No pending listing approvals.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">
@@ -419,14 +419,14 @@ export default function AdminDashboard() {
 
             {/* Pending owner verification */}
             <section id="owner-verifications" className={`${card} overflow-hidden`}>
-              <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 p-5">
-                <h2 className="text-lg font-bold text-[#191C1E]">Pending Owner Verification</h2>
+              <div className="flex items-center justify-between gap-3 border-b border-[#C4C6CF]/40 px-4 py-2.5">
+                <h2 className="text-sm font-bold text-[#191C1E]">Pending Owner Verification</h2>
                 <Link to={verificationPath} className="shrink-0 text-xs font-bold text-[#00152F] hover:underline">
                   View All
                 </Link>
               </div>
               {recentOwners.length === 0 ? (
-                <p className="p-5 text-sm text-[#43474E]">No pending owner verifications.</p>
+                <p className="p-4 text-xs text-[#43474E]">No pending owner verifications.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">

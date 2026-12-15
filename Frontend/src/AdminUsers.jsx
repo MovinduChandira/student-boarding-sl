@@ -216,21 +216,21 @@ export default function AdminUsers() {
 
   const adminHome = isTesting ? "/test-admin-dashboard" : "/admin-dashboard";
   const iconCls = "shrink-0 text-[#00152F]/70";
-  const pill = "rounded-full px-2.5 py-0.5 text-xs font-semibold";
+  const pill = "rounded-full px-2 py-0.5 text-[11px] font-semibold";
   const actionBtn =
-    "inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <DashboardLayout role="admin">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 text-[#191C1E]">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 text-[#191C1E]">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C4C6CF]/60 pb-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-[#191C1E]">User Management</h1>
+            <h1 className="text-lg font-bold text-[#191C1E]">User Management</h1>
           </div>
           <Link
             to={adminHome}
-            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] border border-[#C4C6CF] bg-white px-4 py-2 text-sm font-semibold text-[#191C1E] hover:bg-[#F2F4F7]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#C4C6CF] bg-white px-3 py-1.5 text-xs font-semibold text-[#191C1E] hover:bg-[#F2F4F7]"
           >
             <FiArrowLeft aria-hidden="true" />
             Back to Overview
@@ -248,7 +248,7 @@ export default function AdminUsers() {
         )}
 
         {/* SUMMARY TABS */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" role="tablist" aria-label="User account categories">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="tablist" aria-label="User account categories">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -262,16 +262,16 @@ export default function AdminUsers() {
                   setMessage("");
                   setError("");
                 }}
-                className={`flex flex-col gap-2 rounded-lg p-5 text-left transition-colors ${
+                className={`flex flex-col gap-0.5 rounded-lg px-3.5 py-2.5 text-left transition-colors ${
                   active
                     ? "bg-[#00152F] text-white shadow-sm"
                     : "border border-[#C4C6CF]/60 bg-white text-[#191C1E] hover:bg-[#F2F4F7]"
                 }`}
               >
-                <span className={`text-sm font-semibold ${active ? "text-white/90" : "text-[#43474E]"}`}>
+                <span className={`text-[11px] font-semibold ${active ? "text-white/90" : "text-[#43474E]"}`}>
                   {tab.label}
                 </span>
-                <span className={`text-3xl font-bold tabular-nums ${active ? "text-white" : "text-[#00152F]"}`}>
+                <span className={`text-lg font-bold tabular-nums ${active ? "text-white" : "text-[#00152F]"}`}>
                   {tab.count}
                 </span>
               </button>
@@ -317,22 +317,22 @@ export default function AdminUsers() {
           </div>
         )}
 
-        <h2 className="text-lg font-bold text-[#191C1E]">
+        <h2 className="text-base font-bold text-[#191C1E]">
           {tabs.find((t) => t.id === activeTab)?.label} ({visibleUsers.length})
         </h2>
 
         {/* USERS LIST */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {loading && (
-            <div className="rounded-lg border border-[#C4C6CF]/60 bg-white p-6 text-center text-sm text-[#43474E]">
+            <div className="rounded-lg border border-[#C4C6CF]/60 bg-white p-4 text-center text-xs text-[#43474E]">
               Loading user accounts...
             </div>
           )}
 
           {!loading && visibleUsers.length === 0 && (
-            <div className="rounded-lg border border-[#C4C6CF]/60 bg-white p-8 text-center">
-              <p className="text-base font-bold text-[#191C1E]">No matching accounts</p>
-              <p className="text-sm text-[#43474E]">
+            <div className="rounded-lg border border-[#C4C6CF]/60 bg-white p-6 text-center">
+              <p className="text-sm font-bold text-[#191C1E]">No matching accounts</p>
+              <p className="text-xs text-[#43474E]">
                 Try clearing your search query or switching status filters.
               </p>
             </div>
@@ -347,17 +347,17 @@ export default function AdminUsers() {
               return (
                 <article
                   key={user.id}
-                  className="flex flex-col gap-4 rounded-lg border border-[#C4C6CF]/60 bg-white p-5 shadow-sm"
+                  className="flex flex-col gap-3 rounded-lg border border-[#C4C6CF]/60 bg-white p-3.5 shadow-sm"
                 >
-                  <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
-                    <div className="flex min-w-0 flex-1 items-start gap-4">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#00152F] text-white">
-                        <FiUser size={24} aria-hidden="true" />
+                  <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00152F] text-white">
+                        <FiUser size={18} aria-hidden="true" />
                       </div>
 
-                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-lg font-bold text-[#191C1E]">{user.name}</h3>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="text-sm font-bold text-[#191C1E]">{user.name}</h3>
                           <span className={`${pill} bg-[#FDBF35]/40 text-[11px] uppercase tracking-wider text-[#412D00]`}>
                             {isOwner ? "Boarding Owner" : "Student"}
                           </span>
@@ -385,11 +385,11 @@ export default function AdminUsers() {
                           )}
                         </div>
 
-                        <p className="text-xs tabular-nums text-[#43474E]">
+                        <p className="text-[11px] tabular-nums text-[#43474E]">
                           User ID: #U{user.id} • Joined {formatDate(user.createdAt)} • Last login: {formatDate(user.lastLoginAt)}
                         </p>
 
-                        <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 pt-1 text-sm text-[#43474E] md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-x-4 gap-y-1 pt-0.5 text-xs text-[#43474E] md:grid-cols-2">
                           <p className="flex min-w-0 items-center gap-2">
                             <FiMail className={iconCls} />
                             <span className="truncate">{user.email}</span>
@@ -437,7 +437,7 @@ export default function AdminUsers() {
                     </div>
 
                     <span
-                      className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-semibold tabular-nums ${
+                      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                         user.strikeCount >= 3
                           ? "border-rose-200 bg-[#FEE2E2] text-[#991B1B]"
                           : user.strikeCount > 0
@@ -490,7 +490,7 @@ export default function AdminUsers() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleAction(user, "reset_strikes")}
-                        className="rounded-md bg-[#00152F] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0F2A4A] disabled:opacity-40"
+                        className="rounded-md bg-[#00152F] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0F2A4A] disabled:opacity-40"
                       >
                         Reset Strikes
                       </button>

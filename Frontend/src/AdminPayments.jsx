@@ -325,42 +325,42 @@ export default function AdminPayments() {
         )}
 
         {/* Summary KPI cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className={`${cardCls} p-5`}>
-            <p className="text-xs font-semibold text-[#43474E]">Net Revenue</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-[#00152F]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`${cardCls} px-3.5 py-2.5`}>
+            <p className="text-[11px] font-semibold text-[#43474E]">Net Revenue</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-[#00152F]">
               Rs. {Number(stats.netRevenue || 0).toLocaleString()}
             </p>
-            <p className="mt-1 text-xs text-[#43474E]">
+            <p className="mt-0.5 text-[11px] text-[#43474E]">
               Gross Rs. {Number(stats.grossRevenue || 0).toLocaleString()} · Refunded Rs.{" "}
               {Number(stats.totalRefunded || 0).toLocaleString()}
             </p>
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <p className="text-xs font-semibold text-[#43474E]">Successful Payments</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-[#14532D]">
+          <div className={`${cardCls} px-3.5 py-2.5`}>
+            <p className="text-[11px] font-semibold text-[#43474E]">Successful Payments</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-[#14532D]">
               {stats.successfulCount}
             </p>
-            <p className="mt-1 text-xs text-[#43474E]">
+            <p className="mt-0.5 text-[11px] text-[#43474E]">
               {stats.refundedCount} fully refunded
             </p>
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <p className="text-xs font-semibold text-[#43474E]">Pending Payments</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-[#78350F]">
+          <div className={`${cardCls} px-3.5 py-2.5`}>
+            <p className="text-[11px] font-semibold text-[#43474E]">Pending Payments</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-[#78350F]">
               {stats.pendingCount}
             </p>
-            <p className="mt-1 text-xs text-[#43474E]">Awaiting confirmation</p>
+            <p className="mt-0.5 text-[11px] text-[#43474E]">Awaiting confirmation</p>
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <p className="text-xs font-semibold text-[#43474E]">Active Monthly Plans</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-[#00152F]">
+          <div className={`${cardCls} px-3.5 py-2.5`}>
+            <p className="text-[11px] font-semibold text-[#43474E]">Active Monthly Plans</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-[#00152F]">
               {stats.activeSubscriptions}
             </p>
-            <p className="mt-1 text-xs text-[#43474E]">Auto-renewing subscriptions</p>
+            <p className="mt-0.5 text-[11px] text-[#43474E]">Auto-renewing subscriptions</p>
           </div>
         </div>
 
