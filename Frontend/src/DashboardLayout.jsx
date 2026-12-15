@@ -328,7 +328,7 @@ export default function DashboardLayout({ role, children, header }) {
   }
 
   const itemClass =
-    "flex w-full items-center gap-2.5 rounded px-3 py-2.5 text-left text-sm font-semibold transition-colors duration-200";
+    "flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-xs font-semibold leading-tight transition-colors duration-200";
 
   const initial = (user?.name || roleLabel).charAt(0).toUpperCase();
 
@@ -337,7 +337,7 @@ export default function DashboardLayout({ role, children, header }) {
       {/* Fixed navy sidebar */}
       <aside
         className={`fixed bottom-0 left-0 top-0 z-30 flex flex-col border-r border-[#0F2A4A] bg-[#00152F] text-white transition-[width] duration-300 ${
-          collapsed ? "w-[56px]" : "w-48 lg:w-52"
+          collapsed ? "w-[56px]" : "w-52 lg:w-56"
         }`}
       >
         {/* LOGO */}
@@ -380,11 +380,11 @@ export default function DashboardLayout({ role, children, header }) {
                   aria-disabled="true"
                   className={`${itemClass} cursor-not-allowed text-[#D4E3FF]/50`}
                 >
-                  <Icon className="shrink-0 text-lg" />
+                  <Icon className="shrink-0 text-sm" />
                   {!collapsed && (
                     <>
-                      <span className="truncate">{label}</span>
-                      <span className="ml-auto shrink-0 rounded-full bg-[#0F2A4A] px-2 py-0.5 text-[10px] font-bold text-[#F7D878]">
+                      <span>{label}</span>
+                      <span className="ml-auto shrink-0 rounded-full bg-[#0F2A4A] px-1.5 py-0.5 text-[10px] font-bold text-[#F7D878]">
                         Soon
                       </span>
                     </>
@@ -410,17 +410,17 @@ export default function DashboardLayout({ role, children, header }) {
                   }`
                 }
               >
-                <Icon className="shrink-0 text-lg" />
-                {!collapsed && <span className="truncate">{label}</span>}
+                <Icon className="shrink-0 text-sm" />
+                {!collapsed && <span>{label}</span>}
                 {!collapsed && badge && (
                   badge === "unreadMessages"
                     ? unreadMessages > 0 && (
-                        <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-bold tabular-nums text-[#412D00]">
+                        <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#412D00]">
                           {unreadMessages}
                         </span>
                       )
                     : adminCounts[badge] > 0 && (
-                        <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-2 py-0.5 text-xs font-bold tabular-nums text-[#412D00]">
+                        <span className="ml-auto shrink-0 rounded-full bg-[#FDBF35] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#412D00]">
                           {adminCounts[badge]}
                         </span>
                       )
@@ -435,7 +435,7 @@ export default function DashboardLayout({ role, children, header }) {
             title="Logout"
             className={`${itemClass} mt-1 text-[#D4E3FF] hover:bg-[#0F2A4A] hover:text-white`}
           >
-            <FiPower className="shrink-0 text-lg" />
+            <FiPower className="shrink-0 text-sm" />
             {!collapsed && (
               <span>{role === "owner" || role === "admin" ? "Log Out" : "Logout"}</span>
             )}
@@ -444,15 +444,15 @@ export default function DashboardLayout({ role, children, header }) {
 
         {/* Signed-in user (not used by the admin design) */}
         {role !== "admin" && !collapsed && (
-          <div className="mt-2 flex items-center gap-3 border-t border-[#0F2A4A] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDBF35] text-base font-bold text-[#412D00]">
+          <div className="mt-2 flex items-center gap-2.5 border-t border-[#0F2A4A] p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDBF35] text-xs font-bold text-[#412D00]">
               {initial}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-xs font-semibold text-white">
                 {user?.name || roleLabel}
               </p>
-              <p className="text-xs text-[#D4E3FF]">{roleLabel}</p>
+              <p className="text-[11px] text-[#D4E3FF]">{roleLabel}</p>
             </div>
           </div>
         )}
@@ -476,7 +476,7 @@ export default function DashboardLayout({ role, children, header }) {
       {/* Main content + footer shifted right of the fixed sidebar */}
       <div
         className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ${
-          collapsed ? "pl-[56px]" : "pl-48 lg:pl-52"
+          collapsed ? "pl-[56px]" : "pl-52 lg:pl-56"
         }`}
       >
         <div className="flex-1">
