@@ -53,8 +53,8 @@ export default function PublicBoardingDetails() {
           <div className="bg-light-surface-container-lowest rounded-[16px] border border-light-outline-variant/60 p-12 text-center flex flex-col items-center gap-2">
             <MdSearchOff className="text-display-lg text-light-outline" aria-hidden="true" />
             <h1 className="font-headline text-title-lg text-light-on-surface">This listing could not be found</h1>
-            <Link to={ROUTES.allListings} className="mt-2 px-5 py-2.5 rounded-[10px] bg-light-primary text-light-on-primary font-label text-label-lg">
-              Browse All Listings
+            <Link to={ROUTES.search} className="mt-2 px-5 py-2.5 rounded-[10px] bg-light-primary text-light-on-primary font-label text-label-lg">
+              Find Boardings
             </Link>
           </div>
         </div>

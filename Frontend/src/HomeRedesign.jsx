@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   MdVerified,
   MdShield,
-  MdArrowForward,
   MdStar,
   MdTravelExplore,
   MdChatBubble,
@@ -180,20 +179,11 @@ export default function HomeRedesign() {
 
       {/* ---------- Featured ---------- */}
       <section className={`${wrap} py-12`}>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className={h2Cls}>Featured Boarding Places</h2>
-            <p className="text-body-md text-light-on-surface-variant mt-1">
-              Hand-checked student rooms near University of Sri Jayewardenepura
-            </p>
-          </div>
-          <Link
-            to={ROUTES.allListings}
-            className="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline shrink-0"
-          >
-            <span>View All Listings</span>
-            <MdArrowForward className="text-title-md" aria-hidden="true" />
-          </Link>
+        <div className="mb-6">
+          <h2 className={h2Cls}>Featured Boarding Places</h2>
+          <p className="text-body-md text-light-on-surface-variant mt-1">
+            Hand-checked student rooms near University of Sri Jayewardenepura
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">

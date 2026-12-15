@@ -10,7 +10,6 @@ import {
 
 import "./index.css";
 import SearchBoardings from "./SearchBoardings";
-import AllListings from "./AllListings";
 import PublicBoardingDetails from "./PublicBoardingDetails";
 import AboutContact from "./AboutContact";
 import InquiriesOccupancy from "./InquiriesOccupancy.jsx";
@@ -107,7 +106,6 @@ createRoot(document.getElementById("root")).render(
         />
          
         <Route path="/find-boardings" element={<SearchBoardings />} />
-        <Route path="/all-listings" element={<AllListings />} />
         <Route path="/boarding/:id" element={<PublicBoardingDetails />} />
         <Route path="/about" element={<AboutContact />} />
 
