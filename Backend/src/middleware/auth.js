@@ -8,7 +8,7 @@ import config from "../config.js";
 export function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const bearer = header.startsWith("Bearer ") ? header.slice(7) : null;
-  const token = req.cookies?.[config.cookieName] || bearer;
+  const token = bearer || req.cookies?.[config.cookieName];
 
   if (!token) {
     return res.status(401).json({ message: "Please log in to continue." });
@@ -28,9 +28,9 @@ export function requireAuth(req, res, next) {
  */
 export const requireRole =
   (...roles) =>
-  (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({ message: "You do not have permission to do that." });
-    }
-    return next();
-  };
+    (req, res, next) => {
+      if (!req.user || !roles.includes(req.user.role)) {
+        return res.status(403).json({ message: "You do not have permission to do that." });
+      }
+      return next();
+    };
