@@ -1,0 +1,166 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Alata&family=Red+Hat+Mono:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Plus Jakarta Sans", "Albert Sans", system-ui, -apple-system, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: #6f82a0 #eceef1;
+  }
+
+  body {
+    background-color: #f7f9fc;
+    color: #191c1e;
+  }
+}
+
+/* Soft solid pastel ice-blue backdrop (zero gradients) */
+.app-bg {
+  background-color: #eef4fc;
+}
+
+/* Liquid glass surfaces */
+.liquid-glass {
+  background-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 10px 30px rgba(79, 126, 201, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.liquid-sidebar {
+  background-color: rgba(219, 234, 254, 0.58);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border-right: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    6px 0 28px rgba(79, 126, 201, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.glass-panel {
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 8px 24px rgba(79, 126, 201, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-card {
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(203, 224, 252, 0.85);
+  box-shadow:
+    0 6px 18px rgba(79, 126, 201, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-subtle {
+  background-color: rgba(232, 241, 253, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(191, 219, 254, 0.75);
+}
+
+/* Pastel slate-blue surface for hero banner, header bars, and footer */
+.pastel-blue-surface {
+  background-color: #5b86c9;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 28px rgba(71, 114, 184, 0.16);
+}
+
+/* Subtle custom scrollbar matching navy/slate interface theme */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #eceef1;
+}
+::-webkit-scrollbar-thumb {
+  background: #6f82a0;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0f2a4a;
+}
+
+@theme {
+  /* brand colours */
+  --color-gold-accent: #F7D878;
+  --color-success: #15803D;
+  --color-light-primary: #00152F;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #0F2A4A;
+  --color-light-on-primary-container: #D4E3FF;
+  --color-light-secondary-container: #FDBF35;
+  --color-light-on-secondary-container: #412D00;
+  --color-light-error: #BA1A1A;
+  --color-light-surface: #F7F9FC;
+  --color-light-on-surface: #191C1E;
+  --color-light-on-surface-variant: #43474E;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F4F7;
+  --color-light-surface-container: #ECEEF1;
+  --color-light-outline-variant: #C4C6CF;
+
+  /* fonts (new names, so your existing font stays) */
+  --font-headline: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-body: "Alata", sans-serif;
+  --font-numeric: "Red Hat Mono", monospace;
+
+  /* type scale */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--letter-spacing: 0.1px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+}
